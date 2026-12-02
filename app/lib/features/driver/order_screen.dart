@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/cargo.dart';
 import '../../core/format.dart';
 import '../../core/labels.dart';
 import '../../core/supa.dart';
@@ -28,7 +29,10 @@ class DriverOrderScreen extends ConsumerWidget {
         data: (orders) {
           final o = orders.where((x) => x['id'] == orderId).firstOrNull;
           if (o == null) return EmptyState(l.errOrderNotOpen);
-          final free = (o['free_capacity'] as num?)?.toInt() ?? 0;
+          final free = asNum(o['free_capacity']) ?? 0;
+          final general = isGeneral(o);
+          final unit = general ? o['unit'] as String? : 'car';
+          final bodies = ref.watch(bodyTypesProvider).value ?? const <Json>[];
           final myStatus = o['my_booking_status'] as String?;
           final engaged = myStatus != null && activeBookingStatuses.contains(myStatus);
           return ListView(padding: const EdgeInsets.only(bottom: 32), children: [
@@ -37,12 +41,24 @@ class DriverOrderScreen extends ConsumerWidget {
               child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                 InfoRow(l.loadingAt, fmtDateTime(parseTs(o['loading_at']), lang)),
                 InfoRow(l.transit, ((o['transit_countries'] as List?) ?? const []).join(', ').ifEmpty('—')),
-                InfoRow(l.cars, '${o['cars_count']}'),
-                InfoRow(l.freePlacesLabel, free > 0 ? '$free' : l.onlyReserve),
+                if (general) ...[
+                  InfoRow(l.cargo, '${o['cargo_name'] ?? ''}'),
+                  InfoRow(l.quantity, fmtQty(l, asNum(o['quantity']), unit, lang)),
+                  if (o['cargo_weight_t'] != null) InfoRow(l.cargoWeight, fmtNum(asNum(o['cargo_weight_t']), lang)),
+                  if (o['cargo_volume_m3'] != null) InfoRow(l.cargoVolume, fmtNum(asNum(o['cargo_volume_m3']), lang)),
+                ] else
+                  InfoRow(l.cars, '${o['cars_count']}'),
+                InfoRow(l.allowedBodies, bodyNames(bodies, o['body_type_ids'] as List?, lang, l)),
+                if (o['my_capacity'] != null) InfoRow(l.capacityGeneric, l.truckTakes(fmtQty(l, asNum(o['my_capacity']), unit, lang))),
+                InfoRow(l.freePlacesLabel, free > 0 ? fmtQty(l, free, unit, lang) : l.onlyReserve),
                 InfoRow(l.reserve, '${o['reserve_count']}'),
-                InfoRow(l.ratePerCar, fmtMoney(asNum(o['rate_per_car']), lang, o['currency'] as String)),
+                if (o['rate_per_unit'] != null)
+                  InfoRow(general ? '${l.ratePerUnit} (${unitLabel(l, unit)})' : l.ratePerCar,
+                      fmtMoney(asNum(o['rate_per_unit']), lang, o['currency'] as String)),
                 InfoRow(l.deposit, fmtMoney(asNum(o['deposit_amount']), lang)),
                 InfoRow(l.status, orderStatusLabel(l, o['status'] as String?)),
+                const SizedBox(height: 6),
+                CargoBadges(o),
               ]),
             ),
             Padding(

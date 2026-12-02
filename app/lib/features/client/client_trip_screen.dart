@@ -3,6 +3,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../core/cargo.dart';
 import '../../core/format.dart';
 import '../../core/storage.dart';
 import '../../core/supa.dart';
@@ -78,7 +79,13 @@ class _ClientTripScreenState extends ConsumerState<ClientTripScreen> {
                               onPressed: () => callPhone(t['driver_phone'] as String),
                             )),
                   InfoRow(l.truck, '${t['tractor_plate'] ?? ''} / ${t['trailer_plate'] ?? ''}'),
-                  InfoRow(l.cars, '${t['cars_count']}'),
+                  if (isGeneral(t)) ...[
+                    InfoRow(l.cargo, '${t['cargo_name'] ?? ''}'),
+                    InfoRow(t['loaded_qty'] != null ? l.fact : l.plan,
+                        fmtQty(l, asNum(t['loaded_qty']) ?? asNum(t['planned_qty']), t['unit'] as String?, lang)),
+                  ] else
+                    InfoRow(l.cars, '${t['cars_count']}'),
+                  if (t['seal_no'] != null) InfoRow(l.sealNo, t['seal_no'] as String),
                   if (t['client_decision'] != null)
                     InfoRow(l.status, t['client_decision'] == 'accepted' ? l.decisionAccepted : l.decisionRejected),
                   if (t['client_comment'] != null) InfoRow(l.comment, t['client_comment'] as String),
@@ -86,8 +93,8 @@ class _ClientTripScreenState extends ConsumerState<ClientTripScreen> {
                 ]),
               ),
               if (t['status'] == 'unloaded') _AcceptancePanel(trip: t),
-              SectionCard(title: l.videos, child: TripMediaList(widget.tripId)),
-              SectionCard(title: l.cars, child: TripCars(widget.tripId)),
+              SectionCard(title: '${l.videos} · ${l.waybillPhotos}', child: TripMediaList(widget.tripId)),
+              if (!isGeneral(t)) SectionCard(title: l.cars, child: TripCars(widget.tripId)),
               SectionCard(title: l.timeline, child: TripTimeline(widget.tripId)),
             ]);
           },

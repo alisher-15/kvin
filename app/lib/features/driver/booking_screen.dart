@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/cargo.dart';
 import '../../core/format.dart';
 import '../../core/labels.dart';
 import '../../core/session.dart';
@@ -134,15 +135,20 @@ class _BookingBody extends ConsumerWidget {
             onPressed: () => context.push('/driver/trip/${b['trip_id']}'),
           ),
         ),
-      if (b['rate'] != null)
+      if (b['rate'] != null || b['payout_status'] != null)
         SectionCard(
           title: l.finance,
           child: Column(children: [
-            InfoRow(l.rate, fmtMoney(asNum(b['rate']), lang)),
-            InfoRow(l.cars, '${b['cars_count'] ?? 0}'),
-            if (b['payout_total'] != null)
+            if (b['rate'] != null) InfoRow(l.rate, fmtMoney(asNum(b['rate']), lang)),
+            if (isGeneral(b))
+              InfoRow(l.plan, fmtQty(l, asNum(b['loaded_qty']) ?? asNum(b['planned_qty']), b['unit'] as String?, lang))
+            else
+              InfoRow(l.cars, '${b['cars_count'] ?? 0}'),
+            if (b['payout_total'] != null && b['rate'] != null && b['payout_settled_at'] == null)
               InfoRow(l.toPay,
-                  '${fmtMoney(asNum(b['payout_total']), lang)} · ${payoutStatusLabel(l, b['payout_status'] as String?)}'),
+                  '${fmtMoney(asNum(b['payout_total']), lang)} · ${payoutStatusLabel(l, b['payout_status'] as String?)}')
+            else if (b['payout_status'] != null)
+              InfoRow(l.payouts, b['payout_status'] == 'paid' ? l.payoutSettled : l.payoutToPay),
           ]),
         ),
       if (activeBookingStatuses.contains(status) && b['trip_status'] != 'in_transit')

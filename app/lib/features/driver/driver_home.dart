@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/cargo.dart';
 import '../../core/format.dart';
 import '../../core/labels.dart';
 import '../../core/supa.dart';
@@ -104,8 +105,10 @@ class OrderFeedCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = context.l;
     final lang = context.lang;
-    final free = (o['free_capacity'] as num?)?.toInt() ?? 0;
+    final free = asNum(o['free_capacity']) ?? 0;
     final myStatus = o['my_booking_status'] as String?;
+    final general = isGeneral(o);
+    final unit = o['unit'] as String?;
     return Card(
       margin: const EdgeInsets.fromLTRB(12, 8, 12, 0),
       child: InkWell(
@@ -123,14 +126,29 @@ class OrderFeedCard extends StatelessWidget {
             ]),
             const SizedBox(height: 6),
             Text('${l.loadingAt}: ${fmtDateTime(parseTs(o['loading_at']), lang)}'),
+            if (general) ...[
+              const SizedBox(height: 4),
+              Text(cargoLine(l, o, lang), style: const TextStyle(fontWeight: FontWeight.w600)),
+            ],
+            if (o['my_capacity'] != null && asNum(o['my_capacity'])! > 0) ...[
+              const SizedBox(height: 4),
+              Text(l.truckTakes(fmtQty(l, asNum(o['my_capacity']), general ? unit : 'car', lang)),
+                  style: TextStyle(color: Theme.of(context).colorScheme.primary)),
+            ],
             const SizedBox(height: 6),
             Wrap(spacing: 8, runSpacing: 6, children: [
-              StatusChip(l.carsCount('${o['cars_count']}'), const Color(0xFF455A64)),
+              if (!general) StatusChip(l.carsCount('${o['cars_count']}'), const Color(0xFF455A64)),
               free > 0
-                  ? StatusChip(l.freePlaces('$free'), const Color(0xFF2E7D32))
+                  ? StatusChip(l.freePlaces(general ? fmtQty(l, free, unit, lang) : fmtNum(free, lang)),
+                      const Color(0xFF2E7D32))
                   : StatusChip(l.onlyReserve, const Color(0xFFEF6C00)),
-              StatusChip('${l.ratePerCar}: ${fmtMoney(asNum(o['rate_per_car']), lang, o['currency'] as String)}',
-                  const Color(0xFF1565C0)),
+              if (o['rate_per_unit'] != null)
+                StatusChip(
+                    '${general ? '${l.ratePerUnit} (${unitLabel(l, unit)})' : l.ratePerCar}: '
+                    '${fmtMoney(asNum(o['rate_per_unit']), lang, o['currency'] as String)}',
+                    const Color(0xFF1565C0)),
+              if (o['dangerous'] == true) StatusChip('⚠ ${l.dangerous}', const Color(0xFFC62828)),
+              if (tempLine(l, o) != null) StatusChip('❄ ${tempLine(l, o)}', const Color(0xFF1565C0)),
               StatusChip('${l.deposit}: ${fmtMoney(asNum(o['deposit_amount']), lang)}', const Color(0xFF6A1B9A)),
               if (myStatus != null && activeBookingStatuses.contains(myStatus))
                 StatusChip(bookingStatusLabel(l, myStatus), statusColor(myStatus)),
@@ -175,8 +193,11 @@ class _MyTripsTab extends ConsumerWidget {
                             StatusChip('${l.deposit}: ${depositStatusLabel(l, b['deposit_status'] as String?)}',
                                 statusColor(b['deposit_status'] as String?)),
                           if (b['payout_status'] != null)
-                            StatusChip('${fmtMoney(asNum(b['payout_total']), lang)} · '
-                                '${payoutStatusLabel(l, b['payout_status'] as String?)}',
+                            StatusChip(
+                                ref.watch(pricesEnabledProvider) && b['payout_settled_at'] == null
+                                    ? '${fmtMoney(asNum(b['payout_total']), lang)} · '
+                                        '${payoutStatusLabel(l, b['payout_status'] as String?)}'
+                                    : (b['payout_status'] == 'paid' ? l.payoutSettled : l.payoutToPay),
                                 statusColor(b['payout_status'] as String?)),
                         ]),
                       ),
@@ -214,7 +235,9 @@ class _ProfileTab extends ConsumerWidget {
             if (s.truck != null) ...[
               InfoRow(l.tractorPlate, s.truck!['tractor_plate'] as String),
               InfoRow(l.trailerPlate, s.truck!['trailer_plate'] as String),
-              InfoRow(l.capacity, '${s.truck!['capacity_cars']}'),
+              InfoRow(l.bodyType, bodyName(ref.watch(bodyTypesProvider).value ?? const [],
+                  s.truck!['body_type_id'] as String?, context.lang)),
+              InfoRow(l.capacityGeneric, truckCapacityLine(l, s.truck!, context.lang)),
             ],
           ]),
         ),

@@ -173,13 +173,16 @@ class TripSync {
   // ------------------------------------------------------------------ queue
   String _now() => DateTime.now().toUtc().toIso8601String();
 
-  Future<void> queueStatus(String tripId, String status) async {
+  /// [loadedQty] / [sealNo]: optional fact quantity and seal number when loaded (BR-42).
+  Future<void> queueStatus(String tripId, String status, {num? loadedQty, String? sealNo}) async {
     final pos = await currentPosition();
     await (await db).enqueue('status', tripId, {
       'status': status,
       'at': _now(),
       'lat': pos?.latitude,
       'lon': pos?.longitude,
+      'loaded_qty': ?loadedQty,
+      if (sealNo != null && sealNo.trim().isNotEmpty) 'seal_no': sealNo.trim(),
     });
     await _refreshPending();
     unawaited(flush());
@@ -213,6 +216,26 @@ class TripSync {
       'lat': pos?.latitude,
       'lon': pos?.longitude,
       'duration': durationS,
+    });
+    await _refreshPending();
+  }
+
+  /// Waybill / CMR photo (BR-26 rev.): same offline queue as the video, sent before the status.
+  Future<void> queuePhoto(String tripId, String kind, XFile photo) async {
+    final dir = await getApplicationDocumentsDirectory();
+    final id = newId();
+    final local = p.join(dir.path, 'pending_media', '$id.jpg');
+    await Directory(p.dirname(local)).create(recursive: true);
+    await photo.saveTo(local);
+    final pos = await currentPosition();
+    await (await db).enqueue('media', tripId, {
+      'kind': kind == 'loading' ? 'loading_waybill' : 'unloading_waybill',
+      'file': local,
+      'path': '$tripId/$kind/waybill_$id.jpg',
+      'content_type': 'image/jpeg',
+      'recorded_at': _now(),
+      'lat': pos?.latitude,
+      'lon': pos?.longitude,
     });
     await _refreshPending();
   }
@@ -313,6 +336,8 @@ class TripSync {
           'p_at': p['at'],
           'p_lat': p['lat'],
           'p_lon': p['lon'],
+          if (p['loaded_qty'] != null) 'p_loaded_qty': p['loaded_qty'],
+          if (p['seal_no'] != null) 'p_seal_no': p['seal_no'],
         });
         if (p['status'] == 'unloaded' && activeTripId == trip) await stopTracking();
       case 'border':
@@ -325,9 +350,11 @@ class TripSync {
         });
       case 'media':
         final file = File(p['file'] as String);
-        if (!await file.exists()) throw const _PermanentError('VIDEO_REQUIRED');
+        final isPhoto = (p['kind'] as String).endsWith('_waybill');
+        if (!await file.exists()) throw _PermanentError(isPhoto ? 'WAYBILL_REQUIRED' : 'VIDEO_REQUIRED');
         try {
-          await uploadBytes('trip-media', p['path'] as String, await file.readAsBytes(), contentType: 'video/mp4');
+          await uploadBytes('trip-media', p['path'] as String, await file.readAsBytes(),
+              contentType: (p['content_type'] as String?) ?? 'video/mp4');
         } on StorageException catch (e) {
           // Uploaded by a previous attempt whose RPC call then failed: files are immutable, just register it.
           final duplicate = e.statusCode == '409' || e.message.toLowerCase().contains('exists');

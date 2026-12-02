@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/cargo.dart';
 import '../../core/format.dart';
 import '../../core/labels.dart';
 import '../../core/session.dart';
@@ -36,7 +37,9 @@ class DriverOnboardingScreen extends ConsumerWidget {
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               Text(l.documentsHint),
               const SizedBox(height: 8),
-              for (final t in s.types) _DocTile(type: t, doc: s.docFor(t['id'] as String)),
+              // documents of the chosen body type (+ optional ones such as ADR)
+              for (final t in s.types.where((t) => docAppliesTo(t, s.truck?['body_type_id'] as String?)))
+                _DocTile(type: t, doc: s.docFor(t['id'] as String)),
             ]),
           ),
         ]),
@@ -130,15 +133,71 @@ class _TruckFormState extends ConsumerState<_TruckForm> {
   late final _trailer = TextEditingController(text: widget.state.truck?['trailer_plate'] as String? ?? '');
   late final _model = TextEditingController(text: widget.state.truck?['model'] as String? ?? '');
   late int _capacity = (widget.state.truck?['capacity_cars'] as num?)?.toInt() ?? 8;
+  late String? _body = widget.state.truck?['body_type_id'] as String?;
+  late final _payload = TextEditingController(text: _n(widget.state.truck?['payload_t']));
+  late final _volume = TextEditingController(text: _n(widget.state.truck?['volume_m3']));
+  late final _pallets = TextEditingController(text: _n(widget.state.truck?['pallets']));
+  late int _containerFt = (widget.state.truck?['container_ft'] as num?)?.toInt() ?? 40;
+
+  static String _n(dynamic v) => v == null ? '' : '${asNum(v)}';
+  static num? _parse(String v) => num.tryParse(v.replaceAll(' ', '').replaceAll(',', '.'));
 
   @override
   Widget build(BuildContext context) {
     final l = context.l;
+    final bodies = (ref.watch(bodyTypesProvider).value ?? const <Json>[]).where((b) => b['active'] == true).toList();
+    final body = bodies.where((b) => b['id'] == _body).firstOrNull;
+    final units = ((body?['units'] as List?) ?? const []).cast<String>();
+    String? req(String? v) => (_parse(v ?? '') ?? 0) <= 0 ? l.required : null;
+    Widget numField(TextEditingController c, String label) => Padding(
+          padding: const EdgeInsets.only(top: 10),
+          child: TextFormField(
+            controller: c,
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            decoration: InputDecoration(labelText: label),
+            validator: req,
+          ),
+        );
     return SectionCard(
       title: l.stepTruck,
       child: Form(
         key: _form,
-        child: Column(children: [
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          // 1) body type first: it decides the capacity fields and the documents (BR-38)
+          Text(l.bodyFirstHint, style: Theme.of(context).textTheme.bodySmall),
+          const SizedBox(height: 8),
+          DropdownButtonFormField<String>(
+            initialValue: _body,
+            decoration: InputDecoration(labelText: l.bodyType),
+            items: [
+              for (final b in bodies)
+                DropdownMenuItem(value: b['id'] as String, child: Text(locName(b['name'], context.lang))),
+            ],
+            onChanged: (v) => setState(() => _body = v),
+            validator: (v) => v == null ? l.required : null,
+          ),
+          if (units.contains('car')) ...[
+            const SizedBox(height: 10),
+            DropdownButtonFormField<int>(
+              initialValue: _capacity,
+              decoration: InputDecoration(labelText: l.capacity),
+              items: [for (var i = 1; i <= 12; i++) DropdownMenuItem(value: i, child: Text('$i'))],
+              onChanged: (v) => setState(() => _capacity = v ?? 8),
+            ),
+          ],
+          if (units.contains('t')) numField(_payload, l.payloadT),
+          if (units.contains('m3')) numField(_volume, l.volumeM3),
+          if (units.contains('pallet')) numField(_pallets, l.palletsCount),
+          if (body?['code'] == 'container') ...[
+            const SizedBox(height: 10),
+            DropdownButtonFormField<int>(
+              initialValue: _containerFt,
+              decoration: InputDecoration(labelText: l.containerFt),
+              items: const [DropdownMenuItem(value: 20, child: Text("20'")), DropdownMenuItem(value: 40, child: Text("40'"))],
+              onChanged: (v) => setState(() => _containerFt = v ?? 40),
+            ),
+          ],
+          const SizedBox(height: 10),
           TextFormField(
             controller: _tractor,
             textCapitalization: TextCapitalization.characters,
@@ -154,13 +213,6 @@ class _TruckFormState extends ConsumerState<_TruckForm> {
           ),
           const SizedBox(height: 10),
           TextFormField(controller: _model, decoration: InputDecoration(labelText: l.truckModel)),
-          const SizedBox(height: 10),
-          DropdownButtonFormField<int>(
-            initialValue: _capacity,
-            decoration: InputDecoration(labelText: l.capacity),
-            items: [for (var i = 1; i <= 12; i++) DropdownMenuItem(value: i, child: Text('$i'))],
-            onChanged: (v) => setState(() => _capacity = v ?? 8),
-          ),
           const SizedBox(height: 8),
           Align(
             alignment: AlignmentDirectional.centerEnd,
@@ -172,7 +224,12 @@ class _TruckFormState extends ConsumerState<_TruckForm> {
                     'p_tractor_plate': _tractor.text,
                     'p_trailer_plate': _trailer.text,
                     'p_model': _model.text,
-                    'p_capacity': _capacity,
+                    'p_capacity': units.contains('car') ? _capacity : null,
+                    'p_body_type': _body,
+                    'p_payload_t': units.contains('t') ? _parse(_payload.text) : null,
+                    'p_volume_m3': units.contains('m3') ? _parse(_volume.text) : null,
+                    'p_pallets': units.contains('pallet') ? _parse(_pallets.text)?.toInt() : null,
+                    'p_container_ft': body?['code'] == 'container' ? _containerFt : null,
                   });
                 }, success: l.saved);
                 if (ok) ref.invalidate(driverStateProvider);
@@ -200,6 +257,7 @@ class _DocTile extends ConsumerWidget {
       child: ListTile(
         title: Text(locName(type['name'], context.lang)),
         subtitle: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          if (type['required'] != true) Text(l.optionalDoc, style: Theme.of(context).textTheme.bodySmall),
           const SizedBox(height: 4),
           StatusChip(docStatusLabel(l, status), statusColor(status ?? 'missing')),
           if (doc?['expires_at'] != null) Text('${l.expiresAt}: ${fmtDate(parseTs(doc!['expires_at']), context.lang)}'),

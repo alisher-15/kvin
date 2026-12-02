@@ -3,6 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:camera/camera.dart' show XFile;
+
+import '../../core/cargo.dart';
 import '../../core/config.dart';
 import '../../core/errors.dart';
 import '../../core/format.dart';
@@ -15,6 +18,7 @@ import '../common/trip_widgets.dart';
 import 'driver_data.dart';
 import 'sync_service.dart';
 import 'video_capture_screen.dart';
+import 'waybill_capture_screen.dart';
 
 const _flow = ['formed', 'to_loading', 'at_loading', 'in_transit', 'arrived', 'unloaded'];
 
@@ -92,20 +96,77 @@ class _DriverTripScreenState extends ConsumerState<DriverTripScreen> {
         }
         await sync.startTracking(widget.tripId);
       }
+      num? loadedQty;
+      String? seal;
       if (next == 'in_transit' || next == 'unloaded') {
         if (!mounted) return;
+        final kind = next == 'in_transit' ? 'loading' : 'unloading';
         final video = await Navigator.of(context).push<RecordedVideo>(MaterialPageRoute(
           builder: (_) => VideoCaptureScreen(title: next == 'in_transit' ? l.loadingVideo : l.unloadingVideo),
         ));
-        if (video == null) return;
-        await sync.queueVideo(widget.tripId, next == 'in_transit' ? 'loading' : 'unloading', video.file, video.seconds);
+        if (video == null || !mounted) return;
+        // BR-26 (rev.): 1..4 photos of the waybill / CMR (trips formed before the change: video only)
+        var photos = const <XFile>[];
+        if (trip['waybill_required'] != false) {
+          final max = asNum(ref.read(settingsProvider).value?['waybill_photos_max'])?.toInt() ?? 4;
+          final taken = await Navigator.of(context).push<List<XFile>>(MaterialPageRoute(
+            builder: (_) => WaybillCaptureScreen(
+                title: next == 'in_transit' ? l.loadingWaybill : l.unloadingWaybill, max: max),
+          ));
+          if (taken == null || taken.isEmpty || !mounted) return;
+          photos = taken;
+        }
+        if (next == 'in_transit') {
+          final extra = await _loadedDialog(trip);
+          if (extra == null) return;
+          (loadedQty, seal) = extra;
+        }
+        await sync.queueVideo(widget.tripId, kind, video.file, video.seconds);
+        for (final ph in photos) {
+          await sync.queuePhoto(widget.tripId, kind, ph);
+        }
       }
       if (sync.activeTripId != widget.tripId && next != 'unloaded') await sync.startTracking(widget.tripId);
-      await sync.queueStatus(widget.tripId, next);
+      await sync.queueStatus(widget.tripId, next, loadedQty: loadedQty, sealNo: seal);
     } finally {
       await _refreshLocal();
       if (mounted) setState(() => _busy = false);
     }
+  }
+
+  /// "Loaded": optional seal number and (general cargo) the fact quantity (BR-42).
+  Future<(num?, String?)?> _loadedDialog(Json trip) async {
+    final l = context.l;
+    final general = isGeneral(trip);
+    final qty = TextEditingController();
+    final seal = TextEditingController(text: trip['seal_no'] as String? ?? '');
+    final unit = trip['unit'] as String?;
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (c) => AlertDialog(
+        title: Text(l.actLoaded),
+        content: Column(mainAxisSize: MainAxisSize.min, children: [
+          if (general)
+            TextField(
+              controller: qty,
+              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              decoration: InputDecoration(
+                labelText: '${l.loadedQty}, ${unitLabel(l, unit)}',
+                hintText: fmtNum(asNum(trip['planned_qty']), context.lang),
+                helperText: l.loadedQtyHint,
+              ),
+            ),
+          TextField(controller: seal, decoration: InputDecoration(labelText: l.sealNo, helperText: l.optionalDoc)),
+        ]),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(c, false), child: Text(l.cancel)),
+          FilledButton(onPressed: () => Navigator.pop(c, true), child: Text(l.confirm)),
+        ],
+      ),
+    );
+    if (ok != true) return null;
+    final q = num.tryParse(qty.text.replaceAll(' ', '').replaceAll(',', '.'));
+    return (q != null && q > 0 ? q : null, seal.text.trim().isEmpty ? null : seal.text.trim());
   }
 
   Future<void> _border(Json trip) async {
@@ -172,8 +233,17 @@ class _DriverTripScreenState extends ConsumerState<DriverTripScreen> {
                   const SizedBox(height: 6),
                   InfoRow(l.loadingAt, fmtDateTime(parseTs(trip['loading_at']), context.lang)),
                   if (trip['queue_no'] != null) InfoRow(l.queueNoLabel, '${trip['queue_no']}'),
-                  InfoRow(l.cars, '${trip['cars_count']}'),
+                  if (isGeneral(trip)) ...[
+                    InfoRow(l.cargo, '${trip['cargo_name'] ?? ''}'),
+                    InfoRow(l.plan, fmtQty(l, asNum(trip['planned_qty']), trip['unit'] as String?, context.lang)),
+                    if (trip['loaded_qty'] != null)
+                      InfoRow(l.fact, fmtQty(l, asNum(trip['loaded_qty']), trip['unit'] as String?, context.lang)),
+                  ] else
+                    InfoRow(l.cars, '${trip['cars_count']}'),
+                  if (trip['seal_no'] != null) InfoRow(l.sealNo, trip['seal_no'] as String),
                   if (trip['rate'] != null) InfoRow(l.rate, fmtMoney(asNum(trip['rate']), context.lang)),
+                  const SizedBox(height: 4),
+                  CargoBadges(trip),
                 ]),
               ),
               if (kIsWeb && !Config.screenshotMode)
@@ -205,8 +275,8 @@ class _DriverTripScreenState extends ConsumerState<DriverTripScreen> {
                     ),
                   ),
               ],
-              SectionCard(title: l.cars, child: TripCars(widget.tripId)),
-              SectionCard(title: l.videos, child: TripMediaList(widget.tripId)),
+              if (!isGeneral(trip)) SectionCard(title: l.cars, child: TripCars(widget.tripId)),
+              SectionCard(title: '${l.videos} · ${l.waybillPhotos}', child: TripMediaList(widget.tripId)),
               SectionCard(title: l.timeline, child: TripTimeline(widget.tripId)),
             ]);
           },

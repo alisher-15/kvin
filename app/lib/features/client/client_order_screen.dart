@@ -5,6 +5,7 @@ import 'package:latlong2/latlong.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../core/cargo.dart';
 import '../../core/format.dart';
 import '../../core/labels.dart';
 import '../../core/supa.dart';
@@ -115,12 +116,23 @@ class _ClientOrderScreenState extends ConsumerState<ClientOrderScreen> {
                         style: Theme.of(context).textTheme.titleSmall,
                       ),
                     ),
+                  if (order != null)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      child: Text([
+                        cargoLine(l, order, lang),
+                        l.progressTrucks('${order['trips_moving'] ?? 0}', '${order['trips_count']}'),
+                        if (isGeneral(order))
+                          l.progressQty(fmtNum(asNum(order['qty_moving']) ?? 0, lang),
+                              fmtQty(l, orderQuantity(order), order['unit'] as String?, lang)),
+                      ].join(' · ')),
+                    ),
                   if (list.isEmpty) EmptyState(l.noData),
                   for (final t in list)
                     ListTile(
                       leading: CircleAvatar(child: Text('${t['queue_no'] ?? ''}')),
                       title: Text('${t['tractor_plate'] ?? ''} · ${t['driver_name'] ?? ''}'),
-                      subtitle: Text('${tripStatusLabel(l, t['status'] as String?)} · ${l.carsCount('${t['cars_count']}')}'
+                      subtitle: Text('${tripStatusLabel(l, t['status'] as String?)} · ${tripLoadLine(l, t, lang)}'
                           ' · ${l.updatedAgo(ago(l, parseTs(t['last_point_at'])))}'),
                       trailing: t['status'] == 'unloaded'
                           ? StatusChip(l.waitingAcceptance, statusColor('unloaded'))
