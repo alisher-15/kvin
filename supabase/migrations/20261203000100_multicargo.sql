@@ -927,6 +927,10 @@ begin
   end if;
 
   perform app.apply_trip_status(p_trip, p_status, p_at, p_lat, p_lon, false);
+  -- a fact different from the plan re-plans the trucks not loaded yet (auto mode)
+  if p_status = 'in_transit' and v_kind = 'general' and p_loaded_qty is not null then
+    perform app.redistribute(v_t.order_id);
+  end if;
 end $$;
 
 -- BR-26: register an uploaded video or waybill photo (file goes to bucket trip-media first)

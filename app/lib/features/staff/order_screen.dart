@@ -632,7 +632,8 @@ class _CargoTab extends ConsumerWidget {
       value: ref.watch(staffOrderTripsProvider(id)),
       onRetry: () => ref.invalidate(staffOrderTripsProvider(id)),
       data: (all) {
-        final trips = all.where((t) => t['status'] != 'cancelled').toList();
+        final trips = all.where((t) => t['status'] != 'cancelled').toList()
+          ..sort((a, b) => ((a['queue_no'] as num?) ?? 999).compareTo((b['queue_no'] as num?) ?? 999));
         final planned = trips.fold<num>(0, (a, t) => a + (asNum(t['loaded_qty']) ?? asNum(t['planned_qty']) ?? 0));
         final left = total - planned;
         return ListView(padding: const EdgeInsets.only(bottom: 40), children: [

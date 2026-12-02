@@ -24,8 +24,9 @@ build/
 *.mobileprovision
 .DS_Store
 .claude/settings.local.json
-# local env (contains keys)
+# env files with real keys (device.json, prod.json...). local.json = local stack only (default public dev key), used by CI
 app/env/*.json
 !app/env/example.json
+!app/env/local.json
 e2e/out/
 test-results/

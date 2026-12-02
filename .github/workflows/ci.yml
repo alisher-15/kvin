@@ -14,7 +14,7 @@ jobs:
       - run: npm ci
       - name: Start local Supabase (migrations + seed)
         run: npx supabase start -x studio,imgproxy,vector,logflare,supavisor,postgres-meta   # Mailpit stays: e2e reads the login-code e-mails
-      - name: pgTAP business-rule tests (221 checks)
+      - name: pgTAP business-rule tests (306 checks)
         run: ./scripts/test-db.sh
       - name: End-to-end API scenario (TZ section 5)
         run: node e2e/scenario.mjs

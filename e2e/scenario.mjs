@@ -93,7 +93,12 @@ async function main() {
   check(!!driverInvite, 'code is not sent to an e-mail without invitation');
 
   console.log('Driver registration (D-1..D-4) + Storage RLS');
-  const types = must(await d1.from('document_types').select('id, code').eq('active', true), 'types');
+  const bodyTypes = must(await d1.from('body_types').select('id, code'), 'body types');
+  const bodyId = (code) => bodyTypes.find((b) => b.code === code).id;
+  const allTypes = must(await d1.from('document_types').select('id, code, body_type_ids, required').eq('active', true), 'types');
+  // documents depend on the truck body (multicargo): a car carrier needs its car-carrier trailer registration
+  const docsFor = (code) => allTypes.filter((t) => t.required && (t.body_type_ids.length === 0 || t.body_type_ids.includes(bodyId(code))));
+  const types = docsFor('car_carrier');
   const drivers = [[d1, 'Иванов Сергей', '777AAA02', 8], [d2, 'Ахметов Ерлан', '555BBB05', 8], [d3, 'Каримов Тимур', '333CCC01', 6]];
   for (const [c, name, plate, cap] of drivers) {
     await expectError(c.rpc('driver_save_profile', { p_full_name: name, p_citizenship: 'KZ', p_extra_contact: null, p_accept_terms: false }),
@@ -132,7 +137,7 @@ async function main() {
   const clientRow = must(await disp.from('clients').select('id').eq('email', 'client@avtovoz.demo').single(), 'client');
   const order = must(await disp.from('orders').insert({
     client_id: clientRow.id, origin_id: byEn('Khorgos'), destination_id: byEn('Tehran'), transit_countries: ['UZ', 'TM'],
-    loading_at: new Date(Date.now() + 5 * 864e5).toISOString(), rate_per_car: 50000, notes: 'E2E demo order',
+    loading_at: new Date(Date.now() + 5 * 864e5).toISOString(), rate_per_unit: 50000, notes: 'E2E demo order',
   }).select('id, number').single(), 'order');
   const models = [['Chery', 'Tiggo 7 Pro'], ['Haval', 'Jolion'], ['Geely', 'Monjaro'], ['Changan', 'UNI-K'], ['JAC', 'JS4']];
   const cars = Array.from({ length: 10 }, (_, i) => ({
@@ -179,8 +184,8 @@ async function main() {
   check(!!d2CarDoc, 'driver #2 cannot download documents of a car not in his trip');
 
   console.log('Prices are hidden from the client (B-4)');
-  const { error: rateErr } = await client.from('orders').select('rate_per_car').eq('id', order.id);
-  check(!!rateErr, 'client cannot read rate_per_car from orders');
+  const { error: rateErr } = await client.from('orders').select('rate_per_unit').eq('id', order.id);
+  check(!!rateErr, 'client cannot read rate_per_unit (ex rate_per_car) from orders');
   const cOrder = must(await client.from('v_orders').select('rate_per_car, deposit_amount, notes').eq('id', order.id).single(), 'v_orders');
   check(cOrder.rate_per_car === null && cOrder.deposit_amount === null && cOrder.notes === null, 'v_orders hides rate, deposit and notes from the client');
   const dOrder = must(await disp.from('v_orders').select('rate_per_car, notes').eq('id', order.id).single(), 'v_orders staff');
@@ -208,6 +213,11 @@ async function main() {
   check(!!d2Video, 'another driver cannot upload videos into this trip');
   must(await d1.storage.from('trip-media').upload(vLoad, MP4, { contentType: 'video/mp4', upsert: true }), 'video upload');
   must(await d1.rpc('driver_add_media', { p_trip: t1.id, p_kind: 'loading_video', p_path: vLoad, p_recorded_at: new Date().toISOString(), p_lat: 44.21, p_lon: 80.40, p_duration: 14.8, p_size: MP4.length }), 'media');
+  // multicargo: + 1..4 photos of the waybill / CMR
+  await expectError(d1.rpc('driver_set_trip_status', { p_trip: t1.id, p_status: 'in_transit' }), 'WAYBILL_REQUIRED', 'loaded requires a waybill photo too');
+  const wLoad = `${t1.id}/loading/waybill_1.jpg`;
+  must(await d1.storage.from('trip-media').upload(wLoad, JPEG, { contentType: 'image/jpeg', upsert: true }), 'waybill upload');
+  must(await d1.rpc('driver_add_media', { p_trip: t1.id, p_kind: 'loading_waybill', p_path: wLoad, p_recorded_at: new Date().toISOString() }), 'waybill');
   must(await d1.rpc('driver_set_trip_status', { p_trip: t1.id, p_status: 'in_transit', p_lat: 44.21, p_lon: 80.40 }), 'in_transit');
   const start = Date.now() - route.length * 6 * 3600e3;
   const points = route.map(([lat, lon], i) => ({ t: new Date(start + i * 6 * 3600e3).toISOString(), lat, lon, acc: 10, spd: 70, bat: 90 - i }));
@@ -218,6 +228,9 @@ async function main() {
   const vUnload = `${t1.id}/unloading/v2.mp4`;
   must(await d1.storage.from('trip-media').upload(vUnload, MP4, { contentType: 'video/mp4', upsert: true }), 'video2');
   must(await d1.rpc('driver_add_media', { p_trip: t1.id, p_kind: 'unloading_video', p_path: vUnload, p_recorded_at: new Date().toISOString(), p_lat: 35.69, p_lon: 51.39, p_duration: 15 }), 'media2');
+  const wUnload = `${t1.id}/unloading/cmr_1.jpg`;
+  must(await d1.storage.from('trip-media').upload(wUnload, JPEG, { contentType: 'image/jpeg', upsert: true }), 'cmr upload');
+  must(await d1.rpc('driver_add_media', { p_trip: t1.id, p_kind: 'unloading_waybill', p_path: wUnload, p_recorded_at: new Date().toISOString() }), 'cmr');
   must(await d1.rpc('driver_set_trip_status', { p_trip: t1.id, p_status: 'unloaded', p_lat: 35.69, p_lon: 51.39 }), 'unloaded');
 
   console.log('Client: live data, videos, acceptance (C-2..C-6)');
@@ -243,12 +256,140 @@ async function main() {
   const b3row = must(await d3.rpc('driver_my_bookings'), 'my3').find((b) => b.id === b3);
   check(b3row.status === 'reserve_offered', 'first reservist got the offer');
   const report = must(await disp.rpc('staff_trip_report', { p_trip: t1.id }), 'report');
-  check(report.cars.length === 8 && report.media.length === 2 && report.events.length >= 9, 'trip report has cars, videos and timeline');
+  check(report.cars.length === 8 && report.media.length === 4 && report.events.length >= 9, 'trip report has cars, videos, waybill photos and timeline');
   check((await disp.rpc('staff_dashboard')).data.deposits_to_refund >= 1, 'dashboard shows deposits to refund');
+
+  // ===================================================================== multicargo (docs/MULTICARGO_DESIGN.md)
+  console.log('100 t of cement on curtain-siders: 22+22+20+25+22 => plans 22/22/20/25/11');
+  const tentSpec = [['77000000021', 'Жумабаев Нурлан', '101TNT02', 22], ['77000000022', 'Ким Виктор', '102TNT02', 22],
+    ['77000000023', 'Омаров Руслан', '103TNT02', 20], ['77000000024', 'Петров Олег', '104TNT02', 25],
+    ['77000000025', 'Садыков Дамир', '105TNT02', 22]];
+  const tents = [];
+  for (const [phone, name, plate, payload] of tentSpec) {
+    const c = await login(phone);
+    must(await c.rpc('driver_save_profile', { p_full_name: name, p_citizenship: 'KZ', p_extra_contact: null, p_accept_terms: true }), 'profile');
+    await expectError(c.rpc('driver_save_truck', { p_tractor_plate: plate, p_trailer_plate: `${plate}P`, p_model: 'Volvo FH + Krone',
+      p_body_type: bodyId('tent') }), 'VALIDATION', `${name}: a curtain-sider needs payload, volume and pallets`);
+    must(await c.rpc('driver_save_truck', { p_tractor_plate: plate, p_trailer_plate: `${plate}P`, p_model: 'Volvo FH + Krone',
+      p_body_type: bodyId('tent'), p_payload_t: payload, p_volume_m3: 86, p_pallets: 33 }), 'tent truck');
+    for (const t of docsFor('tent')) {
+      const path = `${c.uid}/${t.id}/page1.jpg`;
+      must(await c.storage.from('driver-docs').upload(path, JPEG, { contentType: 'image/jpeg', upsert: true }), 'upload doc');
+      must(await c.rpc('driver_submit_document', { p_type_id: t.id, p_files: [path], p_expires_at: '2030-01-01' }), 'submit doc');
+    }
+    tents.push(c);
+  }
+  check(docsFor('tent').some((t) => t.code === 'semitrailer_registration') && !docsFor('tent').some((t) => t.code === 'trailer_registration'),
+    'a curtain-sider uploads the semi-trailer registration, not the car-carrier one');
+  const reefer = await login('77000000026');
+  must(await reefer.rpc('driver_save_profile', { p_full_name: 'Юсупов Азамат', p_citizenship: 'UZ', p_extra_contact: null, p_accept_terms: true }), 'profile');
+  must(await reefer.rpc('driver_save_truck', { p_tractor_plate: '01R777UZ', p_trailer_plate: '01R778UZ', p_model: 'DAF XF + Schmitz',
+    p_body_type: bodyId('reefer'), p_payload_t: 20, p_volume_m3: 80, p_pallets: 33 }), 'reefer truck');
+  for (const t of docsFor('reefer')) {
+    const path = `${reefer.uid}/${t.id}/page1.jpg`;
+    must(await reefer.storage.from('driver-docs').upload(path, JPEG, { contentType: 'image/jpeg', upsert: true }), 'upload doc');
+    must(await reefer.rpc('driver_submit_document', { p_type_id: t.id, p_files: [path], p_expires_at: '2030-01-01' }), 'submit doc');
+  }
+  for (const doc of must(await disp.from('driver_documents').select('id').eq('status', 'pending'), 'docs')) {
+    must(await disp.rpc('staff_review_document', { p_doc: doc.id, p_approve: true }), 'approve');
+  }
+  const verifiedNow = must(await disp.from('v_drivers').select('verification_status, body_code').in('id', [...tents, reefer].map((c) => c.uid)), 'v');
+  check(verifiedNow.length === 6 && verifiedNow.every((d) => d.verification_status === 'verified'), 'five curtain-siders and a reefer verified');
+
+  const cement = must(await disp.from('orders').insert({
+    client_id: clientRow.id, origin_id: byEn('Almaty'), destination_id: byEn('Tashkent'), transit_countries: [],
+    loading_at: new Date(Date.now() + 4 * 864e5).toISOString(), rate_per_unit: 12000,
+    cargo_kind: 'general', unit: 't', quantity: 100, cargo_name: 'Цемент М500 (мешки)', cargo_weight_t: 100,
+    body_type_ids: [bodyId('tent')], notes: 'E2E: 100 t of cement',
+  }).select('id, number').single(), 'cement order');
+  await expectError(disp.from('cars').insert({ order_id: cement.id, vin: 'LVVDB21B000000099' }), 'NOT_CARS_ORDER', 'general cargo has no VIN list');
+  must(await disp.rpc('staff_publish_order', { p_order: cement.id }), 'publish cement');
+  const tentFeed = must(await tents[0].rpc('orders_feed'), 'tent feed').find((o) => o.id === cement.id);
+  check(Number(tentFeed?.my_capacity) === 22 && Number(tentFeed?.free_capacity) === 100 && tentFeed?.unit === 't',
+    'curtain-sider sees the order: "your truck takes up to 22 t", 100 t free');
+  check(!must(await reefer.rpc('orders_feed'), 'reefer feed').some((o) => o.id === cement.id), 'the reefer does not see a curtain-sider order');
+  await expectError(reefer.rpc('driver_book', { p_order: cement.id }), 'BODY_NOT_ALLOWED', 'the reefer cannot book it');
+  check(!must(await d1.rpc('orders_feed'), 'car feed').some((o) => o.unit === 't'), 'a car carrier (no payload) sees no orders in tonnes');
+
+  const tentBookings = [];
+  for (const c of tents) {
+    const b = must(await c.rpc('driver_book', { p_order: cement.id }), 'book tent');
+    const path = `${c.uid}/${b}/kaspi.jpg`;
+    must(await c.storage.from('receipts').upload(path, JPEG, { contentType: 'image/jpeg', upsert: true }), 'receipt');
+    must(await c.rpc('driver_submit_receipt', { p_booking: b, p_path: path }), 'receipt rpc');
+    must(await disp.rpc('staff_review_receipt', { p_booking: b, p_approve: true }), 'confirm');
+    tentBookings.push(b);
+  }
+  const cemOrder = must(await disp.from('v_orders').select('status, free_capacity, quantity').eq('id', cement.id).single(), 'cement row');
+  check(cemOrder.status === 'staffed' && Number(cemOrder.free_capacity) === 0, 'order staffed: 111 t of capacity >= 100 t (BR-13)');
+  const plans = () => disp.from('v_trips').select('id, driver_id, planned_qty, capacity, queue_no').eq('order_id', cement.id).order('queue_no');
+  const cemTrips = must(await plans(), 'cement trips');
+  check(cemTrips.map((t) => Number(t.planned_qty)).join('/') === '22/22/20/25/11', 'plans by truck 22/22/20/25/11 (BR-23)');
+  await expectError(disp.rpc('staff_set_trip_plan', { p_trip: cemTrips[4].id, p_qty: 30 }), 'CAPACITY_EXCEEDED', 'plan cannot exceed the truck');
+  must(await disp.rpc('staff_set_trip_plan', { p_trip: cemTrips[4].id, p_qty: 10 }), 'edit plan');
+  check(Number(must(await plans(), 'p').at(-1).planned_qty) === 10, 'dispatcher changed the plan of truck #5 to 10 t (BR-24)');
+  must(await disp.rpc('staff_reset_distribution', { p_order: cement.id }), 'reset');
+  check(must(await plans(), 'p').map((t) => Number(t.planned_qty)).join('/') === '22/22/20/25/11', 'auto plans restored');
+
+  console.log('Loaded: video + waybill photo (offline retry), fact and seal');
+  const [tn1] = tents;
+  const ct1 = cemTrips.find((t) => t.driver_id === tn1.uid);
+  must(await tn1.rpc('driver_set_trip_status', { p_trip: ct1.id, p_status: 'to_loading' }), 'to_loading');
+  must(await tn1.rpc('driver_set_trip_status', { p_trip: ct1.id, p_status: 'at_loading' }), 'at_loading');
+  const cv = `${ct1.id}/loading/v.mp4`;
+  must(await tn1.storage.from('trip-media').upload(cv, MP4, { contentType: 'video/mp4' }), 'video');
+  must(await tn1.rpc('driver_add_media', { p_trip: ct1.id, p_kind: 'loading_video', p_path: cv, p_recorded_at: new Date().toISOString(), p_duration: 15 }), 'video rpc');
+  await expectError(tn1.rpc('driver_set_trip_status', { p_trip: ct1.id, p_status: 'in_transit' }), 'WAYBILL_REQUIRED', 'video without a waybill photo is rejected');
+  const cw = `${ct1.id}/loading/waybill_a.jpg`;
+  must(await tn1.storage.from('trip-media').upload(cw, JPEG, { contentType: 'image/jpeg' }), 'photo');
+  const takenOffline = new Date(Date.now() - 40 * 60e3).toISOString();
+  const m1 = must(await tn1.rpc('driver_add_media', { p_trip: ct1.id, p_kind: 'loading_waybill', p_path: cw, p_recorded_at: takenOffline }), 'photo rpc');
+  const { error: dupUpload } = await tn1.storage.from('trip-media').upload(cw, JPEG, { contentType: 'image/jpeg' });
+  const m2 = must(await tn1.rpc('driver_add_media', { p_trip: ct1.id, p_kind: 'loading_waybill', p_path: cw, p_recorded_at: takenOffline }), 'retry');
+  check(!!dupUpload && m1 === m2, 'offline queue retry: the file is immutable and the photo is registered once');
+  must(await tn1.rpc('driver_set_trip_status', { p_trip: ct1.id, p_status: 'in_transit', p_loaded_qty: 21.5, p_seal_no: 'KZ 004512' }), 'loaded');
+  const ct1row = must(await disp.from('v_trips').select('loaded_qty, seal_no, status').eq('id', ct1.id).single(), 'trip');
+  check(ct1row.status === 'in_transit' && Number(ct1row.loaded_qty) === 21.5 && ct1row.seal_no === 'KZ 004512', 'fact 21.5 t and seal stored (BR-42)');
+  check(Number(must(await plans(), 'p').at(-1).planned_qty) === 11.5, 'the last truck is re-planned to 11.5 t after the fact');
+
+  console.log('Client: progress and waybill photos');
+  const cCem = must(await client.from('v_orders').select('trips_moving, trips_count, qty_moving, quantity, cargo_name, rate_per_unit').eq('id', cement.id).single(), 'client cement');
+  check(cCem.trips_moving === 1 && cCem.trips_count === 5 && Number(cCem.qty_moving) === 21.5 && Number(cCem.quantity) === 100,
+    'client: 1 of 5 trucks on the way, 21.5 of 100 t');
+  check(cCem.rate_per_unit === null, 'client never sees the rate');
+  const { data: photoUrl } = await client.storage.from('trip-media').createSignedUrl(cw, 60);
+  check(!!photoUrl?.signedUrl, 'client opens the waybill photo of his trip');
+  const { error: parsPhoto } = await pars.storage.from('trip-media').createSignedUrl(cw, 60);
+  check(!!parsPhoto, 'another client cannot open it');
+
+  console.log('Amounts switched off (BR-43): no rates anywhere, deposit stays, payout "settled"');
+  must(await admin.from('settings').update({ value: false }).eq('key', 'prices_enabled'), 'prices off');
+  const offFeed = must(await tents[1].rpc('orders_feed'), 'feed').find((o) => o.id === cement.id);
+  const offOrder = must(await tents[1].from('v_orders').select('rate_per_unit, rate_per_car, deposit_amount').eq('id', cement.id).single(), 'v_orders');
+  check((offFeed === undefined || offFeed.rate_per_unit === null) && offOrder.rate_per_unit === null && offOrder.rate_per_car === null
+    && Number(offOrder.deposit_amount) === 5000, 'driver: no rate in feed / v_orders, the deposit is still shown');
+  check(must(await tn1.from('v_trips').select('rate').eq('id', ct1.id).single(), 'rate').rate === null, 'driver: no trip rate');
+  await expectError(disp.rpc('staff_set_trip_rate', { p_trip: ct1.id, p_amount: 1000 }), 'PRICES_DISABLED', 'rate override rejected');
+  must(await tn1.rpc('driver_set_trip_status', { p_trip: ct1.id, p_status: 'arrived' }), 'arrived');
+  const cuv = `${ct1.id}/unloading/v.mp4`, cuw = `${ct1.id}/unloading/cmr.jpg`;
+  must(await tn1.storage.from('trip-media').upload(cuv, MP4, { contentType: 'video/mp4' }), 'v');
+  must(await tn1.storage.from('trip-media').upload(cuw, JPEG, { contentType: 'image/jpeg' }), 'p');
+  must(await tn1.rpc('driver_add_media', { p_trip: ct1.id, p_kind: 'unloading_video', p_path: cuv, p_recorded_at: new Date().toISOString() }), 'v');
+  must(await tn1.rpc('driver_add_media', { p_trip: ct1.id, p_kind: 'unloading_waybill', p_path: cuw, p_recorded_at: new Date().toISOString() }), 'p');
+  must(await tn1.rpc('driver_set_trip_status', { p_trip: ct1.id, p_status: 'unloaded' }), 'unloaded');
+  must(await client.rpc('client_decide_trip', { p_trip: ct1.id, p_accept: true }), 'accept');
+  const cPay = must(await disp.from('v_payouts').select('*').eq('trip_id', ct1.id).single(), 'payout');
+  check(cPay.rate_amount === null && Number(cPay.total) === 5000, 'payout without an amount: only the deposit returns');
+  const cRep = must(await disp.rpc('staff_trip_report', { p_trip: ct1.id }), 'report');
+  check(cRep.prices_enabled === false && cRep.trip.rate === null && cRep.order.rate_per_unit === null, 'PDF data without a rate');
+  must(await disp.rpc('staff_mark_payout_settled', { p_payout: cPay.id }), 'settled');
+  const tnBook = must(await tn1.rpc('driver_my_bookings'), 'my').find((b) => b.trip_id === ct1.id);
+  check(tnBook.payout_status === 'paid' && !!tnBook.payout_settled_at && tnBook.rate === null, 'driver sees "Settled" without an amount');
+  must(await admin.from('settings').update({ value: true }).eq('key', 'prices_enabled'), 'prices back on');
 
   console.log(`\n${passed} passed, ${failures.length} failed`);
   if (failures.length) { console.log(failures.map((f) => ` - ${f}`).join('\n')); process.exit(1); }
-  console.log(`Demo order №${order.number} left in the database for manual testing.`);
+  console.log(`Demo orders №${order.number} (cars) and №${cement.number} (100 t of cement) left in the database for manual testing.`);
 }
 
 main().catch((e) => { console.error(e); process.exit(1); });

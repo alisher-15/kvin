@@ -57,6 +57,18 @@ async function codeFromMail(to) {
   throw new Error('no e-mail for ' + to);
 }
 
+// Chips / segmented buttons are checkbox / radio / button nodes in Flutter semantics.
+async function clickControl(page, name) {
+  for (let i = 0; i < 40; i++) {
+    for (const role of ['checkbox', 'radio', 'button', 'tab']) {
+      const loc = page.getByRole(role, { name });
+      if (await loc.count()) return loc.first().click();
+    }
+    await page.waitForTimeout(500);
+  }
+  throw new Error(`control not found: ${name}`);
+}
+
 async function shot(page, name) {
   await page.waitForTimeout(2500);
   const file = path.join(OUT, `${name}.png`);
@@ -97,6 +109,20 @@ async function shot(page, name) {
   await staff.getByRole('tab', { name: /Очередь/ }).click();
   await expectText(staff, /Иванов Сергей/, 'queue shows drivers');
   await shot(staff, '04_dispatcher_order_queue');
+  // multicargo: general cargo order with the plan by truck
+  await staff.goto(`${BASE}/#/staff/orders`);
+  await clickControl(staff, /^Другой груз$/);
+  await expectText(staff, /Цемент М500/, 'orders list: filter "Other cargo" shows 100 t of cement');
+  await staff.getByText(/Цемент М500/).first().click();
+  await clickControl(staff, /^Груз$/);
+  await expectText(staff, /План по машинам/, 'cement order: plan by truck');
+  await shot(staff, '04b_dispatcher_cargo_plan');
+  await staff.goto(`${BASE}/#/staff/orders/new`);
+  await staff.waitForTimeout(1500);
+  await clickControl(staff, /^Другой груз$/).catch(() => {});
+  await expectText(staff, /Наименование груза/, 'order form: "Other cargo" fields');
+  await expectText(staff, /Допустимые кузова/, 'order form: body type chips');
+  await shot(staff, '04c_dispatcher_order_form_cargo');
   await staff.goto(`${BASE}/#/staff/monitoring`);
   await shot(staff, '05_dispatcher_monitoring');
   await staff.goto(`${BASE}/#/staff/finance`);
@@ -104,6 +130,7 @@ async function shot(page, name) {
   await shot(staff, '06_dispatcher_finance');
   await staff.goto(`${BASE}/#/staff/drivers`);
   await staff.getByText(/Проверен/).first().click().catch(() => {});
+  await expectText(staff, /Тент/, 'drivers list shows the body type');
   await shot(staff, '07_dispatcher_drivers');
 
   // ------------------------------------------------------------- client (phone viewport, Persian = RTL check)
@@ -111,6 +138,8 @@ async function shot(page, name) {
   const client = await cctx.newPage();
   await login(client, 'client@avtovoz.demo');
   await expectText(client, /Мои заказы/, 'client sees "My orders"');
+  await expectText(client, /В пути 1 из 5 машин/, 'client: progress "on the way 1 of 5 trucks"');
+  await expectText(client, /21[.,]5 из 100 т/, 'client: progress "21.5 of 100 t"');
   await shot(client, '08_client_orders');
   await client.getByText(/Хоргос → Тегеран/).first().click();
   await expectText(client, /777AAA02/, 'client order shows truck plates');
@@ -123,6 +152,7 @@ async function shot(page, name) {
   await client.getByRole('button', { name: /Язык|Language/ }).first().click();
   await client.getByRole('menuitem', { name: 'فارسی' }).click();
   await expectText(client, /سفارش‌های من/, 'Farsi UI renders (RTL)');
+  await expectText(client, /در راه: 1 از 5 کامیون/, 'Farsi: cargo progress translated');
   await shot(client, '11_client_orders_fa_rtl');
 
   // ------------------------------------------------------------- first login of an invited client (code from e-mail)

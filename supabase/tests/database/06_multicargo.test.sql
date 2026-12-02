@@ -192,6 +192,7 @@ select lives_ok($$ select public.driver_set_trip_status(pg_temp.fx('c1'), 'in_tr
 reset role;
 select is((select array[loaded_qty::text, seal_no] from trips where id = pg_temp.fx('c1')), array['21.50', 'KZ 004512'],
           'BR-42: fact quantity and seal number stored');
+select is(pg_temp.plan(pg_temp.fx('c5')), 11.5::numeric, 'fact 21.5 instead of 22 => the last truck is re-planned to 11.5 t');
 
 -- photo without video is rejected as well
 select tests.as_user(pg_temp.fx('t2'));
