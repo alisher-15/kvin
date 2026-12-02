@@ -40,7 +40,7 @@ select throws_ok($$ select public.driver_book(pg_temp.fx('o2')) $$, 'P0001', 'AL
 reset role;
 insert into fx values ('a1', tests.booking_of(pg_temp.fx('o1'), pg_temp.fx('a')));
 select is(tests.booking_status(pg_temp.fx('a1')), 'hold', 'A booking is a hold');
-select is(app.order_free_capacity(pg_temp.fx('o1')), 2, '10 cars - 8 = 2 free');
+select is(app.order_free_capacity(pg_temp.fx('o1')), 2::numeric, '10 cars - 8 = 2 free');
 
 select tests.as_user(pg_temp.fx('b'));
 select lives_ok($$ select public.driver_book(pg_temp.fx('o1')) $$, 'B books order 1');

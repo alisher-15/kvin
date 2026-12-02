@@ -94,7 +94,7 @@ select is(tests.deposit_status(pg_temp.fx('r3')), 'to_refund', 'B-3: removed dri
 
 -- ---------------------------------------------------------------- B-4: clients never see money
 select tests.as_user(tests.client_user(pg_temp.fx('client')));
-select throws_ok($$ select rate_per_car from orders limit 1 $$, '42501', null, 'B-4: client cannot read rate_per_car from orders');
+select throws_ok($$ select rate_per_unit from orders limit 1 $$, '42501', null, 'B-4: client cannot read rate_per_unit (ex rate_per_car) from orders');
 select throws_ok($$ select deposit_amount from orders limit 1 $$, '42501', null, 'B-4: client cannot read deposit_amount');
 select throws_ok($$ select notes from orders limit 1 $$, '42501', null, 'B-4: client cannot read internal notes');
 select throws_ok($$ select rate_override from trips limit 1 $$, '42501', null, 'B-4: client cannot read trip rate override');
@@ -106,7 +106,7 @@ reset role;
 
 select tests.as_user(pg_temp.fx('staff'));
 select is((select rate_per_car from v_orders where id = pg_temp.fx('o3')), 50000.00::numeric, 'staff sees the rate');
-select throws_ok($$ select rate_per_car from orders limit 1 $$, '42501', null, 'staff reads money only through v_orders');
+select throws_ok($$ select rate_per_unit from orders limit 1 $$, '42501', null, 'staff reads money only through v_orders');
 reset role;
 
 select tests.as_user(pg_temp.fx('a'));

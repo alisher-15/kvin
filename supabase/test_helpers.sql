@@ -66,7 +66,9 @@ begin
   update public.profiles set full_name = 'Driver ' || p_phone where id = v;
   insert into public.trucks (driver_id, tractor_plate, trailer_plate, capacity_cars)
   values (v, 'T' || p_phone, 'P' || p_phone, p_capacity);
-  for r in select dt.id, dt.has_expiry from public.document_types dt where dt.active and dt.required loop
+  -- only the documents of the truck body (car carrier by default)
+  for r in select dt.id, dt.has_expiry from public.document_types dt
+           where dt.active and dt.required and app.doc_applies(dt.body_type_ids, app.default_body_type()) loop
     insert into public.driver_documents (driver_id, type_id, files, expires_at, status)
     values (v, r.id, array[v::text || '/doc.jpg'], case when r.has_expiry then current_date + 365 end, 'approved');
   end loop;
@@ -81,7 +83,7 @@ create or replace function tests.order_with_cars(p_client uuid, p_cars int, p_lo
 language plpgsql security definer set search_path = '' as $$
 declare v uuid;
 begin
-  insert into public.orders (client_id, origin_id, destination_id, loading_at, rate_per_car, deposit_amount)
+  insert into public.orders (client_id, origin_id, destination_id, loading_at, rate_per_unit, deposit_amount)
   values (p_client,
           (select id from public.locations where name ->> 'en' = 'Khorgos'),
           (select id from public.locations where name ->> 'en' = 'Tehran'),
@@ -136,6 +138,64 @@ begin
   update public.orders set loading_at = now() + p_loading_in where id = p_order;
   perform app.unmark_rpc();
 end $$;
+
+
+-- Multicargo: verified driver with a truck of the given body type (docs of that body approved).
+create or replace function tests.verified_body_driver(p_phone text, p_body text, p_payload numeric default null,
+                                                      p_volume numeric default null, p_pallets int default null,
+                                                      p_cars int default null, p_container_ft int default null) returns uuid
+language plpgsql security definer set search_path = '' as $$
+declare
+  v uuid := tests.new_user(p_phone);
+  v_body uuid := (select bt.id from public.body_types bt where bt.code = p_body);
+  r record;
+begin
+  update public.profiles set full_name = 'Driver ' || p_phone where id = v;
+  insert into public.trucks (driver_id, tractor_plate, trailer_plate, capacity_cars, body_type_id,
+                             payload_t, volume_m3, pallets, container_ft)
+  values (v, 'T' || p_phone, 'P' || p_phone, p_cars, v_body, p_payload, p_volume, p_pallets, p_container_ft);
+  for r in select dt.id, dt.has_expiry from public.document_types dt
+           where dt.active and dt.required and app.doc_applies(dt.body_type_ids, v_body) loop
+    insert into public.driver_documents (driver_id, type_id, files, expires_at, status)
+    values (v, r.id, array[v::text || '/doc.jpg'], case when r.has_expiry then current_date + 365 end, 'approved');
+  end loop;
+  update public.driver_profiles set offer_accepted_at = now(), pd_consent_at = now() where driver_id = v;
+  perform app.refresh_driver_verification(v);
+  return v;
+end $$;
+
+-- Approved ADR certificate for a driver.
+create or replace function tests.give_adr(p_driver uuid) returns void
+language sql security definer set search_path = '' as $$
+  insert into public.driver_documents (driver_id, type_id, files, expires_at, status)
+  select p_driver, dt.id, array[p_driver::text || '/adr.jpg'], current_date + 365, 'approved'
+  from public.document_types dt where dt.code = 'adr_certificate';
+$$;
+
+-- Draft order of general cargo.
+create or replace function tests.general_order(p_client uuid, p_qty numeric, p_unit public.cargo_unit, p_name text,
+                                               p_bodies text[] default '{}', p_dangerous boolean default false,
+                                               p_temp_min numeric default null, p_temp_max numeric default null,
+                                               p_rate numeric default 10000) returns uuid
+language plpgsql security definer set search_path = '' as $$
+declare v uuid;
+begin
+  insert into public.orders (client_id, origin_id, destination_id, loading_at, rate_per_unit, deposit_amount,
+                             cargo_kind, unit, quantity, cargo_name, dangerous, temp_min, temp_max, body_type_ids)
+  values (p_client,
+          (select id from public.locations where name ->> 'en' = 'Almaty'),
+          (select id from public.locations where name ->> 'en' = 'Tashkent'),
+          now() + interval '5 days', p_rate, 5000, 'general', p_unit, p_qty, p_name, p_dangerous, p_temp_min, p_temp_max,
+          coalesce((select array_agg(bt.id) from public.body_types bt where bt.code = any (p_bodies)), '{}'))
+  returning id into v;
+  return v;
+end $$;
+
+create or replace function tests.set_setting(p_key text, p_value jsonb) returns void
+language sql security definer set search_path = '' as $$
+  insert into public.settings (key, value) values (p_key, p_value)
+  on conflict (key) do update set value = excluded.value, updated_at = now();
+$$;
 
 grant usage on schema tests to authenticated, anon;
 grant execute on all functions in schema tests to authenticated, anon;

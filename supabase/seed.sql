@@ -11,6 +11,8 @@ insert into public.settings (key, value) values
   ('reserve_offer_hours', '3'),
   ('video_retention_months', '12'),
   ('dispatcher_phone', '"77000000002"'),
+  ('prices_enabled', 'true'),
+  ('waybill_photos_max', '4'),
   ('payment_details', '{
      "ru": "Kaspi Gold: +7 700 000 00 02 (ТОО «Демо Логистик»). В комментарии укажите номер заказа.",
      "kk": "Kaspi Gold: +7 700 000 00 02 («Демо Логистик» ЖШС). Түсініктемеде тапсырыс нөмірін көрсетіңіз.",
@@ -28,6 +30,17 @@ insert into public.document_types (code, name, applies_to, required, has_expiry,
   ('owner_documents', '{"ru":"Документ владельца ТС / доверенность","kk":"Көлік иесінің құжаты / сенімхат","en":"Vehicle owner document / power of attorney","fa":"مدرک مالک خودرو / وکالت‌نامه"}', 'truck', true, false, 2, 50),
   ('international_permit', '{"ru":"Допуск к международным перевозкам / страховка","kk":"Халықаралық тасымалға рұқсат / сақтандыру","en":"International transport permit / insurance","fa":"مجوز حمل بین‌المللی / بیمه"}', 'truck', true, true, 1, 60)
 on conflict (code) do nothing;
+
+-- documents by truck body (docs/MULTICARGO_DESIGN.md): the car-carrier trailer vs. any other semi-trailer; ADR
+insert into public.document_types (code, name, applies_to, required, has_expiry, pages, sort, for_dangerous) values
+  ('semitrailer_registration', '{"ru":"Техпаспорт полуприцепа","kk":"Жартылай тіркеменің техпаспорты","en":"Semi-trailer registration","fa":"سند نیمه‌تریلر"}', 'truck', true, false, 2, 41, false),
+  ('adr_certificate', '{"ru":"Свидетельство ДОПОГ (ADR)","kk":"ДОПОГ (ADR) куәлігі","en":"ADR certificate (dangerous goods)","fa":"گواهی ADR (کالای خطرناک)"}', 'driver', false, true, 1, 70, true)
+on conflict (code) do nothing;
+update public.document_types set body_type_ids = array[(select id from public.body_types where code = 'car_carrier')]
+ where code = 'trailer_registration' and body_type_ids = '{}';
+update public.document_types
+   set body_type_ids = (select array_agg(id order by sort) from public.body_types where code <> 'car_carrier')
+ where code = 'semitrailer_registration' and body_type_ids = '{}';
 
 -- ---------------------------------------------------------------- locations
 insert into public.locations (name, country_code, lat, lon) values

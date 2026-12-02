@@ -63,6 +63,8 @@ select throws_ok($$ select public.driver_add_media(pg_temp.fx('t'), 'loading_vid
 select throws_ok($$ select public.driver_add_media(pg_temp.fx('t'), 'loading_video', pg_temp.fx('t')::text || '/loading/v.mp4', now(), null, null, 40) $$,
                  'P0001', 'VIDEO_TOO_LONG', 'video longer than 15s rejected');
 select lives_ok($$ select public.driver_add_media(pg_temp.fx('t'), 'loading_video', pg_temp.fx('t')::text || '/loading/v.mp4', now(), 44.2, 80.4, 15, 7000000) $$, 'loading video registered');
+-- multicargo BR-26 (rev.): a waybill photo is required as well
+select lives_ok($$ select public.driver_add_media(pg_temp.fx('t'), 'loading_waybill', pg_temp.fx('t')::text || '/loading/waybill1.jpg', now()) $$, 'loading waybill photo registered');
 select lives_ok($$ select public.driver_set_trip_status(pg_temp.fx('t'), 'in_transit') $$, 'loaded => in_transit');
 select lives_ok($$ select public.driver_set_trip_status(pg_temp.fx('t'), 'at_loading') $$, 'older status retried offline => no error');
 reset role;
@@ -87,6 +89,7 @@ select tests.as_user(pg_temp.fx('a'));
 select lives_ok($$ select public.driver_set_trip_status(pg_temp.fx('t'), 'arrived') $$, 'arrived');
 select throws_ok($$ select public.driver_set_trip_status(pg_temp.fx('t'), 'unloaded') $$, 'P0001', 'VIDEO_REQUIRED', 'unloading video required');
 select lives_ok($$ select public.driver_add_media(pg_temp.fx('t'), 'unloading_video', pg_temp.fx('t')::text || '/unloading/v.mp4', now(), 35.6, 51.4, 14.5, 6500000) $$, 'unloading video');
+select lives_ok($$ select public.driver_add_media(pg_temp.fx('t'), 'unloading_waybill', pg_temp.fx('t')::text || '/unloading/waybill1.jpg', now()) $$, 'unloading waybill photo registered');
 select lives_ok($$ select public.driver_set_trip_status(pg_temp.fx('t'), 'unloaded') $$, 'unloaded');
 reset role;
 select ok(tests.notified(tests.client_user(pg_temp.fx('client')), 'trip_unloaded') = 1, 'client asked to accept');
