@@ -39,7 +39,7 @@
   "profile": "Профиль",
   "download": "Скачать",
   "loginTitle": "Вход",
-  "loginSubtitle": "Перевозка автомобилей автовозами",
+  "loginSubtitle": "Перевозка автомобилей и грузов",
   "phoneLabel": "Номер телефона",
   "sendCode": "Получить код",
   "codeSentTo": "Код отправлен на {phone}",
@@ -105,7 +105,7 @@
   },
   "tabOrders": "Заказы",
   "tabMyTrips": "Мои рейсы",
-  "noOrders": "Сейчас нет открытых заказов",
+  "noOrders": "Сейчас нет открытых заказов для вашей машины",
   "loadingAt": "Погрузка",
   "carsCount": "Авто: {n}",
   "@carsCount": {
@@ -252,9 +252,9 @@
   "noCarsYet": "Авто ещё не распределены",
   "actToLoading": "Еду на погрузку",
   "actAtLoading": "Я на погрузке",
-  "actLoaded": "Погружен — снять видео",
+  "actLoaded": "Погружен — видео и накладная",
   "actArrived": "Прибыл на выгрузку",
-  "actUnloaded": "Выгружен — снять видео",
+  "actUnloaded": "Выгружен — видео и накладная",
   "actBorder": "Граница пройдена",
   "chooseCountry": "В какую страну въехали?",
   "trackingOn": "Геолокация передаётся",
@@ -268,7 +268,7 @@
     }
   },
   "allSynced": "Всё отправлено",
-  "locationPermissionNeeded": "Разрешите доступ к геолокации «Всегда» — иначе клиент не увидит автовоз на карте",
+  "locationPermissionNeeded": "Разрешите доступ к геолокации «Всегда» — иначе клиент не увидит машину на карте",
   "batteryHint": "Отключите экономию батареи для приложения (Xiaomi, Huawei, Samsung), иначе телефон может остановить трекинг",
   "openSettings": "Открыть настройки",
   "recordVideo": "Видеофиксация",
@@ -280,7 +280,7 @@
       }
     }
   },
-  "videoHint": "Снимите весь автовоз с авто — до 15 секунд",
+  "videoHint": "Снимите машину с грузом целиком — до 15 секунд",
   "startRecording": "Начать запись",
   "stopRecording": "Остановить",
   "retake": "Переснять",
@@ -748,5 +748,27 @@
   "errNoCargo": "В рейсе нет груза",
   "errNotCarsOrder": "В этом заказе нет списка авто",
   "errNotGeneralOrder": "План задаётся только для заказов «Другой груз»",
-  "capacityGeneric": "Вместимость"
+  "capacityGeneric": "Вместимость",
+  "freeQty": "Свободно: {n}",
+  "@freeQty": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "freeQtyLabel": "Свободно",
+  "ratePerUnitOf": "Ставка за {unit}",
+  "@ratePerUnitOf": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "cameraUnavailable": "Камера недоступна на этом устройстве",
+  "cameraDenied": "Нет доступа к камере. Разрешите его в настройках телефона",
+  "debugTestFile": "Тестовый файл (только отладка)",
+  "loadedTitle": "Погружен",
+  "optionalField": "Необязательно"
 }

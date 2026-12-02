@@ -4,6 +4,7 @@ import 'package:camera/camera.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/widgets.dart';
+import 'camera_fallback.dart';
 
 /// BR-26 (rev.): 1..[max] photos of the waybill / CMR with the in-app camera (no gallery).
 /// Returns the photos; they go to the same offline queue as the video.
@@ -19,7 +20,7 @@ class WaybillCaptureScreen extends StatefulWidget {
 class _WaybillCaptureScreenState extends State<WaybillCaptureScreen> {
   CameraController? _camera;
   final _photos = <XFile>[];
-  Object? _error;
+  CameraIssue? _issue;
   bool _busy = false;
 
   @override
@@ -29,16 +30,15 @@ class _WaybillCaptureScreenState extends State<WaybillCaptureScreen> {
   }
 
   Future<void> _initCamera() async {
-    try {
-      final cams = await availableCameras();
-      final back = cams.firstWhere((c) => c.lensDirection == CameraLensDirection.back, orElse: () => cams.first);
-      final c = CameraController(back, ResolutionPreset.high, enableAudio: false, imageFormatGroup: ImageFormatGroup.jpeg);
-      await c.initialize();
-      if (!mounted) return;
-      setState(() => _camera = c);
-    } catch (e) {
-      setState(() => _error = e);
+    final (c, issue) = await openBackCamera(audio: false);
+    if (!mounted) {
+      await c?.dispose();
+      return;
     }
+    setState(() {
+      _camera = c;
+      _issue = issue;
+    });
   }
 
   Future<void> _shoot() async {
@@ -65,8 +65,14 @@ class _WaybillCaptureScreenState extends State<WaybillCaptureScreen> {
     return Scaffold(
       backgroundColor: Colors.black,
       appBar: AppBar(title: Text(widget.title)),
-      body: _error != null
-          ? Center(child: Text(l.errorGeneric, style: const TextStyle(color: Colors.white)))
+      body: _issue != null
+          ? CameraProblem(
+              issue: _issue!,
+              photo: true,
+              onTestFile: () async {
+                final f = await debugTestFile(video: false);
+                if (context.mounted) Navigator.pop(context, [f]);
+              })
           : _camera == null
               ? const Center(child: CircularProgressIndicator())
               : Column(children: [

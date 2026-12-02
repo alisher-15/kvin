@@ -338,7 +338,7 @@ abstract class L {
   /// No description provided for @loginSubtitle.
   ///
   /// In ru, this message translates to:
-  /// **'Перевозка автомобилей автовозами'**
+  /// **'Перевозка автомобилей и грузов'**
   String get loginSubtitle;
 
   /// No description provided for @phoneLabel.
@@ -608,7 +608,7 @@ abstract class L {
   /// No description provided for @noOrders.
   ///
   /// In ru, this message translates to:
-  /// **'Сейчас нет открытых заказов'**
+  /// **'Сейчас нет открытых заказов для вашей машины'**
   String get noOrders;
 
   /// No description provided for @loadingAt.
@@ -944,7 +944,7 @@ abstract class L {
   /// No description provided for @actLoaded.
   ///
   /// In ru, this message translates to:
-  /// **'Погружен — снять видео'**
+  /// **'Погружен — видео и накладная'**
   String get actLoaded;
 
   /// No description provided for @actArrived.
@@ -956,7 +956,7 @@ abstract class L {
   /// No description provided for @actUnloaded.
   ///
   /// In ru, this message translates to:
-  /// **'Выгружен — снять видео'**
+  /// **'Выгружен — видео и накладная'**
   String get actUnloaded;
 
   /// No description provided for @actBorder.
@@ -998,7 +998,7 @@ abstract class L {
   /// No description provided for @locationPermissionNeeded.
   ///
   /// In ru, this message translates to:
-  /// **'Разрешите доступ к геолокации «Всегда» — иначе клиент не увидит автовоз на карте'**
+  /// **'Разрешите доступ к геолокации «Всегда» — иначе клиент не увидит машину на карте'**
   String get locationPermissionNeeded;
 
   /// No description provided for @batteryHint.
@@ -1028,7 +1028,7 @@ abstract class L {
   /// No description provided for @videoHint.
   ///
   /// In ru, this message translates to:
-  /// **'Снимите весь автовоз с авто — до 15 секунд'**
+  /// **'Снимите машину с грузом целиком — до 15 секунд'**
   String get videoHint;
 
   /// No description provided for @startRecording.
@@ -2842,6 +2842,54 @@ abstract class L {
   /// In ru, this message translates to:
   /// **'Вместимость'**
   String get capacityGeneric;
+
+  /// No description provided for @freeQty.
+  ///
+  /// In ru, this message translates to:
+  /// **'Свободно: {n}'**
+  String freeQty(String n);
+
+  /// No description provided for @freeQtyLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Свободно'**
+  String get freeQtyLabel;
+
+  /// No description provided for @ratePerUnitOf.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ставка за {unit}'**
+  String ratePerUnitOf(String unit);
+
+  /// No description provided for @cameraUnavailable.
+  ///
+  /// In ru, this message translates to:
+  /// **'Камера недоступна на этом устройстве'**
+  String get cameraUnavailable;
+
+  /// No description provided for @cameraDenied.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нет доступа к камере. Разрешите его в настройках телефона'**
+  String get cameraDenied;
+
+  /// No description provided for @debugTestFile.
+  ///
+  /// In ru, this message translates to:
+  /// **'Тестовый файл (только отладка)'**
+  String get debugTestFile;
+
+  /// No description provided for @loadedTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Погружен'**
+  String get loadedTitle;
+
+  /// No description provided for @optionalField.
+  ///
+  /// In ru, this message translates to:
+  /// **'Необязательно'**
+  String get optionalField;
 }
 
 class _LDelegate extends LocalizationsDelegate<L> {

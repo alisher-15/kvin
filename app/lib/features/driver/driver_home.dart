@@ -139,12 +139,12 @@ class OrderFeedCard extends StatelessWidget {
             Wrap(spacing: 8, runSpacing: 6, children: [
               if (!general) StatusChip(l.carsCount('${o['cars_count']}'), const Color(0xFF455A64)),
               free > 0
-                  ? StatusChip(l.freePlaces(general ? fmtQty(l, free, unit, lang) : fmtNum(free, lang)),
+                  ? StatusChip(general ? l.freeQty(fmtQty(l, free, unit, lang)) : l.freePlaces(fmtNum(free, lang)),
                       const Color(0xFF2E7D32))
                   : StatusChip(l.onlyReserve, const Color(0xFFEF6C00)),
               if (o['rate_per_unit'] != null)
                 StatusChip(
-                    '${general ? '${l.ratePerUnit} (${unitLabel(l, unit)})' : l.ratePerCar}: '
+                    '${general ? l.ratePerUnitOf(unitLabel(l, unit)) : l.ratePerCar}: '
                     '${fmtMoney(asNum(o['rate_per_unit']), lang, o['currency'] as String)}',
                     const Color(0xFF1565C0)),
               if (o['dangerous'] == true) StatusChip('⚠ ${l.dangerous}', const Color(0xFFC62828)),

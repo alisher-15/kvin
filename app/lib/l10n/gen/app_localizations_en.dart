@@ -127,7 +127,7 @@ class LEn extends L {
   String get loginTitle => 'Sign in';
 
   @override
-  String get loginSubtitle => 'Car transport by car carriers';
+  String get loginSubtitle => 'Cars and freight transport';
 
   @override
   String get phoneLabel => 'Phone number';
@@ -272,7 +272,7 @@ class LEn extends L {
   String get tabMyTrips => 'My trips';
 
   @override
-  String get noOrders => 'No open orders right now';
+  String get noOrders => 'No open orders for your truck right now';
 
   @override
   String get loadingAt => 'Loading';
@@ -468,13 +468,13 @@ class LEn extends L {
   String get actAtLoading => 'I\'m at loading';
 
   @override
-  String get actLoaded => 'Loaded — record video';
+  String get actLoaded => 'Loaded — video and waybill';
 
   @override
   String get actArrived => 'Arrived for unloading';
 
   @override
-  String get actUnloaded => 'Unloaded — record video';
+  String get actUnloaded => 'Unloaded — video and waybill';
 
   @override
   String get actBorder => 'Border crossed';
@@ -517,7 +517,7 @@ class LEn extends L {
 
   @override
   String get videoHint =>
-      'Film the whole car carrier with the cars — up to 15 seconds';
+      'Film the whole truck with the cargo — up to 15 seconds';
 
   @override
   String get startRecording => 'Start recording';
@@ -1478,4 +1478,33 @@ class LEn extends L {
 
   @override
   String get capacityGeneric => 'Capacity';
+
+  @override
+  String freeQty(String n) {
+    return 'Free: $n';
+  }
+
+  @override
+  String get freeQtyLabel => 'Free';
+
+  @override
+  String ratePerUnitOf(String unit) {
+    return 'Rate per $unit';
+  }
+
+  @override
+  String get cameraUnavailable => 'The camera is not available on this device';
+
+  @override
+  String get cameraDenied =>
+      'No access to the camera. Allow it in the phone settings';
+
+  @override
+  String get debugTestFile => 'Test file (debug only)';
+
+  @override
+  String get loadedTitle => 'Loaded';
+
+  @override
+  String get optionalField => 'Optional';
 }

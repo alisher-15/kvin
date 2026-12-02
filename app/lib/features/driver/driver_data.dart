@@ -21,7 +21,7 @@ final driverStateProvider = FutureProvider.autoDispose<DriverState>((ref) async 
   final results = await Future.wait([
     sb.from('driver_profiles').select().eq('driver_id', uid).single(),
     sb.from('trucks').select().eq('driver_id', uid).maybeSingle(),
-    sb.from('document_types').select().eq('active', true).order('sort'),
+    sb.from('document_types').select().eq('active', true).order('sort', ascending: true),
     sb.from('driver_documents').select().eq('driver_id', uid),
   ]);
   return DriverState(results[0] as Json, results[1] as Json?, rows(results[2]), rows(results[3]));

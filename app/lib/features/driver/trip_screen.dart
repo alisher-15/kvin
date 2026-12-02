@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:material_ui/material_ui.dart';
@@ -144,19 +145,23 @@ class _DriverTripScreenState extends ConsumerState<DriverTripScreen> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (c) => AlertDialog(
-        title: Text(l.actLoaded),
+        title: Text(l.loadedTitle),
         content: Column(mainAxisSize: MainAxisSize.min, children: [
-          if (general)
+          if (general) ...[
             TextField(
               controller: qty,
               keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))],
               decoration: InputDecoration(
-                labelText: '${l.loadedQty}, ${unitLabel(l, unit)}',
+                labelText: '${l.loadedQty} (${unitLabel(l, unit)})',
                 hintText: fmtNum(asNum(trip['planned_qty']), context.lang),
                 helperText: l.loadedQtyHint,
+                helperMaxLines: 3,
               ),
             ),
-          TextField(controller: seal, decoration: InputDecoration(labelText: l.sealNo, helperText: l.optionalDoc)),
+            const SizedBox(height: 16),
+          ],
+          TextField(controller: seal, decoration: InputDecoration(labelText: l.sealNo, helperText: l.optionalField)),
         ]),
         actions: [
           TextButton(onPressed: () => Navigator.pop(c, false), child: Text(l.cancel)),

@@ -74,7 +74,7 @@ final pricesEnabledProvider = Provider<bool>((ref) {
 final bodyTypesProvider = FutureProvider<List<Json>>((ref) async {
   ref.watch(sessionProvider);
   if (sb.auth.currentSession == null) return const [];
-  return rows(await sb.from('body_types').select().order('sort'));
+  return rows(await sb.from('body_types').select().order('sort', ascending: true));
 });
 
 String bodyName(List<Json> types, String? id, String lang) {

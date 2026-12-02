@@ -107,9 +107,9 @@ class _StaffOrdersScreenState extends ConsumerState<StaffOrdersScreen> {
                             subtitle: Text([
                               fmtDateTime(parseTs(o['loading_at']), lang),
                               cargoLine(l, o, lang),
-                              l.freePlaces(isGeneral(o)
-                                  ? fmtQty(l, asNum(o['free_capacity']), o['unit'] as String?, lang)
-                                  : '${o['free_capacity']}'),
+                              isGeneral(o)
+                                  ? l.freeQty(fmtQty(l, asNum(o['free_capacity']), o['unit'] as String?, lang))
+                                  : l.freePlaces('${o['free_capacity']}'),
                               '${l.trucks}: ${o['trips_count']}',
                               if (o['dangerous'] == true) '⚠ ${l.dangerous}',
                               if (tempLine(l, o) != null) '❄ ${tempLine(l, o)}',

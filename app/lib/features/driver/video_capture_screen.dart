@@ -7,6 +7,7 @@ import 'package:video_player/video_player.dart';
 
 import '../../core/config.dart';
 import '../../core/widgets.dart';
+import 'camera_fallback.dart';
 
 class RecordedVideo {
   RecordedVideo(this.file, this.seconds);
@@ -30,7 +31,7 @@ class _VideoCaptureScreenState extends State<VideoCaptureScreen> {
   Timer? _ticker;
   DateTime? _startedAt;
   double _seconds = 0;
-  Object? _error;
+  CameraIssue? _issue;
 
   @override
   void initState() {
@@ -39,16 +40,15 @@ class _VideoCaptureScreenState extends State<VideoCaptureScreen> {
   }
 
   Future<void> _initCamera() async {
-    try {
-      final cams = await availableCameras();
-      final back = cams.firstWhere((c) => c.lensDirection == CameraLensDirection.back, orElse: () => cams.first);
-      final c = CameraController(back, ResolutionPreset.high, enableAudio: true);
-      await c.initialize();
-      if (!mounted) return;
-      setState(() => _camera = c);
-    } catch (e) {
-      setState(() => _error = e);
+    final (c, issue) = await openBackCamera(audio: true);
+    if (!mounted) {
+      await c?.dispose();
+      return;
     }
+    setState(() {
+      _camera = c;
+      _issue = issue;
+    });
   }
 
   Future<void> _start() async {
@@ -101,8 +101,13 @@ class _VideoCaptureScreenState extends State<VideoCaptureScreen> {
     return Scaffold(
       backgroundColor: Colors.black,
       appBar: AppBar(title: Text(widget.title)),
-      body: _error != null
-          ? Center(child: Text(l.errorGeneric, style: const TextStyle(color: Colors.white)))
+      body: _issue != null
+          ? CameraProblem(
+              issue: _issue!,
+              onTestFile: () async {
+                final f = await debugTestFile(video: true);
+                if (context.mounted) Navigator.pop(context, RecordedVideo(f, 3));
+              })
           : _camera == null
               ? const Center(child: CircularProgressIndicator())
               : Column(children: [

@@ -127,7 +127,7 @@ class LFa extends L {
   String get loginTitle => 'ورود';
 
   @override
-  String get loginSubtitle => 'حمل خودرو با خودروبر';
+  String get loginSubtitle => 'حمل خودرو و بار';
 
   @override
   String get phoneLabel => 'شماره تلفن';
@@ -270,7 +270,7 @@ class LFa extends L {
   String get tabMyTrips => 'سفرهای من';
 
   @override
-  String get noOrders => 'در حال حاضر سفارش بازی نیست';
+  String get noOrders => 'در حال حاضر سفارش بازی برای کامیون شما نیست';
 
   @override
   String get loadingAt => 'بارگیری';
@@ -466,13 +466,13 @@ class LFa extends L {
   String get actAtLoading => 'در محل بارگیری هستم';
 
   @override
-  String get actLoaded => 'بارگیری شد — ضبط ویدئو';
+  String get actLoaded => 'بارگیری شد — ویدئو و بارنامه';
 
   @override
   String get actArrived => 'به محل تخلیه رسیدم';
 
   @override
-  String get actUnloaded => 'تخلیه شد — ضبط ویدئو';
+  String get actUnloaded => 'تخلیه شد — ویدئو و بارنامه';
 
   @override
   String get actBorder => 'از مرز عبور کردم';
@@ -496,7 +496,7 @@ class LFa extends L {
 
   @override
   String get locationPermissionNeeded =>
-      'دسترسی به موقعیت را «همیشه» مجاز کنید — وگرنه مشتری خودروبر را روی نقشه نمی‌بیند';
+      'دسترسی به موقعیت را «همیشه» مجاز کنید — وگرنه مشتری کامیون را روی نقشه نمی‌بیند';
 
   @override
   String get batteryHint =>
@@ -514,8 +514,7 @@ class LFa extends L {
   }
 
   @override
-  String get videoHint =>
-      'کل خودروبر را با خودروها فیلم بگیرید — حداکثر ۱۵ ثانیه';
+  String get videoHint => 'کل کامیون را با بار فیلم بگیرید — حداکثر ۱۵ ثانیه';
 
   @override
   String get startRecording => 'شروع ضبط';
@@ -1474,4 +1473,33 @@ class LFa extends L {
 
   @override
   String get capacityGeneric => 'ظرفیت';
+
+  @override
+  String freeQty(String n) {
+    return 'آزاد: $n';
+  }
+
+  @override
+  String get freeQtyLabel => 'آزاد';
+
+  @override
+  String ratePerUnitOf(String unit) {
+    return 'نرخ هر $unit';
+  }
+
+  @override
+  String get cameraUnavailable => 'دوربین در این دستگاه در دسترس نیست';
+
+  @override
+  String get cameraDenied =>
+      'دسترسی به دوربین نیست. آن را در تنظیمات گوشی مجاز کنید';
+
+  @override
+  String get debugTestFile => 'فایل آزمایشی (فقط اشکال‌زدایی)';
+
+  @override
+  String get loadedTitle => 'بارگیری شد';
+
+  @override
+  String get optionalField => 'اختیاری';
 }

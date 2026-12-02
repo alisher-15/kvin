@@ -139,7 +139,7 @@ class _TruckFormState extends ConsumerState<_TruckForm> {
   late final _pallets = TextEditingController(text: _n(widget.state.truck?['pallets']));
   late int _containerFt = (widget.state.truck?['container_ft'] as num?)?.toInt() ?? 40;
 
-  static String _n(dynamic v) => v == null ? '' : '${asNum(v)}';
+  static String _n(dynamic v) => v == null ? '' : fmtNum(asNum(v), 'en').replaceAll(',', '');
   static num? _parse(String v) => num.tryParse(v.replaceAll(' ', '').replaceAll(',', '.'));
 
   @override

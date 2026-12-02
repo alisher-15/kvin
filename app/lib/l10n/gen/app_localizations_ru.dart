@@ -127,7 +127,7 @@ class LRu extends L {
   String get loginTitle => 'Вход';
 
   @override
-  String get loginSubtitle => 'Перевозка автомобилей автовозами';
+  String get loginSubtitle => 'Перевозка автомобилей и грузов';
 
   @override
   String get phoneLabel => 'Номер телефона';
@@ -271,7 +271,7 @@ class LRu extends L {
   String get tabMyTrips => 'Мои рейсы';
 
   @override
-  String get noOrders => 'Сейчас нет открытых заказов';
+  String get noOrders => 'Сейчас нет открытых заказов для вашей машины';
 
   @override
   String get loadingAt => 'Погрузка';
@@ -466,13 +466,13 @@ class LRu extends L {
   String get actAtLoading => 'Я на погрузке';
 
   @override
-  String get actLoaded => 'Погружен — снять видео';
+  String get actLoaded => 'Погружен — видео и накладная';
 
   @override
   String get actArrived => 'Прибыл на выгрузку';
 
   @override
-  String get actUnloaded => 'Выгружен — снять видео';
+  String get actUnloaded => 'Выгружен — видео и накладная';
 
   @override
   String get actBorder => 'Граница пройдена';
@@ -496,7 +496,7 @@ class LRu extends L {
 
   @override
   String get locationPermissionNeeded =>
-      'Разрешите доступ к геолокации «Всегда» — иначе клиент не увидит автовоз на карте';
+      'Разрешите доступ к геолокации «Всегда» — иначе клиент не увидит машину на карте';
 
   @override
   String get batteryHint =>
@@ -514,7 +514,7 @@ class LRu extends L {
   }
 
   @override
-  String get videoHint => 'Снимите весь автовоз с авто — до 15 секунд';
+  String get videoHint => 'Снимите машину с грузом целиком — до 15 секунд';
 
   @override
   String get startRecording => 'Начать запись';
@@ -1474,4 +1474,33 @@ class LRu extends L {
 
   @override
   String get capacityGeneric => 'Вместимость';
+
+  @override
+  String freeQty(String n) {
+    return 'Свободно: $n';
+  }
+
+  @override
+  String get freeQtyLabel => 'Свободно';
+
+  @override
+  String ratePerUnitOf(String unit) {
+    return 'Ставка за $unit';
+  }
+
+  @override
+  String get cameraUnavailable => 'Камера недоступна на этом устройстве';
+
+  @override
+  String get cameraDenied =>
+      'Нет доступа к камере. Разрешите его в настройках телефона';
+
+  @override
+  String get debugTestFile => 'Тестовый файл (только отладка)';
+
+  @override
+  String get loadedTitle => 'Погружен';
+
+  @override
+  String get optionalField => 'Необязательно';
 }

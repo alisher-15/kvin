@@ -13,7 +13,7 @@ import 'staff_shell.dart';
 final staffDriverProvider = FutureProvider.autoDispose.family<Json, String>((ref, id) async {
   final res = await Future.wait([
     sb.from('v_drivers').select().eq('id', id).single(),
-    sb.from('document_types').select().eq('active', true).order('sort'),
+    sb.from('document_types').select().eq('active', true).order('sort', ascending: true),
     sb.from('driver_documents').select().eq('driver_id', id),
     sb.from('v_queue').select().eq('driver_id', id).order('created_at', ascending: false).limit(50),
   ]);

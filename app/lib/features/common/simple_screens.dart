@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -5,6 +8,19 @@ import '../../core/format.dart';
 import '../../core/session.dart';
 import '../../core/supa.dart';
 import '../../core/widgets.dart';
+import '../driver/sync_service.dart';
+
+/// A driver's phone may be shared: before signing out, send the offline queue of the active trip
+/// and stop GPS tracking, so another account never inherits (and drops) the previous driver's data.
+Future<void> signOutDriverSafe({required bool isDriver}) async {
+  if (isDriver && !kIsWeb) {
+    try {
+      await TripSync.instance.flush().timeout(const Duration(seconds: 10));
+    } catch (_) {}
+    await TripSync.instance.stopTracking();
+  }
+  await sb.auth.signOut();
+}
 
 class SplashScreen extends StatelessWidget {
   const SplashScreen({super.key});
@@ -62,7 +78,7 @@ class AccountCard extends ConsumerWidget {
           const LanguageButton(),
           const Spacer(),
           OutlinedButton.icon(
-            onPressed: () => sb.auth.signOut(),
+            onPressed: () => signOutDriverSafe(isDriver: p?.role == 'driver'),
             icon: const Icon(Icons.logout),
             label: Text(l.logout),
           ),

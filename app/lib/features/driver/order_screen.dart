@@ -50,10 +50,10 @@ class DriverOrderScreen extends ConsumerWidget {
                   InfoRow(l.cars, '${o['cars_count']}'),
                 InfoRow(l.allowedBodies, bodyNames(bodies, o['body_type_ids'] as List?, lang, l)),
                 if (o['my_capacity'] != null) InfoRow(l.capacityGeneric, l.truckTakes(fmtQty(l, asNum(o['my_capacity']), unit, lang))),
-                InfoRow(l.freePlacesLabel, free > 0 ? fmtQty(l, free, unit, lang) : l.onlyReserve),
+                InfoRow(general ? l.freeQtyLabel : l.freePlacesLabel, free > 0 ? fmtQty(l, free, unit, lang) : l.onlyReserve),
                 InfoRow(l.reserve, '${o['reserve_count']}'),
                 if (o['rate_per_unit'] != null)
-                  InfoRow(general ? '${l.ratePerUnit} (${unitLabel(l, unit)})' : l.ratePerCar,
+                  InfoRow(general ? l.ratePerUnitOf(unitLabel(l, unit)) : l.ratePerCar,
                       fmtMoney(asNum(o['rate_per_unit']), lang, o['currency'] as String)),
                 InfoRow(l.deposit, fmtMoney(asNum(o['deposit_amount']), lang)),
                 InfoRow(l.status, orderStatusLabel(l, o['status'] as String?)),

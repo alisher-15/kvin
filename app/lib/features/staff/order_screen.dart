@@ -122,10 +122,10 @@ class _Header extends ConsumerWidget {
             Text('${l.loadingAt}: ${fmtDateTime(parseTs(o['loading_at']), lang)}'),
             Text(cargoLine(l, o, lang), style: const TextStyle(fontWeight: FontWeight.w600)),
             if (prices)
-              Text('${general ? '${l.ratePerUnit} (${unitLabel(l, unit)})' : l.ratePerCar}: '
+              Text('${general ? l.ratePerUnitOf(unitLabel(l, unit)) : l.ratePerCar}: '
                   '${fmtMoney(asNum(o['rate_per_unit']), lang, o['currency'] as String)}'),
             Text('${l.deposit}: ${fmtMoney(asNum(o['deposit_amount']), lang)}'),
-            Text(l.freePlaces(general ? fmtQty(l, asNum(o['free_capacity']), unit, lang) : '${o['free_capacity']}')),
+            Text(general ? l.freeQty(fmtQty(l, asNum(o['free_capacity']), unit, lang)) : l.freePlaces('${o['free_capacity']}')),
             Text('${l.allowedBodies}: ${bodyNames(bodies, o['body_type_ids'] as List?, lang, l)}'),
             Text(l.reserveCount('${o['reserve_count']}')),
             if ((o['transit_countries'] as List?)?.isNotEmpty ?? false)

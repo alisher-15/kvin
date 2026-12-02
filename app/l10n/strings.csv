@@ -38,7 +38,7 @@ filterAll,Все,Барлығы,All,همه
 profile,Профиль,Профиль,Profile,پروفایل
 download,Скачать,Жүктеп алу,Download,دانلود
 loginTitle,Вход,Кіру,Sign in,ورود
-loginSubtitle,Перевозка автомобилей автовозами,Автокөліктерді автовоздармен тасымалдау,Car transport by car carriers,حمل خودرو با خودروبر
+loginSubtitle,Перевозка автомобилей и грузов,Автокөлік пен жүк тасымалы,Cars and freight transport,حمل خودرو و بار
 phoneLabel,Номер телефона,Телефон нөмірі,Phone number,شماره تلفن
 sendCode,Получить код,Кодты алу,Get code,دریافت کد
 codeSentTo,Код отправлен на {phone},Код {phone} нөміріне жіберілді,Code sent to {phone},کد به {phone} ارسال شد
@@ -83,7 +83,7 @@ docMissing,Не загружен,Жүктелмеген,Not uploaded,بارگذ�
 rejectReasonText,Причина: {reason},Себебі: {reason},Reason: {reason},دلیل: {reason}
 tabOrders,Заказы,Тапсырыстар,Orders,سفارش‌ها
 tabMyTrips,Мои рейсы,Менің рейстерім,My trips,سفرهای من
-noOrders,Сейчас нет открытых заказов,Қазір ашық тапсырыстар жоқ,No open orders right now,در حال حاضر سفارش بازی نیست
+noOrders,Сейчас нет открытых заказов для вашей машины,Қазір сіздің көлігіңізге ашық тапсырыс жоқ,No open orders for your truck right now,در حال حاضر سفارش بازی برای کامیون شما نیست
 loadingAt,Погрузка,Тиеу,Loading,بارگیری
 carsCount,Авто: {n},Көлік: {n},Cars: {n},خودرو: {n}
 freePlaces,Свободно мест: {n},Бос орын: {n},Free places: {n},جای خالی: {n}
@@ -139,21 +139,21 @@ carDocuments,Документы на авто,Көлік құжаттары,Car 
 noCarsYet,Авто ещё не распределены,Көліктер әлі бөлінбеген,Cars are not assigned yet,خودروها هنوز تخصیص نیافته‌اند
 actToLoading,Еду на погрузку,Тиеуге бара жатырмын,Heading to loading,در راه بارگیری
 actAtLoading,Я на погрузке,Мен тиеудемін,I'm at loading,در محل بارگیری هستم
-actLoaded,Погружен — снять видео,Тиелді — видео түсіру,Loaded — record video,بارگیری شد — ضبط ویدئو
+actLoaded,Погружен — видео и накладная,Тиелді — видео және жүкқұжат,Loaded — video and waybill,بارگیری شد — ویدئو و بارنامه
 actArrived,Прибыл на выгрузку,Түсіруге келдім,Arrived for unloading,به محل تخلیه رسیدم
-actUnloaded,Выгружен — снять видео,Түсірілді — видео түсіру,Unloaded — record video,تخلیه شد — ضبط ویدئو
+actUnloaded,Выгружен — видео и накладная,Түсірілді — видео және жүкқұжат,Unloaded — video and waybill,تخلیه شد — ویدئو و بارنامه
 actBorder,Граница пройдена,Шекарадан өттім,Border crossed,از مرز عبور کردم
 chooseCountry,В какую страну въехали?,Қай елге кірдіңіз?,Which country did you enter?,وارد کدام کشور شدید؟
 trackingOn,Геолокация передаётся,Геолокация жіберілуде,Location sharing is on,ارسال موقعیت فعال است
 trackingOff,Геолокация не передаётся,Геолокация жіберілмейді,Location sharing is off,ارسال موقعیت غیرفعال است
 pendingSync,Ждут отправки: {n},Жіберуді күтуде: {n},Waiting to be sent: {n},در انتظار ارسال: {n}
 allSynced,Всё отправлено,Барлығы жіберілді,Everything is sent,همه ارسال شد
-locationPermissionNeeded,Разрешите доступ к геолокации «Всегда» — иначе клиент не увидит автовоз на карте,Геолокацияға «Әрдайым» рұқсат беріңіз — әйтпесе клиент автовозды картадан көрмейді,Allow location access “Always” — otherwise the client won't see the truck on the map,دسترسی به موقعیت را «همیشه» مجاز کنید — وگرنه مشتری خودروبر را روی نقشه نمی‌بیند
+locationPermissionNeeded,Разрешите доступ к геолокации «Всегда» — иначе клиент не увидит машину на карте,Геолокацияға «Әрдайым» рұқсат беріңіз — әйтпесе клиент көлікті картадан көрмейді,Allow location access “Always” — otherwise the client won't see the truck on the map,دسترسی به موقعیت را «همیشه» مجاز کنید — وگرنه مشتری کامیون را روی نقشه نمی‌بیند
 batteryHint,"Отключите экономию батареи для приложения (Xiaomi, Huawei, Samsung), иначе телефон может остановить трекинг","Қолданба үшін батареяны үнемдеуді өшіріңіз (Xiaomi, Huawei, Samsung), әйтпесе телефон трекингті тоқтатуы мүмкін","Disable battery optimization for the app (Xiaomi, Huawei, Samsung), otherwise the phone may stop tracking",بهینه‌سازی باتری را برای برنامه غیرفعال کنید (شیائومی، هواوی، سامسونگ)، وگرنه ممکن است ردیابی متوقف شود
 openSettings,Открыть настройки,Баптауларды ашу,Open settings,باز کردن تنظیمات
 recordVideo,Видеофиксация,Бейнетіркеу,Video record,ثبت ویدئویی
 recording,Запись: {s} с,Жазба: {s} с,Recording: {s} s,در حال ضبط: {s} ثانیه
-videoHint,Снимите весь автовоз с авто — до 15 секунд,Бүкіл автовозды көліктерімен түсіріңіз — 15 секундқа дейін,Film the whole car carrier with the cars — up to 15 seconds,کل خودروبر را با خودروها فیلم بگیرید — حداکثر ۱۵ ثانیه
+videoHint,Снимите машину с грузом целиком — до 15 секунд,Көлікті жүгімен толық түсіріңіз — 15 секундқа дейін,Film the whole truck with the cargo — up to 15 seconds,کل کامیون را با بار فیلم بگیرید — حداکثر ۱۵ ثانیه
 startRecording,Начать запись,Жазуды бастау,Start recording,شروع ضبط
 stopRecording,Остановить,Тоқтату,Stop,توقف
 retake,Переснять,Қайта түсіру,Retake,ضبط دوباره
@@ -456,3 +456,11 @@ errNoCargo,В рейсе нет груза,Рейсте жүк жоқ,No cargo p
 errNotCarsOrder,В этом заказе нет списка авто,Бұл тапсырыста көліктер тізімі жоқ,This order has no car list,این سفارش فهرست خودرو ندارد
 errNotGeneralOrder,План задаётся только для заказов «Другой груз»,Жоспар тек «Басқа жүк» тапсырыстары үшін,The plan is only for “Other cargo” orders,برنامه فقط برای سفارش‌های «بار دیگر» است
 capacityGeneric,Вместимость,Сыйымдылық,Capacity,ظرفیت
+freeQty,Свободно: {n},Бос: {n},Free: {n},آزاد: {n}
+freeQtyLabel,Свободно,Бос,Free,آزاد
+ratePerUnitOf,Ставка за {unit},{unit} үшін ставка,Rate per {unit},نرخ هر {unit}
+cameraUnavailable,Камера недоступна на этом устройстве,Бұл құрылғыда камера қолжетімсіз,The camera is not available on this device,دوربین در این دستگاه در دسترس نیست
+cameraDenied,Нет доступа к камере. Разрешите его в настройках телефона,Камераға рұқсат жоқ. Телефон баптауларында рұқсат беріңіз,No access to the camera. Allow it in the phone settings,دسترسی به دوربین نیست. آن را در تنظیمات گوشی مجاز کنید
+debugTestFile,Тестовый файл (только отладка),Тест файлы (тек жөндеу),Test file (debug only),فایل آزمایشی (فقط اشکال‌زدایی)
+loadedTitle,Погружен,Тиелді,Loaded,بارگیری شد
+optionalField,Необязательно,Міндетті емес,Optional,اختیاری

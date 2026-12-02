@@ -300,7 +300,7 @@ class _StaffOrderFormScreenState extends ConsumerState<StaffOrderFormScreen> {
                   keyboardType: TextInputType.number,
                   decoration: InputDecoration(
                       labelText: _kind == 'general'
-                          ? '${l.ratePerUnit} (${unitLabel(l, _unit)}), ₸'
+                          ? '${l.ratePerUnitOf(unitLabel(l, _unit))}, ₸'
                           : '${l.ratePerCar}, ₸'),
                   validator: (v) => num.tryParse((v ?? '').replaceAll(' ', '')) == null ? l.required : null,
                 ),

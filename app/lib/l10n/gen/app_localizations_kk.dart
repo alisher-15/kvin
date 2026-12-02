@@ -127,7 +127,7 @@ class LKk extends L {
   String get loginTitle => 'Кіру';
 
   @override
-  String get loginSubtitle => 'Автокөліктерді автовоздармен тасымалдау';
+  String get loginSubtitle => 'Автокөлік пен жүк тасымалы';
 
   @override
   String get phoneLabel => 'Телефон нөмірі';
@@ -271,7 +271,7 @@ class LKk extends L {
   String get tabMyTrips => 'Менің рейстерім';
 
   @override
-  String get noOrders => 'Қазір ашық тапсырыстар жоқ';
+  String get noOrders => 'Қазір сіздің көлігіңізге ашық тапсырыс жоқ';
 
   @override
   String get loadingAt => 'Тиеу';
@@ -466,13 +466,13 @@ class LKk extends L {
   String get actAtLoading => 'Мен тиеудемін';
 
   @override
-  String get actLoaded => 'Тиелді — видео түсіру';
+  String get actLoaded => 'Тиелді — видео және жүкқұжат';
 
   @override
   String get actArrived => 'Түсіруге келдім';
 
   @override
-  String get actUnloaded => 'Түсірілді — видео түсіру';
+  String get actUnloaded => 'Түсірілді — видео және жүкқұжат';
 
   @override
   String get actBorder => 'Шекарадан өттім';
@@ -496,7 +496,7 @@ class LKk extends L {
 
   @override
   String get locationPermissionNeeded =>
-      'Геолокацияға «Әрдайым» рұқсат беріңіз — әйтпесе клиент автовозды картадан көрмейді';
+      'Геолокацияға «Әрдайым» рұқсат беріңіз — әйтпесе клиент көлікті картадан көрмейді';
 
   @override
   String get batteryHint =>
@@ -514,8 +514,7 @@ class LKk extends L {
   }
 
   @override
-  String get videoHint =>
-      'Бүкіл автовозды көліктерімен түсіріңіз — 15 секундқа дейін';
+  String get videoHint => 'Көлікті жүгімен толық түсіріңіз — 15 секундқа дейін';
 
   @override
   String get startRecording => 'Жазуды бастау';
@@ -1477,4 +1476,33 @@ class LKk extends L {
 
   @override
   String get capacityGeneric => 'Сыйымдылық';
+
+  @override
+  String freeQty(String n) {
+    return 'Бос: $n';
+  }
+
+  @override
+  String get freeQtyLabel => 'Бос';
+
+  @override
+  String ratePerUnitOf(String unit) {
+    return '$unit үшін ставка';
+  }
+
+  @override
+  String get cameraUnavailable => 'Бұл құрылғыда камера қолжетімсіз';
+
+  @override
+  String get cameraDenied =>
+      'Камераға рұқсат жоқ. Телефон баптауларында рұқсат беріңіз';
+
+  @override
+  String get debugTestFile => 'Тест файлы (тек жөндеу)';
+
+  @override
+  String get loadedTitle => 'Тиелді';
+
+  @override
+  String get optionalField => 'Міндетті емес';
 }

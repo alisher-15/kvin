@@ -11,7 +11,7 @@ import 'clients_screen.dart';
 import 'staff_shell.dart';
 
 final docTypesAdminProvider = FutureProvider.autoDispose<List<Json>>(
-    (ref) async => rows(await sb.from('document_types').select().order('sort')));
+    (ref) async => rows(await sb.from('document_types').select().order('sort', ascending: true)));
 final locationsAdminProvider = FutureProvider.autoDispose<List<Json>>(
     (ref) async => rows(await sb.from('locations').select().order('country_code')));
 final staffUsersProvider = FutureProvider.autoDispose<List<Json>>((ref) async {
