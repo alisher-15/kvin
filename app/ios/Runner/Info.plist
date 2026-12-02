@@ -6,6 +6,8 @@
 	<string>Во время рейса приложение передаёт местоположение автовоза клиенту и диспетчеру. / During a trip the app shares the car carrier location with the client and dispatcher.</string>
 	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
 	<string>Местоположение автовоза передаётся и при выключенном экране, пока рейс активен (от выезда на погрузку до выгрузки). / The location is shared in the background only while a trip is active (from heading to loading until unloading).</string>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>Доступ к локальной сети нужен для тестового сервера в Wi‑Fi. / Local network access is used to reach a test server on Wi‑Fi.</string>
 	<key>NSCameraUsageDescription</key>
 	<string>Камера нужна для фото документов и 15-секундного видео погрузки и выгрузки. / The camera is used for document photos and 15-second loading/unloading videos.</string>
 	<key>NSMicrophoneUsageDescription</key>
