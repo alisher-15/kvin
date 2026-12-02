@@ -181,7 +181,7 @@ class LEn extends L {
   String get stepProfile => 'Profile';
 
   @override
-  String get stepTruck => 'Car carrier';
+  String get stepTruck => 'Truck and body';
 
   @override
   String get stepDocuments => 'Documents';
@@ -594,7 +594,7 @@ class LEn extends L {
   String get inTransitCount => 'In transit';
 
   @override
-  String get trucks => 'Car carriers';
+  String get trucks => 'Trucks';
 
   @override
   String updatedAgo(String ago) {
@@ -648,7 +648,7 @@ class LEn extends L {
   String get driver => 'Driver';
 
   @override
-  String get truck => 'Car carrier';
+  String get truck => 'Truck';
 
   @override
   String minutesAgo(String n) {
@@ -1256,4 +1256,226 @@ class LEn extends L {
 
   @override
   String get verificationStatus => 'Document check';
+
+  @override
+  String get cargo => 'Cargo';
+
+  @override
+  String get cargoKind => 'Cargo type';
+
+  @override
+  String get cargoKindCars => 'Cars';
+
+  @override
+  String get cargoKindGeneral => 'Other cargo';
+
+  @override
+  String get cargoName => 'Cargo description';
+
+  @override
+  String get quantity => 'Quantity';
+
+  @override
+  String get unit => 'Unit';
+
+  @override
+  String get unitCar => 'cars';
+
+  @override
+  String get unitT => 't';
+
+  @override
+  String get unitM3 => 'm³';
+
+  @override
+  String get unitPallet => 'pallets';
+
+  @override
+  String get unitTruck => 'trucks';
+
+  @override
+  String get unitTLong => 'Tonnes';
+
+  @override
+  String get unitM3Long => 'Cubic metres';
+
+  @override
+  String get unitPalletLong => 'Pallets';
+
+  @override
+  String get unitTruckLong => 'Whole trucks';
+
+  @override
+  String get cargoWeight => 'Cargo weight, t';
+
+  @override
+  String get cargoVolume => 'Cargo volume, m³';
+
+  @override
+  String get dangerous => 'Dangerous goods (ADR)';
+
+  @override
+  String get temperature => 'Temperature';
+
+  @override
+  String get tempMin => 'Temperature from, °C';
+
+  @override
+  String get tempMax => 'Temperature to, °C';
+
+  @override
+  String tempRange(String from, String to) {
+    return '$from…$to °C';
+  }
+
+  @override
+  String get bodyType => 'Body type';
+
+  @override
+  String get bodyTypes => 'Body types';
+
+  @override
+  String get allowedBodies => 'Allowed body types';
+
+  @override
+  String get anyBody => 'Any suitable body';
+
+  @override
+  String get ratePerUnit => 'Rate per unit';
+
+  @override
+  String get planByTruck => 'Plan by truck';
+
+  @override
+  String get plan => 'Plan';
+
+  @override
+  String get fact => 'Actual';
+
+  @override
+  String get editPlan => 'Edit plan';
+
+  @override
+  String planLeft(String n) {
+    return 'Not planned: $n';
+  }
+
+  @override
+  String get sealNo => 'Seal No.';
+
+  @override
+  String get loadedQty => 'Actually loaded';
+
+  @override
+  String get loadedQtyHint => 'Optional: if it differs from the plan';
+
+  @override
+  String get waybillPhotos => 'Waybill / CMR photos';
+
+  @override
+  String waybillHint(String max) {
+    return 'Photograph the waybill or CMR: 1 to $max photos';
+  }
+
+  @override
+  String get loadingWaybill => 'Waybill at loading';
+
+  @override
+  String get unloadingWaybill => 'Waybill at unloading';
+
+  @override
+  String get photosDone => 'Done';
+
+  @override
+  String truckTakes(String qty) {
+    return 'Your truck takes up to $qty';
+  }
+
+  @override
+  String progressTrucks(String n, String total) {
+    return 'On the way: $n of $total trucks';
+  }
+
+  @override
+  String progressQty(String n, String total) {
+    return '$n of $total';
+  }
+
+  @override
+  String get pricesEnabled => 'Amounts in the system';
+
+  @override
+  String get pricesEnabledHint =>
+      'When off, rates and payouts are not entered or shown to anyone; a payout is marked “Settled”. The deposit works as before.';
+
+  @override
+  String get settingWaybillMax => 'Waybill photos: maximum';
+
+  @override
+  String get markSettled => 'Mark “Settled”';
+
+  @override
+  String get payoutSettled => 'Settled';
+
+  @override
+  String get payloadT => 'Payload, t';
+
+  @override
+  String get volumeM3 => 'Body volume, m³';
+
+  @override
+  String get palletsCount => 'Pallet places';
+
+  @override
+  String get containerFt => 'Container, ft';
+
+  @override
+  String get bodyFirstHint =>
+      'Choose the body type first: the fields and the document list depend on it';
+
+  @override
+  String get forDangerous => 'For dangerous goods (ADR)';
+
+  @override
+  String get forBodies => 'For body types (empty = all)';
+
+  @override
+  String get temperatureBody => 'Temperature-controlled';
+
+  @override
+  String get capacitiesToFill => 'Capacities the driver fills in';
+
+  @override
+  String get optionalDoc => 'Optional';
+
+  @override
+  String get code => 'Code';
+
+  @override
+  String get errBodyNotAllowed => 'Your truck does not fit this order';
+
+  @override
+  String get errAdrRequired =>
+      'An ADR certificate is required — upload it in your documents';
+
+  @override
+  String get errWaybillRequired => 'Photograph the waybill (CMR) first';
+
+  @override
+  String get errPricesDisabled => 'Amounts are switched off';
+
+  @override
+  String get errTooManyPhotos => 'Too many photos';
+
+  @override
+  String get errNoCargo => 'No cargo planned for this trip';
+
+  @override
+  String get errNotCarsOrder => 'This order has no car list';
+
+  @override
+  String get errNotGeneralOrder => 'The plan is only for “Other cargo” orders';
+
+  @override
+  String get capacityGeneric => 'Capacity';
 }

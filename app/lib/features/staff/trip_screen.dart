@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/cargo.dart';
 import '../../core/format.dart';
 import '../../core/labels.dart';
 import '../../core/storage.dart';
@@ -33,6 +34,9 @@ class StaffTripScreen extends ConsumerWidget {
         if (t == null) return EmptyState(l.errNotFound);
         final status = t['status'] as String;
         final editable = !const {'closed', 'cancelled', 'disputed'}.contains(status);
+        final prices = ref.watch(pricesEnabledProvider);
+        final general = isGeneral(t);
+        final unit = t['unit'] as String?;
         return StaffPage(
           child: ListView(padding: const EdgeInsets.only(bottom: 40), children: [
             SectionCard(
@@ -49,10 +53,17 @@ class StaffTripScreen extends ConsumerWidget {
                       onPressed: () => context.go('/staff/drivers/${t['driver_id']}'),
                       child: Text(l.details),
                     )),
-                InfoRow(l.truck, '${t['tractor_plate'] ?? ''} / ${t['trailer_plate'] ?? ''} · ${l.capacity}: ${t['capacity']}'),
+                InfoRow(l.truck, '${t['tractor_plate'] ?? ''} / ${t['trailer_plate'] ?? ''} · ${locName(t['body_name'], lang)} · '
+                    '${fmtQty(l, asNum(t['capacity']), general ? unit : 'car', lang)}'),
                 InfoRow(l.queueNoLabel, '${t['queue_no'] ?? ''}'),
-                InfoRow(l.cars, '${t['cars_count']}'),
-                InfoRow(l.tripRate, fmtMoney(asNum(t['rate']), lang)),
+                if (general) ...[
+                  InfoRow(l.cargo, '${t['cargo_name'] ?? ''}'),
+                  InfoRow(l.plan, fmtQty(l, asNum(t['planned_qty']), unit, lang)),
+                  InfoRow(l.fact, t['loaded_qty'] == null ? '—' : fmtQty(l, asNum(t['loaded_qty']), unit, lang)),
+                ] else
+                  InfoRow(l.cars, '${t['cars_count']}'),
+                if (t['seal_no'] != null) InfoRow(l.sealNo, t['seal_no'] as String),
+                if (prices) InfoRow(l.tripRate, fmtMoney(asNum(t['rate']), lang)),
                 InfoRow(l.updatedAgo(''),
                     '${ago(l, parseTs(t['last_point_at']))}${t['last_battery'] != null ? ' · ${l.battery} ${t['last_battery']}%' : ''}'),
                 if (t['client_decision'] != null)
@@ -92,7 +103,7 @@ class StaffTripScreen extends ConsumerWidget {
                             rpc('staff_set_trip_status', {'p_trip': tripId, 'p_status': s, 'p_note': note}));
                       },
                     ),
-                  if (editable)
+                  if (editable && prices)
                     OutlinedButton.icon(
                       icon: const Icon(Icons.payments_outlined),
                       label: Text(l.tripRate),
@@ -127,8 +138,8 @@ class StaffTripScreen extends ConsumerWidget {
               ]),
             ),
             Padding(padding: const EdgeInsets.all(12), child: TripTrackMap(trip: t, height: 360)),
-            SectionCard(title: l.videos, child: TripMediaList(tripId)),
-            SectionCard(title: l.cars, child: TripCars(tripId)),
+            SectionCard(title: '${l.videos} · ${l.waybillPhotos}', child: TripMediaList(tripId)),
+            if (!general) SectionCard(title: l.cars, child: TripCars(tripId)),
             SectionCard(title: l.timeline, child: TripTimeline(tripId)),
           ]),
         );

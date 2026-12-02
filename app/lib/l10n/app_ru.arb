@@ -63,7 +63,7 @@
   "roleAdmin": "Администратор",
   "onboardingTitle": "Регистрация водителя",
   "stepProfile": "Профиль",
-  "stepTruck": "Автовоз",
+  "stepTruck": "Машина и кузов",
   "stepDocuments": "Документы",
   "fullName": "ФИО",
   "citizenship": "Гражданство",
@@ -312,7 +312,7 @@
   },
   "delivered": "Доставлено",
   "inTransitCount": "В пути",
-  "trucks": "Автовозы",
+  "trucks": "Машины",
   "updatedAgo": "Обновлено {ago}",
   "@updatedAgo": {
     "placeholders": {
@@ -336,7 +336,7 @@
   "decisionAccepted": "Принято",
   "decisionRejected": "Отклонено",
   "driver": "Водитель",
-  "truck": "Автовоз",
+  "truck": "Машина",
   "minutesAgo": "{n} мин назад",
   "@minutesAgo": {
     "placeholders": {
@@ -628,5 +628,125 @@
   "freePlacesLabel": "Свободно мест",
   "queueNoLabel": "Номер в очереди",
   "unassignedLabel": "Не распределено",
-  "verificationStatus": "Проверка документов"
+  "verificationStatus": "Проверка документов",
+  "cargo": "Груз",
+  "cargoKind": "Вид груза",
+  "cargoKindCars": "Авто",
+  "cargoKindGeneral": "Другой груз",
+  "cargoName": "Наименование груза",
+  "quantity": "Количество",
+  "unit": "Единица учёта",
+  "unitCar": "авто",
+  "unitT": "т",
+  "unitM3": "м³",
+  "unitPallet": "палл.",
+  "unitTruck": "маш.",
+  "unitTLong": "Тонны",
+  "unitM3Long": "Кубометры",
+  "unitPalletLong": "Паллеты",
+  "unitTruckLong": "Машины целиком",
+  "cargoWeight": "Вес груза, т",
+  "cargoVolume": "Объём груза, м³",
+  "dangerous": "Опасный груз (ДОПОГ)",
+  "temperature": "Температура",
+  "tempMin": "Температура от, °C",
+  "tempMax": "Температура до, °C",
+  "tempRange": "{from}…{to} °C",
+  "@tempRange": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "bodyType": "Тип кузова",
+  "bodyTypes": "Типы кузова",
+  "allowedBodies": "Допустимые кузова",
+  "anyBody": "Любой подходящий кузов",
+  "ratePerUnit": "Ставка за единицу",
+  "planByTruck": "План по машинам",
+  "plan": "План",
+  "fact": "Факт",
+  "editPlan": "Изменить план",
+  "planLeft": "Без машины: {n}",
+  "@planLeft": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "sealNo": "Пломба №",
+  "loadedQty": "Фактически погружено",
+  "loadedQtyHint": "Необязательно: если отличается от плана",
+  "waybillPhotos": "Фото накладной / CMR",
+  "waybillHint": "Сфотографируйте накладную или CMR: от 1 до {max} фото",
+  "@waybillHint": {
+    "placeholders": {
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "loadingWaybill": "Накладная при погрузке",
+  "unloadingWaybill": "Накладная при выгрузке",
+  "photosDone": "Готово",
+  "truckTakes": "Ваша машина возьмёт до {qty}",
+  "@truckTakes": {
+    "placeholders": {
+      "qty": {
+        "type": "String"
+      }
+    }
+  },
+  "progressTrucks": "В пути {n} из {total} машин",
+  "@progressTrucks": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "progressQty": "{n} из {total}",
+  "@progressQty": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "pricesEnabled": "Суммы в системе",
+  "pricesEnabledHint": "Если выключить, ставки и выплаты не вводятся и никому не показываются, выплата отмечается как «Рассчитан». Залог работает как прежде.",
+  "settingWaybillMax": "Фото накладной: максимум",
+  "markSettled": "Отметить «Рассчитан»",
+  "payoutSettled": "Рассчитан",
+  "payloadT": "Грузоподъёмность, т",
+  "volumeM3": "Объём кузова, м³",
+  "palletsCount": "Паллетомест",
+  "containerFt": "Контейнер, футов",
+  "bodyFirstHint": "Сначала выберите тип кузова: от него зависят поля и список документов",
+  "forDangerous": "Для опасных грузов (ДОПОГ)",
+  "forBodies": "Для кузовов (пусто — для всех)",
+  "temperatureBody": "С температурным режимом",
+  "capacitiesToFill": "Какие вместимости заполняет водитель",
+  "optionalDoc": "Необязательный",
+  "code": "Код",
+  "errBodyNotAllowed": "Ваша машина не подходит для этого заказа",
+  "errAdrRequired": "Нужно свидетельство ДОПОГ (ADR) — загрузите его в документах",
+  "errWaybillRequired": "Сначала сфотографируйте накладную (CMR)",
+  "errPricesDisabled": "Суммы в системе выключены",
+  "errTooManyPhotos": "Слишком много фото",
+  "errNoCargo": "В рейсе нет груза",
+  "errNotCarsOrder": "В этом заказе нет списка авто",
+  "errNotGeneralOrder": "План задаётся только для заказов «Другой груз»",
+  "capacityGeneric": "Вместимость"
 }

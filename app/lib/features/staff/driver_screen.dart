@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/cargo.dart';
 import '../../core/format.dart';
 import '../../core/labels.dart';
 import '../../core/supa.dart';
@@ -58,7 +59,9 @@ class StaffDriverScreen extends ConsumerWidget {
                 InfoRow(l.tractorPlate, d['tractor_plate'] as String? ?? '—'),
                 InfoRow(l.trailerPlate, d['trailer_plate'] as String? ?? '—'),
                 InfoRow(l.truckModel, d['truck_model'] as String? ?? '—'),
-                InfoRow(l.capacity, '${d['capacity_cars'] ?? '—'}'),
+                InfoRow(l.bodyType, d['body_name'] == null ? '—' : locName(d['body_name'], context.lang)),
+                InfoRow(l.capacityGeneric, truckCapacityLine(l, d, context.lang)),
+                if (d['has_adr'] == true) InfoRow(l.dangerous, 'ADR ✓'),
                 if (blocked) InfoRow(l.blocked, d['blocked_reason'] as String? ?? ''),
                 const SizedBox(height: 8),
                 Align(
@@ -86,7 +89,9 @@ class StaffDriverScreen extends ConsumerWidget {
             SectionCard(
               title: l.driverDocs,
               child: Column(children: [
-                for (final t in types)
+                // only the documents of the driver's body type (+ uploaded ones)
+                for (final t in types.where((t) => docAppliesTo(t, d['body_type_id'] as String?) ||
+                    docs.any((x) => x['type_id'] == t['id'])))
                   _DocReview(type: t, doc: docs.where((x) => x['type_id'] == t['id']).firstOrNull, onChanged: refresh),
               ]),
             ),

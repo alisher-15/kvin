@@ -180,7 +180,7 @@ class LKk extends L {
   String get stepProfile => 'Профиль';
 
   @override
-  String get stepTruck => 'Автовоз';
+  String get stepTruck => 'Көлік және шанақ';
 
   @override
   String get stepDocuments => 'Құжаттар';
@@ -592,7 +592,7 @@ class LKk extends L {
   String get inTransitCount => 'Жолда';
 
   @override
-  String get trucks => 'Автовоздар';
+  String get trucks => 'Жүк көліктері';
 
   @override
   String updatedAgo(String ago) {
@@ -645,7 +645,7 @@ class LKk extends L {
   String get driver => 'Жүргізуші';
 
   @override
-  String get truck => 'Автовоз';
+  String get truck => 'Жүк көлігі';
 
   @override
   String minutesAgo(String n) {
@@ -1254,4 +1254,227 @@ class LKk extends L {
 
   @override
   String get verificationStatus => 'Құжаттарды тексеру';
+
+  @override
+  String get cargo => 'Жүк';
+
+  @override
+  String get cargoKind => 'Жүк түрі';
+
+  @override
+  String get cargoKindCars => 'Автокөліктер';
+
+  @override
+  String get cargoKindGeneral => 'Басқа жүк';
+
+  @override
+  String get cargoName => 'Жүк атауы';
+
+  @override
+  String get quantity => 'Саны';
+
+  @override
+  String get unit => 'Есеп бірлігі';
+
+  @override
+  String get unitCar => 'көлік';
+
+  @override
+  String get unitT => 'т';
+
+  @override
+  String get unitM3 => 'м³';
+
+  @override
+  String get unitPallet => 'палл.';
+
+  @override
+  String get unitTruck => 'көл.';
+
+  @override
+  String get unitTLong => 'Тонна';
+
+  @override
+  String get unitM3Long => 'Текше метр';
+
+  @override
+  String get unitPalletLong => 'Паллеттер';
+
+  @override
+  String get unitTruckLong => 'Толық көліктер';
+
+  @override
+  String get cargoWeight => 'Жүк салмағы, т';
+
+  @override
+  String get cargoVolume => 'Жүк көлемі, м³';
+
+  @override
+  String get dangerous => 'Қауіпті жүк (ДОПОГ)';
+
+  @override
+  String get temperature => 'Температура';
+
+  @override
+  String get tempMin => 'Температура бастап, °C';
+
+  @override
+  String get tempMax => 'Температура дейін, °C';
+
+  @override
+  String tempRange(String from, String to) {
+    return '$from…$to °C';
+  }
+
+  @override
+  String get bodyType => 'Шанақ түрі';
+
+  @override
+  String get bodyTypes => 'Шанақ түрлері';
+
+  @override
+  String get allowedBodies => 'Рұқсат етілген шанақтар';
+
+  @override
+  String get anyBody => 'Кез келген лайық шанақ';
+
+  @override
+  String get ratePerUnit => 'Бірлікке ставка';
+
+  @override
+  String get planByTruck => 'Көліктер бойынша жоспар';
+
+  @override
+  String get plan => 'Жоспар';
+
+  @override
+  String get fact => 'Нақты';
+
+  @override
+  String get editPlan => 'Жоспарды өзгерту';
+
+  @override
+  String planLeft(String n) {
+    return 'Көліксіз: $n';
+  }
+
+  @override
+  String get sealNo => 'Пломба №';
+
+  @override
+  String get loadedQty => 'Нақты тиелді';
+
+  @override
+  String get loadedQtyHint => 'Міндетті емес: жоспардан өзгеше болса';
+
+  @override
+  String get waybillPhotos => 'Жүкқұжат / CMR фотосы';
+
+  @override
+  String waybillHint(String max) {
+    return 'Жүкқұжатты немесе CMR-ді суретке түсіріңіз: 1-ден $max-ге дейін';
+  }
+
+  @override
+  String get loadingWaybill => 'Тиеу кезіндегі жүкқұжат';
+
+  @override
+  String get unloadingWaybill => 'Түсіру кезіндегі жүкқұжат';
+
+  @override
+  String get photosDone => 'Дайын';
+
+  @override
+  String truckTakes(String qty) {
+    return 'Сіздің көлігіңіз $qty дейін алады';
+  }
+
+  @override
+  String progressTrucks(String n, String total) {
+    return 'Жолда $total көліктің $n';
+  }
+
+  @override
+  String progressQty(String n, String total) {
+    return '$total ішінен $n';
+  }
+
+  @override
+  String get pricesEnabled => 'Жүйедегі сомалар';
+
+  @override
+  String get pricesEnabledHint =>
+      'Өшірсеңіз, ставкалар мен төлемдер енгізілмейді және ешкімге көрсетілмейді, төлем «Есеп айырысылды» деп белгіленеді. Кепіл бұрынғыдай жұмыс істейді.';
+
+  @override
+  String get settingWaybillMax => 'Жүкқұжат фотосы: ең көбі';
+
+  @override
+  String get markSettled => '«Есеп айырысылды» деп белгілеу';
+
+  @override
+  String get payoutSettled => 'Есеп айырысылды';
+
+  @override
+  String get payloadT => 'Жүк көтергіштігі, т';
+
+  @override
+  String get volumeM3 => 'Шанақ көлемі, м³';
+
+  @override
+  String get palletsCount => 'Паллет орны';
+
+  @override
+  String get containerFt => 'Контейнер, фут';
+
+  @override
+  String get bodyFirstHint =>
+      'Алдымен шанақ түрін таңдаңыз: өрістер мен құжаттар тізімі соған байланысты';
+
+  @override
+  String get forDangerous => 'Қауіпті жүктер үшін (ДОПОГ)';
+
+  @override
+  String get forBodies => 'Шанақтар үшін (бос — барлығына)';
+
+  @override
+  String get temperatureBody => 'Температуралық режиммен';
+
+  @override
+  String get capacitiesToFill => 'Жүргізуші қандай сыйымдылықты толтырады';
+
+  @override
+  String get optionalDoc => 'Міндетті емес';
+
+  @override
+  String get code => 'Код';
+
+  @override
+  String get errBodyNotAllowed =>
+      'Сіздің көлігіңіз бұл тапсырысқа сәйкес келмейді';
+
+  @override
+  String get errAdrRequired =>
+      'ДОПОГ (ADR) куәлігі қажет — құжаттарға жүктеңіз';
+
+  @override
+  String get errWaybillRequired => 'Алдымен жүкқұжатты (CMR) суретке түсіріңіз';
+
+  @override
+  String get errPricesDisabled => 'Жүйедегі сомалар өшірілген';
+
+  @override
+  String get errTooManyPhotos => 'Фото тым көп';
+
+  @override
+  String get errNoCargo => 'Рейсте жүк жоқ';
+
+  @override
+  String get errNotCarsOrder => 'Бұл тапсырыста көліктер тізімі жоқ';
+
+  @override
+  String get errNotGeneralOrder => 'Жоспар тек «Басқа жүк» тапсырыстары үшін';
+
+  @override
+  String get capacityGeneric => 'Сыйымдылық';
 }

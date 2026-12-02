@@ -115,6 +115,22 @@ String codeText(L l, String code) {
       return l.errInvalidEmail;
     case 'EMAIL_TAKEN':
       return l.errEmailTaken;
+    case 'BODY_NOT_ALLOWED':
+      return l.errBodyNotAllowed;
+    case 'ADR_REQUIRED':
+      return l.errAdrRequired;
+    case 'WAYBILL_REQUIRED':
+      return l.errWaybillRequired;
+    case 'PRICES_DISABLED':
+      return l.errPricesDisabled;
+    case 'TOO_MANY_PHOTOS':
+      return l.errTooManyPhotos;
+    case 'NO_CARGO':
+      return l.errNoCargo;
+    case 'NOT_CARS_ORDER':
+      return l.errNotCarsOrder;
+    case 'NOT_GENERAL_ORDER':
+      return l.errNotGeneralOrder;
   }
   return l.errorGeneric;
 }

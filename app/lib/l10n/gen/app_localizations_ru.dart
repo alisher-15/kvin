@@ -181,7 +181,7 @@ class LRu extends L {
   String get stepProfile => 'Профиль';
 
   @override
-  String get stepTruck => 'Автовоз';
+  String get stepTruck => 'Машина и кузов';
 
   @override
   String get stepDocuments => 'Документы';
@@ -591,7 +591,7 @@ class LRu extends L {
   String get inTransitCount => 'В пути';
 
   @override
-  String get trucks => 'Автовозы';
+  String get trucks => 'Машины';
 
   @override
   String updatedAgo(String ago) {
@@ -645,7 +645,7 @@ class LRu extends L {
   String get driver => 'Водитель';
 
   @override
-  String get truck => 'Автовоз';
+  String get truck => 'Машина';
 
   @override
   String minutesAgo(String n) {
@@ -1251,4 +1251,227 @@ class LRu extends L {
 
   @override
   String get verificationStatus => 'Проверка документов';
+
+  @override
+  String get cargo => 'Груз';
+
+  @override
+  String get cargoKind => 'Вид груза';
+
+  @override
+  String get cargoKindCars => 'Авто';
+
+  @override
+  String get cargoKindGeneral => 'Другой груз';
+
+  @override
+  String get cargoName => 'Наименование груза';
+
+  @override
+  String get quantity => 'Количество';
+
+  @override
+  String get unit => 'Единица учёта';
+
+  @override
+  String get unitCar => 'авто';
+
+  @override
+  String get unitT => 'т';
+
+  @override
+  String get unitM3 => 'м³';
+
+  @override
+  String get unitPallet => 'палл.';
+
+  @override
+  String get unitTruck => 'маш.';
+
+  @override
+  String get unitTLong => 'Тонны';
+
+  @override
+  String get unitM3Long => 'Кубометры';
+
+  @override
+  String get unitPalletLong => 'Паллеты';
+
+  @override
+  String get unitTruckLong => 'Машины целиком';
+
+  @override
+  String get cargoWeight => 'Вес груза, т';
+
+  @override
+  String get cargoVolume => 'Объём груза, м³';
+
+  @override
+  String get dangerous => 'Опасный груз (ДОПОГ)';
+
+  @override
+  String get temperature => 'Температура';
+
+  @override
+  String get tempMin => 'Температура от, °C';
+
+  @override
+  String get tempMax => 'Температура до, °C';
+
+  @override
+  String tempRange(String from, String to) {
+    return '$from…$to °C';
+  }
+
+  @override
+  String get bodyType => 'Тип кузова';
+
+  @override
+  String get bodyTypes => 'Типы кузова';
+
+  @override
+  String get allowedBodies => 'Допустимые кузова';
+
+  @override
+  String get anyBody => 'Любой подходящий кузов';
+
+  @override
+  String get ratePerUnit => 'Ставка за единицу';
+
+  @override
+  String get planByTruck => 'План по машинам';
+
+  @override
+  String get plan => 'План';
+
+  @override
+  String get fact => 'Факт';
+
+  @override
+  String get editPlan => 'Изменить план';
+
+  @override
+  String planLeft(String n) {
+    return 'Без машины: $n';
+  }
+
+  @override
+  String get sealNo => 'Пломба №';
+
+  @override
+  String get loadedQty => 'Фактически погружено';
+
+  @override
+  String get loadedQtyHint => 'Необязательно: если отличается от плана';
+
+  @override
+  String get waybillPhotos => 'Фото накладной / CMR';
+
+  @override
+  String waybillHint(String max) {
+    return 'Сфотографируйте накладную или CMR: от 1 до $max фото';
+  }
+
+  @override
+  String get loadingWaybill => 'Накладная при погрузке';
+
+  @override
+  String get unloadingWaybill => 'Накладная при выгрузке';
+
+  @override
+  String get photosDone => 'Готово';
+
+  @override
+  String truckTakes(String qty) {
+    return 'Ваша машина возьмёт до $qty';
+  }
+
+  @override
+  String progressTrucks(String n, String total) {
+    return 'В пути $n из $total машин';
+  }
+
+  @override
+  String progressQty(String n, String total) {
+    return '$n из $total';
+  }
+
+  @override
+  String get pricesEnabled => 'Суммы в системе';
+
+  @override
+  String get pricesEnabledHint =>
+      'Если выключить, ставки и выплаты не вводятся и никому не показываются, выплата отмечается как «Рассчитан». Залог работает как прежде.';
+
+  @override
+  String get settingWaybillMax => 'Фото накладной: максимум';
+
+  @override
+  String get markSettled => 'Отметить «Рассчитан»';
+
+  @override
+  String get payoutSettled => 'Рассчитан';
+
+  @override
+  String get payloadT => 'Грузоподъёмность, т';
+
+  @override
+  String get volumeM3 => 'Объём кузова, м³';
+
+  @override
+  String get palletsCount => 'Паллетомест';
+
+  @override
+  String get containerFt => 'Контейнер, футов';
+
+  @override
+  String get bodyFirstHint =>
+      'Сначала выберите тип кузова: от него зависят поля и список документов';
+
+  @override
+  String get forDangerous => 'Для опасных грузов (ДОПОГ)';
+
+  @override
+  String get forBodies => 'Для кузовов (пусто — для всех)';
+
+  @override
+  String get temperatureBody => 'С температурным режимом';
+
+  @override
+  String get capacitiesToFill => 'Какие вместимости заполняет водитель';
+
+  @override
+  String get optionalDoc => 'Необязательный';
+
+  @override
+  String get code => 'Код';
+
+  @override
+  String get errBodyNotAllowed => 'Ваша машина не подходит для этого заказа';
+
+  @override
+  String get errAdrRequired =>
+      'Нужно свидетельство ДОПОГ (ADR) — загрузите его в документах';
+
+  @override
+  String get errWaybillRequired => 'Сначала сфотографируйте накладную (CMR)';
+
+  @override
+  String get errPricesDisabled => 'Суммы в системе выключены';
+
+  @override
+  String get errTooManyPhotos => 'Слишком много фото';
+
+  @override
+  String get errNoCargo => 'В рейсе нет груза';
+
+  @override
+  String get errNotCarsOrder => 'В этом заказе нет списка авто';
+
+  @override
+  String get errNotGeneralOrder =>
+      'План задаётся только для заказов «Другой груз»';
+
+  @override
+  String get capacityGeneric => 'Вместимость';
 }

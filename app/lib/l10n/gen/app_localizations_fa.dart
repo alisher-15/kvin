@@ -180,7 +180,7 @@ class LFa extends L {
   String get stepProfile => 'پروفایل';
 
   @override
-  String get stepTruck => 'خودروبر';
+  String get stepTruck => 'کامیون و بدنه';
 
   @override
   String get stepDocuments => 'مدارک';
@@ -592,7 +592,7 @@ class LFa extends L {
   String get inTransitCount => 'در مسیر';
 
   @override
-  String get trucks => 'خودروبرها';
+  String get trucks => 'کامیون‌ها';
 
   @override
   String updatedAgo(String ago) {
@@ -646,7 +646,7 @@ class LFa extends L {
   String get driver => 'راننده';
 
   @override
-  String get truck => 'خودروبر';
+  String get truck => 'کامیون';
 
   @override
   String minutesAgo(String n) {
@@ -1252,4 +1252,226 @@ class LFa extends L {
 
   @override
   String get verificationStatus => 'بررسی مدارک';
+
+  @override
+  String get cargo => 'بار';
+
+  @override
+  String get cargoKind => 'نوع بار';
+
+  @override
+  String get cargoKindCars => 'خودرو';
+
+  @override
+  String get cargoKindGeneral => 'بار دیگر';
+
+  @override
+  String get cargoName => 'شرح بار';
+
+  @override
+  String get quantity => 'مقدار';
+
+  @override
+  String get unit => 'واحد';
+
+  @override
+  String get unitCar => 'خودرو';
+
+  @override
+  String get unitT => 'تن';
+
+  @override
+  String get unitM3 => 'م³';
+
+  @override
+  String get unitPallet => 'پالت';
+
+  @override
+  String get unitTruck => 'کامیون';
+
+  @override
+  String get unitTLong => 'تن';
+
+  @override
+  String get unitM3Long => 'متر مکعب';
+
+  @override
+  String get unitPalletLong => 'پالت';
+
+  @override
+  String get unitTruckLong => 'کامیون کامل';
+
+  @override
+  String get cargoWeight => 'وزن بار، تن';
+
+  @override
+  String get cargoVolume => 'حجم بار، م³';
+
+  @override
+  String get dangerous => 'کالای خطرناک (ADR)';
+
+  @override
+  String get temperature => 'دما';
+
+  @override
+  String get tempMin => 'دما از، °C';
+
+  @override
+  String get tempMax => 'دما تا، °C';
+
+  @override
+  String tempRange(String from, String to) {
+    return '$from…$to °C';
+  }
+
+  @override
+  String get bodyType => 'نوع بدنه';
+
+  @override
+  String get bodyTypes => 'انواع بدنه';
+
+  @override
+  String get allowedBodies => 'بدنه‌های مجاز';
+
+  @override
+  String get anyBody => 'هر بدنه مناسب';
+
+  @override
+  String get ratePerUnit => 'نرخ هر واحد';
+
+  @override
+  String get planByTruck => 'برنامه بر اساس کامیون';
+
+  @override
+  String get plan => 'برنامه';
+
+  @override
+  String get fact => 'واقعی';
+
+  @override
+  String get editPlan => 'ویرایش برنامه';
+
+  @override
+  String planLeft(String n) {
+    return 'بدون کامیون: $n';
+  }
+
+  @override
+  String get sealNo => 'شماره پلمب';
+
+  @override
+  String get loadedQty => 'مقدار بارگیری‌شده';
+
+  @override
+  String get loadedQtyHint => 'اختیاری: اگر با برنامه فرق دارد';
+
+  @override
+  String get waybillPhotos => 'عکس بارنامه / CMR';
+
+  @override
+  String waybillHint(String max) {
+    return 'از بارنامه یا CMR عکس بگیرید: ۱ تا $max عکس';
+  }
+
+  @override
+  String get loadingWaybill => 'بارنامه هنگام بارگیری';
+
+  @override
+  String get unloadingWaybill => 'بارنامه هنگام تخلیه';
+
+  @override
+  String get photosDone => 'تأیید';
+
+  @override
+  String truckTakes(String qty) {
+    return 'کامیون شما تا $qty می‌برد';
+  }
+
+  @override
+  String progressTrucks(String n, String total) {
+    return 'در راه: $n از $total کامیون';
+  }
+
+  @override
+  String progressQty(String n, String total) {
+    return '$n از $total';
+  }
+
+  @override
+  String get pricesEnabled => 'مبالغ در سیستم';
+
+  @override
+  String get pricesEnabledHint =>
+      'در حالت خاموش، نرخ و پرداخت وارد و نمایش داده نمی‌شود و پرداخت با «تسویه شد» علامت می‌خورد. ودیعه مثل قبل کار می‌کند.';
+
+  @override
+  String get settingWaybillMax => 'حداکثر عکس بارنامه';
+
+  @override
+  String get markSettled => 'علامت «تسویه شد»';
+
+  @override
+  String get payoutSettled => 'تسویه شد';
+
+  @override
+  String get payloadT => 'ظرفیت بار، تن';
+
+  @override
+  String get volumeM3 => 'حجم بدنه، م³';
+
+  @override
+  String get palletsCount => 'تعداد جای پالت';
+
+  @override
+  String get containerFt => 'کانتینر، فوت';
+
+  @override
+  String get bodyFirstHint =>
+      'ابتدا نوع بدنه را انتخاب کنید: فیلدها و فهرست مدارک به آن بستگی دارد';
+
+  @override
+  String get forDangerous => 'برای کالای خطرناک (ADR)';
+
+  @override
+  String get forBodies => 'برای بدنه‌ها (خالی = همه)';
+
+  @override
+  String get temperatureBody => 'با کنترل دما';
+
+  @override
+  String get capacitiesToFill => 'ظرفیت‌هایی که راننده وارد می‌کند';
+
+  @override
+  String get optionalDoc => 'اختیاری';
+
+  @override
+  String get code => 'کد';
+
+  @override
+  String get errBodyNotAllowed => 'کامیون شما برای این سفارش مناسب نیست';
+
+  @override
+  String get errAdrRequired =>
+      'گواهی ADR لازم است — آن را در مدارک بارگذاری کنید';
+
+  @override
+  String get errWaybillRequired => 'ابتدا از بارنامه (CMR) عکس بگیرید';
+
+  @override
+  String get errPricesDisabled => 'مبالغ در سیستم غیرفعال است';
+
+  @override
+  String get errTooManyPhotos => 'تعداد عکس‌ها زیاد است';
+
+  @override
+  String get errNoCargo => 'برای این سفر باری برنامه‌ریزی نشده';
+
+  @override
+  String get errNotCarsOrder => 'این سفارش فهرست خودرو ندارد';
+
+  @override
+  String get errNotGeneralOrder => 'برنامه فقط برای سفارش‌های «بار دیگر» است';
+
+  @override
+  String get capacityGeneric => 'ظرفیت';
 }

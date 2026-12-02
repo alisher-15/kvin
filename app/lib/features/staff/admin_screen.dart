@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/cargo.dart';
 import '../../core/format.dart';
 import '../../core/labels.dart';
 import '../../core/session.dart';
@@ -19,7 +20,7 @@ final staffUsersProvider = FutureProvider.autoDispose<List<Json>>((ref) async {
   return [...users, for (final i in invites) {...i, 'invited': true}];
 });
 
-/// S-1..S-4: settings, document types, locations, staff.
+/// S-1..S-4: settings, body types, document types, locations, staff.
 class StaffAdminScreen extends StatelessWidget {
   const StaffAdminScreen({super.key});
 
@@ -27,15 +28,17 @@ class StaffAdminScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = context.l;
     return DefaultTabController(
-      length: 4,
+      length: 5,
       child: Column(children: [
         TabBar(isScrollable: true, tabs: [
           Tab(text: l.settings),
+          Tab(text: l.bodyTypes),
           Tab(text: l.documentTypes),
           Tab(text: l.locations),
           Tab(text: l.staffUsers),
         ]),
-        const Expanded(child: TabBarView(children: [_SettingsTab(), _DocTypesTab(), _LocationsTab(), _StaffTab()])),
+        const Expanded(
+            child: TabBarView(children: [_SettingsTab(), _BodyTypesTab(), _DocTypesTab(), _LocationsTab(), _StaffTab()])),
       ]),
     );
   }
@@ -52,8 +55,10 @@ class _SettingsTab extends ConsumerStatefulWidget {
 class _SettingsTabState extends ConsumerState<_SettingsTab> {
   final _c = <String, TextEditingController>{};
   bool _init = false;
+  bool _prices = true;
 
-  static const _numeric = ['deposit_default', 'free_cancel_hours', 'hold_minutes', 'reserve_offer_hours', 'video_retention_months'];
+  static const _numeric = ['deposit_default', 'free_cancel_hours', 'hold_minutes', 'reserve_offer_hours', 'video_retention_months',
+    'waybill_photos_max'];
 
   TextEditingController c(String k) => _c.putIfAbsent(k, TextEditingController.new);
 
@@ -66,6 +71,7 @@ class _SettingsTabState extends ConsumerState<_SettingsTab> {
       'hold_minutes': l.settingHold,
       'reserve_offer_hours': l.settingReserve,
       'video_retention_months': l.settingRetention,
+      'waybill_photos_max': l.settingWaybillMax,
     };
     return AsyncBody(
       value: ref.watch(settingsProvider),
@@ -75,6 +81,7 @@ class _SettingsTabState extends ConsumerState<_SettingsTab> {
             c(k).text = '${s[k] ?? ''}';
           }
           c('dispatcher_phone').text = '${s['dispatcher_phone'] ?? ''}';
+          _prices = s['prices_enabled'] != false;
           final pay = (s['payment_details'] as Map?) ?? const {};
           for (final lang in ['ru', 'kk', 'en', 'fa']) {
             c('pay_$lang').text = '${pay[lang] ?? ''}';
@@ -84,6 +91,17 @@ class _SettingsTabState extends ConsumerState<_SettingsTab> {
         return StaffPage(
           maxWidth: 720,
           child: ListView(padding: const EdgeInsets.all(16), children: [
+            // ❓ the customer may not want any amounts in the system (BR-43)
+            Card(
+              child: SwitchListTile(
+                secondary: const Icon(Icons.payments_outlined),
+                title: Text(l.pricesEnabled),
+                subtitle: Text(l.pricesEnabledHint),
+                value: _prices,
+                onChanged: (v) => setState(() => _prices = v),
+              ),
+            ),
+            const SizedBox(height: 12),
             for (final k in _numeric) ...[
               TextField(controller: c(k), keyboardType: TextInputType.number, decoration: InputDecoration(labelText: labels[k])),
               const SizedBox(height: 12),
@@ -110,6 +128,7 @@ class _SettingsTabState extends ConsumerState<_SettingsTab> {
                 onPressed: () async {
                   await runAction(context, () async {
                     final upserts = <Json>[
+                      {'key': 'prices_enabled', 'value': _prices},
                       for (final k in _numeric)
                         if (num.tryParse(c(k).text.trim()) != null) {'key': k, 'value': num.parse(c(k).text.trim())},
                       {'key': 'dispatcher_phone', 'value': c('dispatcher_phone').text.replaceAll(RegExp(r'\D'), '')},
@@ -159,6 +178,9 @@ class _DocTypesTab extends ConsumerWidget {
                 t['applies_to'] == 'truck' ? l.stepTruck : l.driver,
                 if (t['required'] == true) l.requiredDoc,
                 if (t['has_expiry'] == true) l.hasExpiry,
+                if (t['for_dangerous'] == true) l.forDangerous,
+                if (((t['body_type_ids'] as List?) ?? const []).isNotEmpty)
+                  bodyNames(ref.watch(bodyTypesProvider).value ?? const [], t['body_type_ids'] as List?, context.lang, l),
                 '${l.pages}: ${t['pages']}',
                 if (t['active'] != true) l.blocked,
               ].join(' · ')),
@@ -175,15 +197,17 @@ class _DocTypesTab extends ConsumerWidget {
   }
 }
 
-class _DocTypeDialog extends StatefulWidget {
+class _DocTypeDialog extends ConsumerStatefulWidget {
   const _DocTypeDialog({this.row});
   final Json? row;
 
   @override
-  State<_DocTypeDialog> createState() => _DocTypeDialogState();
+  ConsumerState<_DocTypeDialog> createState() => _DocTypeDialogState();
 }
 
-class _DocTypeDialogState extends State<_DocTypeDialog> {
+class _DocTypeDialogState extends ConsumerState<_DocTypeDialog> {
+  late bool _dangerous = widget.row?['for_dangerous'] as bool? ?? false;
+  late final _bodies = <String>{...((widget.row?['body_type_ids'] as List?) ?? const []).cast<String>()};
   late final _names = {
     for (final lang in ['ru', 'kk', 'en', 'fa'])
       lang: TextEditingController(text: (widget.row?['name'] as Map?)?[lang] as String? ?? ''),
@@ -221,6 +245,19 @@ class _DocTypeDialogState extends State<_DocTypeDialog> {
             SwitchListTile(value: _required, title: Text(l.requiredDoc), onChanged: (v) => setState(() => _required = v)),
             SwitchListTile(value: _expiry, title: Text(l.hasExpiry), onChanged: (v) => setState(() => _expiry = v)),
             SwitchListTile(value: _active, title: Text(l.status), onChanged: (v) => setState(() => _active = v)),
+            SwitchListTile(
+                value: _dangerous, title: Text(l.forDangerous), onChanged: (v) => setState(() => _dangerous = v)),
+            Align(alignment: AlignmentDirectional.centerStart, child: Text(l.forBodies)),
+            const SizedBox(height: 6),
+            Wrap(spacing: 6, runSpacing: 6, children: [
+              for (final b in ref.watch(bodyTypesProvider).value ?? const <Json>[])
+                FilterChip(
+                  label: Text(locName(b['name'], context.lang)),
+                  selected: _bodies.contains(b['id']),
+                  onSelected: (on) => setState(() => on ? _bodies.add(b['id'] as String) : _bodies.remove(b['id'])),
+                ),
+            ]),
+            const SizedBox(height: 8),
             Row(children: [
               Expanded(child: TextField(controller: _pages, decoration: InputDecoration(labelText: l.pages))),
               const SizedBox(width: 8),
@@ -245,12 +282,139 @@ class _DocTypeDialogState extends State<_DocTypeDialog> {
               'active': _active,
               'pages': int.tryParse(_pages.text) ?? 1,
               'sort': int.tryParse(_sort.text) ?? 100,
+              'for_dangerous': _dangerous,
+              'body_type_ids': _bodies.toList(),
             };
             final ok = await runAction(context, () async {
               if (widget.row == null) {
                 await sb.from('document_types').insert({...data, 'code': 'doc_${DateTime.now().millisecondsSinceEpoch}'});
               } else {
                 await sb.from('document_types').update(data).eq('id', widget.row!['id'] as String);
+              }
+            }, success: l.saved);
+            if (ok && context.mounted) Navigator.pop(context, true);
+          },
+          child: Text(l.save),
+        ),
+      ],
+    );
+  }
+}
+
+// ------------------------------------------------------------------ body types (BR-37)
+class _BodyTypesTab extends ConsumerWidget {
+  const _BodyTypesTab();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l;
+    Future<void> open([Json? row]) async {
+      if (await showDialog<bool>(context: context, builder: (_) => _BodyTypeDialog(row: row)) == true) {
+        ref.invalidate(bodyTypesProvider);
+      }
+    }
+
+    return Scaffold(
+      floatingActionButton: FloatingActionButton(onPressed: open, child: const Icon(Icons.add)),
+      body: AsyncBody(
+        value: ref.watch(bodyTypesProvider),
+        data: (list) => ListView(padding: const EdgeInsets.only(bottom: 80), children: [
+          for (final b in list)
+            ListTile(
+              leading: Icon(b['temperature'] == true ? Icons.ac_unit : Icons.local_shipping_outlined),
+              title: Text(locName(b['name'], context.lang)),
+              subtitle: Text([
+                b['code'],
+                [for (final u in (b['units'] as List? ?? const [])) unitLongLabel(l, u as String)].join(', '),
+                if (b['temperature'] == true) l.temperatureBody,
+                if (b['active'] != true) l.blocked,
+              ].join(' · ')),
+              trailing: const Icon(Icons.edit),
+              onTap: () => open(b),
+            ),
+        ]),
+      ),
+    );
+  }
+}
+
+class _BodyTypeDialog extends StatefulWidget {
+  const _BodyTypeDialog({this.row});
+  final Json? row;
+
+  @override
+  State<_BodyTypeDialog> createState() => _BodyTypeDialogState();
+}
+
+class _BodyTypeDialogState extends State<_BodyTypeDialog> {
+  late final _names = {
+    for (final lang in ['ru', 'kk', 'en', 'fa'])
+      lang: TextEditingController(text: (widget.row?['name'] as Map?)?[lang] as String? ?? ''),
+  };
+  late final _code = TextEditingController(text: widget.row?['code'] as String? ?? '');
+  late final _sort = TextEditingController(text: '${widget.row?['sort'] ?? 100}');
+  late final _units = <String>{...((widget.row?['units'] as List?) ?? const ['t']).cast<String>()};
+  late bool _temperature = widget.row?['temperature'] as bool? ?? false;
+  late bool _active = widget.row?['active'] as bool? ?? true;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l;
+    final labels = {'ru': l.nameRu, 'kk': l.nameKk, 'en': l.nameEn, 'fa': l.nameFa};
+    return AlertDialog(
+      title: Text(l.bodyType),
+      content: SizedBox(
+        width: 460,
+        child: SingleChildScrollView(
+          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+            for (final e in _names.entries) ...[
+              TextField(controller: e.value, decoration: InputDecoration(labelText: labels[e.key])),
+              const SizedBox(height: 8),
+            ],
+            TextField(
+              controller: _code,
+              enabled: widget.row == null,
+              decoration: InputDecoration(labelText: '${l.code} (a-z, 0-9, _)'),
+            ),
+            const SizedBox(height: 12),
+            Text(l.capacitiesToFill),
+            const SizedBox(height: 6),
+            Wrap(spacing: 6, children: [
+              for (final u in const ['car', 't', 'm3', 'pallet'])
+                FilterChip(
+                  label: Text(u == 'car' ? l.cargoKindCars : unitLongLabel(l, u)),
+                  selected: _units.contains(u),
+                  onSelected: (on) => setState(() => on ? _units.add(u) : _units.remove(u)),
+                ),
+            ]),
+            SwitchListTile(
+                value: _temperature, title: Text(l.temperatureBody), onChanged: (v) => setState(() => _temperature = v)),
+            SwitchListTile(value: _active, title: Text(l.status), onChanged: (v) => setState(() => _active = v)),
+            TextField(controller: _sort, decoration: const InputDecoration(labelText: 'Sort')),
+          ]),
+        ),
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(context), child: Text(l.cancel)),
+        FilledButton(
+          onPressed: () async {
+            final code = _code.text.trim().toLowerCase();
+            if (_names['ru']!.text.trim().isEmpty || !RegExp(r'^[a-z0-9_]+$').hasMatch(code)) {
+              showSnack(context, l.errValidation, error: true);
+              return;
+            }
+            final data = {
+              'name': {for (final e in _names.entries) if (e.value.text.trim().isNotEmpty) e.key: e.value.text.trim()},
+              'units': _units.toList(),
+              'temperature': _temperature,
+              'active': _active,
+              'sort': int.tryParse(_sort.text) ?? 100,
+            };
+            final ok = await runAction(context, () async {
+              if (widget.row == null) {
+                await sb.from('body_types').insert({...data, 'code': code});
+              } else {
+                await sb.from('body_types').update(data).eq('id', widget.row!['id'] as String);
               }
             }, success: l.saved);
             if (ok && context.mounted) Navigator.pop(context, true);

@@ -2,11 +2,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/cargo.dart';
 import '../../core/format.dart';
 import '../../core/labels.dart';
 import '../../core/storage.dart';
 import '../../core/supa.dart';
 import '../../core/widgets.dart';
+import '../../l10n/gen/app_localizations.dart';
 import 'excel_io.dart';
 
 final depositsProvider = FutureProvider.autoDispose.family<List<Json>, String>((ref, filter) async {
@@ -127,6 +129,7 @@ class _PayoutsState extends ConsumerState<_Payouts> {
     final l = context.l;
     final lang = context.lang;
     final data = ref.watch(payoutsProvider(_filter));
+    final prices = ref.watch(pricesEnabledProvider);
     return Column(children: [
       _FilterBar(
         filters: {'to_pay': l.payoutToPay, 'paid': l.payoutPaid, 'all': l.all},
@@ -136,11 +139,14 @@ class _PayoutsState extends ConsumerState<_Payouts> {
             ? null
             : () => saveBytes(
                 'payouts.xlsx',
-                ExcelIo.export([l.orderTitle(''), l.driver, l.phone, l.truck, l.rate, l.deposit, l.total, l.status, l.when], [
+                ExcelIo.export([
+                  l.orderTitle(''), l.driver, l.phone, l.truck, if (prices) l.rate, l.deposit, if (prices) l.total,
+                  l.status, l.when
+                ], [
                   for (final p in data.value!)
                     [p['order_number'], p['driver_name'], fmtPhone(p['driver_phone'] as String?), p['tractor_plate'],
-                      asNum(p['rate_amount']), asNum(p['deposit_amount']), asNum(p['total']),
-                      payoutStatusLabel(l, p['status'] as String?), fmtDateTime(parseTs(p['paid_at']), lang)],
+                      if (prices) asNum(p['rate_amount']), asNum(p['deposit_amount']), if (prices) asNum(p['total']),
+                      _payoutLabel(l, p, prices), fmtDateTime(parseTs(p['paid_at']), lang)],
                 ]),
                 _xlsx),
       ),
@@ -157,22 +163,25 @@ class _PayoutsState extends ConsumerState<_Payouts> {
                     final p = list[i];
                     return ListTile(
                       title: Text('№${p['order_number']} · ${p['driver_name'] ?? ''} · ${p['tractor_plate'] ?? ''}'),
-                      subtitle: Text('${l.rate} ${fmtMoney(asNum(p['rate_amount']), lang)} + ${l.deposit} '
-                          '${fmtMoney(asNum(p['deposit_amount']), lang)} = ${fmtMoney(asNum(p['total']), lang)}'
-                          '${p['comment'] != null ? ' · ${p['comment']}' : ''}'),
+                      subtitle: Text((prices && p['rate_amount'] != null
+                              ? '${l.rate} ${fmtMoney(asNum(p['rate_amount']), lang)} + ${l.deposit} '
+                                  '${fmtMoney(asNum(p['deposit_amount']), lang)} = ${fmtMoney(asNum(p['total']), lang)}'
+                              : '${l.deposit} ${fmtMoney(asNum(p['deposit_amount']), lang)}') +
+                          (p['comment'] != null ? ' · ${p['comment']}' : '')),
                       trailing: p['status'] == 'to_pay'
                           ? FilledButton.tonal(
                               onPressed: () async {
-                                final comment = await promptText(context, l.markPaid, required: false);
+                                final comment = await promptText(context, prices ? l.markPaid : l.markSettled, required: false);
                                 if (comment == null || !context.mounted) return;
                                 await runAction(context,
-                                    () async => rpc('staff_mark_payout_paid', {'p_payout': p['id'], 'p_comment': comment}),
+                                    () async => rpc(prices ? 'staff_mark_payout_paid' : 'staff_mark_payout_settled',
+                                        {'p_payout': p['id'], 'p_comment': comment}),
                                     success: l.saved);
                                 ref.invalidate(payoutsProvider);
                               },
-                              child: Text(l.markPaid),
+                              child: Text(prices ? l.markPaid : l.markSettled),
                             )
-                          : StatusChip(l.payoutPaid, statusColor('paid')),
+                          : StatusChip(_payoutLabel(l, p, prices), statusColor('paid')),
                       onTap: () => context.go('/staff/trips/${p['trip_id']}'),
                     );
                   },
@@ -182,6 +191,10 @@ class _PayoutsState extends ConsumerState<_Payouts> {
     ]);
   }
 }
+
+/// "Paid" with sums on; "Settled" for payouts settled without an amount (BR-43).
+String _payoutLabel(L l, Map p, bool prices) =>
+    p['status'] == 'paid' && (p['settled_at'] != null || !prices) ? l.payoutSettled : payoutStatusLabel(l, p['status'] as String?);
 
 class _FilterBar extends StatelessWidget {
   const _FilterBar({required this.filters, required this.selected, required this.onSelected, this.onExport});

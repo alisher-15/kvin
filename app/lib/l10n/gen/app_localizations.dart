@@ -440,7 +440,7 @@ abstract class L {
   /// No description provided for @stepTruck.
   ///
   /// In ru, this message translates to:
-  /// **'Автовоз'**
+  /// **'Машина и кузов'**
   String get stepTruck;
 
   /// No description provided for @stepDocuments.
@@ -1178,7 +1178,7 @@ abstract class L {
   /// No description provided for @trucks.
   ///
   /// In ru, this message translates to:
-  /// **'Автовозы'**
+  /// **'Машины'**
   String get trucks;
 
   /// No description provided for @updatedAgo.
@@ -1280,7 +1280,7 @@ abstract class L {
   /// No description provided for @truck.
   ///
   /// In ru, this message translates to:
-  /// **'Автовоз'**
+  /// **'Машина'**
   String get truck;
 
   /// No description provided for @minutesAgo.
@@ -2428,6 +2428,420 @@ abstract class L {
   /// In ru, this message translates to:
   /// **'Проверка документов'**
   String get verificationStatus;
+
+  /// No description provided for @cargo.
+  ///
+  /// In ru, this message translates to:
+  /// **'Груз'**
+  String get cargo;
+
+  /// No description provided for @cargoKind.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вид груза'**
+  String get cargoKind;
+
+  /// No description provided for @cargoKindCars.
+  ///
+  /// In ru, this message translates to:
+  /// **'Авто'**
+  String get cargoKindCars;
+
+  /// No description provided for @cargoKindGeneral.
+  ///
+  /// In ru, this message translates to:
+  /// **'Другой груз'**
+  String get cargoKindGeneral;
+
+  /// No description provided for @cargoName.
+  ///
+  /// In ru, this message translates to:
+  /// **'Наименование груза'**
+  String get cargoName;
+
+  /// No description provided for @quantity.
+  ///
+  /// In ru, this message translates to:
+  /// **'Количество'**
+  String get quantity;
+
+  /// No description provided for @unit.
+  ///
+  /// In ru, this message translates to:
+  /// **'Единица учёта'**
+  String get unit;
+
+  /// No description provided for @unitCar.
+  ///
+  /// In ru, this message translates to:
+  /// **'авто'**
+  String get unitCar;
+
+  /// No description provided for @unitT.
+  ///
+  /// In ru, this message translates to:
+  /// **'т'**
+  String get unitT;
+
+  /// No description provided for @unitM3.
+  ///
+  /// In ru, this message translates to:
+  /// **'м³'**
+  String get unitM3;
+
+  /// No description provided for @unitPallet.
+  ///
+  /// In ru, this message translates to:
+  /// **'палл.'**
+  String get unitPallet;
+
+  /// No description provided for @unitTruck.
+  ///
+  /// In ru, this message translates to:
+  /// **'маш.'**
+  String get unitTruck;
+
+  /// No description provided for @unitTLong.
+  ///
+  /// In ru, this message translates to:
+  /// **'Тонны'**
+  String get unitTLong;
+
+  /// No description provided for @unitM3Long.
+  ///
+  /// In ru, this message translates to:
+  /// **'Кубометры'**
+  String get unitM3Long;
+
+  /// No description provided for @unitPalletLong.
+  ///
+  /// In ru, this message translates to:
+  /// **'Паллеты'**
+  String get unitPalletLong;
+
+  /// No description provided for @unitTruckLong.
+  ///
+  /// In ru, this message translates to:
+  /// **'Машины целиком'**
+  String get unitTruckLong;
+
+  /// No description provided for @cargoWeight.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вес груза, т'**
+  String get cargoWeight;
+
+  /// No description provided for @cargoVolume.
+  ///
+  /// In ru, this message translates to:
+  /// **'Объём груза, м³'**
+  String get cargoVolume;
+
+  /// No description provided for @dangerous.
+  ///
+  /// In ru, this message translates to:
+  /// **'Опасный груз (ДОПОГ)'**
+  String get dangerous;
+
+  /// No description provided for @temperature.
+  ///
+  /// In ru, this message translates to:
+  /// **'Температура'**
+  String get temperature;
+
+  /// No description provided for @tempMin.
+  ///
+  /// In ru, this message translates to:
+  /// **'Температура от, °C'**
+  String get tempMin;
+
+  /// No description provided for @tempMax.
+  ///
+  /// In ru, this message translates to:
+  /// **'Температура до, °C'**
+  String get tempMax;
+
+  /// No description provided for @tempRange.
+  ///
+  /// In ru, this message translates to:
+  /// **'{from}…{to} °C'**
+  String tempRange(String from, String to);
+
+  /// No description provided for @bodyType.
+  ///
+  /// In ru, this message translates to:
+  /// **'Тип кузова'**
+  String get bodyType;
+
+  /// No description provided for @bodyTypes.
+  ///
+  /// In ru, this message translates to:
+  /// **'Типы кузова'**
+  String get bodyTypes;
+
+  /// No description provided for @allowedBodies.
+  ///
+  /// In ru, this message translates to:
+  /// **'Допустимые кузова'**
+  String get allowedBodies;
+
+  /// No description provided for @anyBody.
+  ///
+  /// In ru, this message translates to:
+  /// **'Любой подходящий кузов'**
+  String get anyBody;
+
+  /// No description provided for @ratePerUnit.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ставка за единицу'**
+  String get ratePerUnit;
+
+  /// No description provided for @planByTruck.
+  ///
+  /// In ru, this message translates to:
+  /// **'План по машинам'**
+  String get planByTruck;
+
+  /// No description provided for @plan.
+  ///
+  /// In ru, this message translates to:
+  /// **'План'**
+  String get plan;
+
+  /// No description provided for @fact.
+  ///
+  /// In ru, this message translates to:
+  /// **'Факт'**
+  String get fact;
+
+  /// No description provided for @editPlan.
+  ///
+  /// In ru, this message translates to:
+  /// **'Изменить план'**
+  String get editPlan;
+
+  /// No description provided for @planLeft.
+  ///
+  /// In ru, this message translates to:
+  /// **'Без машины: {n}'**
+  String planLeft(String n);
+
+  /// No description provided for @sealNo.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пломба №'**
+  String get sealNo;
+
+  /// No description provided for @loadedQty.
+  ///
+  /// In ru, this message translates to:
+  /// **'Фактически погружено'**
+  String get loadedQty;
+
+  /// No description provided for @loadedQtyHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Необязательно: если отличается от плана'**
+  String get loadedQtyHint;
+
+  /// No description provided for @waybillPhotos.
+  ///
+  /// In ru, this message translates to:
+  /// **'Фото накладной / CMR'**
+  String get waybillPhotos;
+
+  /// No description provided for @waybillHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сфотографируйте накладную или CMR: от 1 до {max} фото'**
+  String waybillHint(String max);
+
+  /// No description provided for @loadingWaybill.
+  ///
+  /// In ru, this message translates to:
+  /// **'Накладная при погрузке'**
+  String get loadingWaybill;
+
+  /// No description provided for @unloadingWaybill.
+  ///
+  /// In ru, this message translates to:
+  /// **'Накладная при выгрузке'**
+  String get unloadingWaybill;
+
+  /// No description provided for @photosDone.
+  ///
+  /// In ru, this message translates to:
+  /// **'Готово'**
+  String get photosDone;
+
+  /// No description provided for @truckTakes.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ваша машина возьмёт до {qty}'**
+  String truckTakes(String qty);
+
+  /// No description provided for @progressTrucks.
+  ///
+  /// In ru, this message translates to:
+  /// **'В пути {n} из {total} машин'**
+  String progressTrucks(String n, String total);
+
+  /// No description provided for @progressQty.
+  ///
+  /// In ru, this message translates to:
+  /// **'{n} из {total}'**
+  String progressQty(String n, String total);
+
+  /// No description provided for @pricesEnabled.
+  ///
+  /// In ru, this message translates to:
+  /// **'Суммы в системе'**
+  String get pricesEnabled;
+
+  /// No description provided for @pricesEnabledHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Если выключить, ставки и выплаты не вводятся и никому не показываются, выплата отмечается как «Рассчитан». Залог работает как прежде.'**
+  String get pricesEnabledHint;
+
+  /// No description provided for @settingWaybillMax.
+  ///
+  /// In ru, this message translates to:
+  /// **'Фото накладной: максимум'**
+  String get settingWaybillMax;
+
+  /// No description provided for @markSettled.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отметить «Рассчитан»'**
+  String get markSettled;
+
+  /// No description provided for @payoutSettled.
+  ///
+  /// In ru, this message translates to:
+  /// **'Рассчитан'**
+  String get payoutSettled;
+
+  /// No description provided for @payloadT.
+  ///
+  /// In ru, this message translates to:
+  /// **'Грузоподъёмность, т'**
+  String get payloadT;
+
+  /// No description provided for @volumeM3.
+  ///
+  /// In ru, this message translates to:
+  /// **'Объём кузова, м³'**
+  String get volumeM3;
+
+  /// No description provided for @palletsCount.
+  ///
+  /// In ru, this message translates to:
+  /// **'Паллетомест'**
+  String get palletsCount;
+
+  /// No description provided for @containerFt.
+  ///
+  /// In ru, this message translates to:
+  /// **'Контейнер, футов'**
+  String get containerFt;
+
+  /// No description provided for @bodyFirstHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сначала выберите тип кузова: от него зависят поля и список документов'**
+  String get bodyFirstHint;
+
+  /// No description provided for @forDangerous.
+  ///
+  /// In ru, this message translates to:
+  /// **'Для опасных грузов (ДОПОГ)'**
+  String get forDangerous;
+
+  /// No description provided for @forBodies.
+  ///
+  /// In ru, this message translates to:
+  /// **'Для кузовов (пусто — для всех)'**
+  String get forBodies;
+
+  /// No description provided for @temperatureBody.
+  ///
+  /// In ru, this message translates to:
+  /// **'С температурным режимом'**
+  String get temperatureBody;
+
+  /// No description provided for @capacitiesToFill.
+  ///
+  /// In ru, this message translates to:
+  /// **'Какие вместимости заполняет водитель'**
+  String get capacitiesToFill;
+
+  /// No description provided for @optionalDoc.
+  ///
+  /// In ru, this message translates to:
+  /// **'Необязательный'**
+  String get optionalDoc;
+
+  /// No description provided for @code.
+  ///
+  /// In ru, this message translates to:
+  /// **'Код'**
+  String get code;
+
+  /// No description provided for @errBodyNotAllowed.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ваша машина не подходит для этого заказа'**
+  String get errBodyNotAllowed;
+
+  /// No description provided for @errAdrRequired.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нужно свидетельство ДОПОГ (ADR) — загрузите его в документах'**
+  String get errAdrRequired;
+
+  /// No description provided for @errWaybillRequired.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сначала сфотографируйте накладную (CMR)'**
+  String get errWaybillRequired;
+
+  /// No description provided for @errPricesDisabled.
+  ///
+  /// In ru, this message translates to:
+  /// **'Суммы в системе выключены'**
+  String get errPricesDisabled;
+
+  /// No description provided for @errTooManyPhotos.
+  ///
+  /// In ru, this message translates to:
+  /// **'Слишком много фото'**
+  String get errTooManyPhotos;
+
+  /// No description provided for @errNoCargo.
+  ///
+  /// In ru, this message translates to:
+  /// **'В рейсе нет груза'**
+  String get errNoCargo;
+
+  /// No description provided for @errNotCarsOrder.
+  ///
+  /// In ru, this message translates to:
+  /// **'В этом заказе нет списка авто'**
+  String get errNotCarsOrder;
+
+  /// No description provided for @errNotGeneralOrder.
+  ///
+  /// In ru, this message translates to:
+  /// **'План задаётся только для заказов «Другой груз»'**
+  String get errNotGeneralOrder;
+
+  /// No description provided for @capacityGeneric.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вместимость'**
+  String get capacityGeneric;
 }
 
 class _LDelegate extends LocalizationsDelegate<L> {

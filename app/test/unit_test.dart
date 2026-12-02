@@ -51,7 +51,9 @@ void main() {
     for (final lang in ['ru', 'kk', 'en', 'fa']) {
       test('$lang: every business error code has a text', () async {
         final l = await L.delegate.load(Locale(lang));
-        for (final code in ['NO_CAPACITY', 'ALREADY_ENGAGED', 'VIDEO_REQUIRED', 'BOOKING_EXPIRED', 'TRIP_IN_PROGRESS']) {
+        for (final code in ['NO_CAPACITY', 'ALREADY_ENGAGED', 'VIDEO_REQUIRED', 'BOOKING_EXPIRED', 'TRIP_IN_PROGRESS',
+                             'BODY_NOT_ALLOWED', 'ADR_REQUIRED', 'WAYBILL_REQUIRED', 'PRICES_DISABLED', 'TOO_MANY_PHOTOS',
+                             'NO_CARGO', 'NOT_CARS_ORDER', 'NOT_GENERAL_ORDER']) {
           expect(codeText(l, code), isNot(l.errorGeneric), reason: '$lang $code');
         }
         expect(codeText(l, 'SOMETHING_NEW'), l.errorGeneric);

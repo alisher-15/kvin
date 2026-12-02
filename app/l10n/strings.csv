@@ -55,7 +55,7 @@ roleDispatcher,Диспетчер,Диспетчер,Dispatcher,اپراتور
 roleAdmin,Администратор,Әкімші,Administrator,مدیر
 onboardingTitle,Регистрация водителя,Жүргізушіні тіркеу,Driver registration,ثبت‌نام راننده
 stepProfile,Профиль,Профиль,Profile,پروفایل
-stepTruck,Автовоз,Автовоз,Car carrier,خودروبر
+stepTruck,Машина и кузов,Көлік және шанақ,Truck and body,کامیون و بدنه
 stepDocuments,Документы,Құжаттар,Documents,مدارک
 fullName,ФИО,Аты-жөні,Full name,نام و نام خانوادگی
 citizenship,Гражданство,Азаматтығы,Citizenship,تابعیت
@@ -178,7 +178,7 @@ myOrders,Мои заказы,Менің тапсырыстарым,My orders,س�
 orderTitle,Заказ №{number},Тапсырыс №{number},Order #{number},سفارش {number}
 delivered,Доставлено,Жеткізілді,Delivered,تحویل شد
 inTransitCount,В пути,Жолда,In transit,در مسیر
-trucks,Автовозы,Автовоздар,Car carriers,خودروبرها
+trucks,Машины,Жүк көліктері,Trucks,کامیون‌ها
 updatedAgo,Обновлено {ago},Жаңартылды {ago},Updated {ago},به‌روزرسانی {ago}
 noPosition,Нет данных о местоположении,Орналасқан жері туралы дерек жоқ,No location data,اطلاعات موقعیت موجود نیست
 timeline,Хронология,Хронология,Timeline,گاه‌شمار
@@ -195,7 +195,7 @@ waitingAcceptance,Ждёт вашей приёмки,Сіздің қабылда
 decisionAccepted,Принято,Қабылданды,Accepted,پذیرفته شد
 decisionRejected,Отклонено,Қабылданбады,Rejected,رد شد
 driver,Водитель,Жүргізуші,Driver,راننده
-truck,Автовоз,Автовоз,Car carrier,خودروبر
+truck,Машина,Жүк көлігі,Truck,کامیون
 minutesAgo,{n} мин назад,{n} мин бұрын,{n} min ago,{n} دقیقه پیش
 hoursAgo,{n} ч назад,{n} сағ бұрын,{n} h ago,{n} ساعت پیش
 daysAgo,{n} дн назад,{n} күн бұрын,{n} d ago,{n} روز پیش
@@ -387,3 +387,72 @@ freePlacesLabel,Свободно мест,Бос орын,Free places,جای خ�
 queueNoLabel,Номер в очереди,Кезектегі нөмір,Queue number,شماره در صف
 unassignedLabel,Не распределено,Бөлінбеген,Unassigned,تخصیص‌نیافته
 verificationStatus,Проверка документов,Құжаттарды тексеру,Document check,بررسی مدارک
+cargo,Груз,Жүк,Cargo,بار
+cargoKind,Вид груза,Жүк түрі,Cargo type,نوع بار
+cargoKindCars,Авто,Автокөліктер,Cars,خودرو
+cargoKindGeneral,Другой груз,Басқа жүк,Other cargo,بار دیگر
+cargoName,Наименование груза,Жүк атауы,Cargo description,شرح بار
+quantity,Количество,Саны,Quantity,مقدار
+unit,Единица учёта,Есеп бірлігі,Unit,واحد
+unitCar,авто,көлік,cars,خودرو
+unitT,т,т,t,تن
+unitM3,м³,м³,m³,م³
+unitPallet,палл.,палл.,pallets,پالت
+unitTruck,маш.,көл.,trucks,کامیون
+unitTLong,Тонны,Тонна,Tonnes,تن
+unitM3Long,Кубометры,Текше метр,Cubic metres,متر مکعب
+unitPalletLong,Паллеты,Паллеттер,Pallets,پالت
+unitTruckLong,Машины целиком,Толық көліктер,Whole trucks,کامیون کامل
+cargoWeight,"Вес груза, т","Жүк салмағы, т","Cargo weight, t",وزن بار، تن
+cargoVolume,"Объём груза, м³","Жүк көлемі, м³","Cargo volume, m³",حجم بار، م³
+dangerous,Опасный груз (ДОПОГ),Қауіпті жүк (ДОПОГ),Dangerous goods (ADR),کالای خطرناک (ADR)
+temperature,Температура,Температура,Temperature,دما
+tempMin,"Температура от, °C","Температура бастап, °C","Temperature from, °C",دما از، °C
+tempMax,"Температура до, °C","Температура дейін, °C","Temperature to, °C",دما تا، °C
+tempRange,{from}…{to} °C,{from}…{to} °C,{from}…{to} °C,{from}…{to} °C
+bodyType,Тип кузова,Шанақ түрі,Body type,نوع بدنه
+bodyTypes,Типы кузова,Шанақ түрлері,Body types,انواع بدنه
+allowedBodies,Допустимые кузова,Рұқсат етілген шанақтар,Allowed body types,بدنه‌های مجاز
+anyBody,Любой подходящий кузов,Кез келген лайық шанақ,Any suitable body,هر بدنه مناسب
+ratePerUnit,Ставка за единицу,Бірлікке ставка,Rate per unit,نرخ هر واحد
+planByTruck,План по машинам,Көліктер бойынша жоспар,Plan by truck,برنامه بر اساس کامیون
+plan,План,Жоспар,Plan,برنامه
+fact,Факт,Нақты,Actual,واقعی
+editPlan,Изменить план,Жоспарды өзгерту,Edit plan,ویرایش برنامه
+planLeft,Без машины: {n},Көліксіз: {n},Not planned: {n},بدون کامیون: {n}
+sealNo,Пломба №,Пломба №,Seal No.,شماره پلمب
+loadedQty,Фактически погружено,Нақты тиелді,Actually loaded,مقدار بارگیری‌شده
+loadedQtyHint,Необязательно: если отличается от плана,Міндетті емес: жоспардан өзгеше болса,Optional: if it differs from the plan,اختیاری: اگر با برنامه فرق دارد
+waybillPhotos,Фото накладной / CMR,Жүкқұжат / CMR фотосы,Waybill / CMR photos,عکس بارنامه / CMR
+waybillHint,Сфотографируйте накладную или CMR: от 1 до {max} фото,Жүкқұжатты немесе CMR-ді суретке түсіріңіз: 1-ден {max}-ге дейін,Photograph the waybill or CMR: 1 to {max} photos,از بارنامه یا CMR عکس بگیرید: ۱ تا {max} عکس
+loadingWaybill,Накладная при погрузке,Тиеу кезіндегі жүкқұжат,Waybill at loading,بارنامه هنگام بارگیری
+unloadingWaybill,Накладная при выгрузке,Түсіру кезіндегі жүкқұжат,Waybill at unloading,بارنامه هنگام تخلیه
+photosDone,Готово,Дайын,Done,تأیید
+truckTakes,Ваша машина возьмёт до {qty},Сіздің көлігіңіз {qty} дейін алады,Your truck takes up to {qty},کامیون شما تا {qty} می‌برد
+progressTrucks,В пути {n} из {total} машин,Жолда {total} көліктің {n},On the way: {n} of {total} trucks,در راه: {n} از {total} کامیون
+progressQty,{n} из {total},{total} ішінен {n},{n} of {total},{n} از {total}
+pricesEnabled,Суммы в системе,Жүйедегі сомалар,Amounts in the system,مبالغ در سیستم
+pricesEnabledHint,"Если выключить, ставки и выплаты не вводятся и никому не показываются, выплата отмечается как «Рассчитан». Залог работает как прежде.","Өшірсеңіз, ставкалар мен төлемдер енгізілмейді және ешкімге көрсетілмейді, төлем «Есеп айырысылды» деп белгіленеді. Кепіл бұрынғыдай жұмыс істейді.","When off, rates and payouts are not entered or shown to anyone; a payout is marked “Settled”. The deposit works as before.",در حالت خاموش، نرخ و پرداخت وارد و نمایش داده نمی‌شود و پرداخت با «تسویه شد» علامت می‌خورد. ودیعه مثل قبل کار می‌کند.
+settingWaybillMax,Фото накладной: максимум,Жүкқұжат фотосы: ең көбі,Waybill photos: maximum,حداکثر عکس بارنامه
+markSettled,Отметить «Рассчитан»,«Есеп айырысылды» деп белгілеу,Mark “Settled”,علامت «تسویه شد»
+payoutSettled,Рассчитан,Есеп айырысылды,Settled,تسویه شد
+payloadT,"Грузоподъёмность, т","Жүк көтергіштігі, т","Payload, t",ظرفیت بار، تن
+volumeM3,"Объём кузова, м³","Шанақ көлемі, м³","Body volume, m³",حجم بدنه، م³
+palletsCount,Паллетомест,Паллет орны,Pallet places,تعداد جای پالت
+containerFt,"Контейнер, футов","Контейнер, фут","Container, ft",کانتینر، فوت
+bodyFirstHint,Сначала выберите тип кузова: от него зависят поля и список документов,Алдымен шанақ түрін таңдаңыз: өрістер мен құжаттар тізімі соған байланысты,Choose the body type first: the fields and the document list depend on it,ابتدا نوع بدنه را انتخاب کنید: فیلدها و فهرست مدارک به آن بستگی دارد
+forDangerous,Для опасных грузов (ДОПОГ),Қауіпті жүктер үшін (ДОПОГ),For dangerous goods (ADR),برای کالای خطرناک (ADR)
+forBodies,Для кузовов (пусто — для всех),Шанақтар үшін (бос — барлығына),For body types (empty = all),برای بدنه‌ها (خالی = همه)
+temperatureBody,С температурным режимом,Температуралық режиммен,Temperature-controlled,با کنترل دما
+capacitiesToFill,Какие вместимости заполняет водитель,Жүргізуші қандай сыйымдылықты толтырады,Capacities the driver fills in,ظرفیت‌هایی که راننده وارد می‌کند
+optionalDoc,Необязательный,Міндетті емес,Optional,اختیاری
+code,Код,Код,Code,کد
+errBodyNotAllowed,Ваша машина не подходит для этого заказа,Сіздің көлігіңіз бұл тапсырысқа сәйкес келмейді,Your truck does not fit this order,کامیون شما برای این سفارش مناسب نیست
+errAdrRequired,Нужно свидетельство ДОПОГ (ADR) — загрузите его в документах,ДОПОГ (ADR) куәлігі қажет — құжаттарға жүктеңіз,An ADR certificate is required — upload it in your documents,گواهی ADR لازم است — آن را در مدارک بارگذاری کنید
+errWaybillRequired,Сначала сфотографируйте накладную (CMR),Алдымен жүкқұжатты (CMR) суретке түсіріңіз,Photograph the waybill (CMR) first,ابتدا از بارنامه (CMR) عکس بگیرید
+errPricesDisabled,Суммы в системе выключены,Жүйедегі сомалар өшірілген,Amounts are switched off,مبالغ در سیستم غیرفعال است
+errTooManyPhotos,Слишком много фото,Фото тым көп,Too many photos,تعداد عکس‌ها زیاد است
+errNoCargo,В рейсе нет груза,Рейсте жүк жоқ,No cargo planned for this trip,برای این سفر باری برنامه‌ریزی نشده
+errNotCarsOrder,В этом заказе нет списка авто,Бұл тапсырыста көліктер тізімі жоқ,This order has no car list,این سفارش فهرست خودرو ندارد
+errNotGeneralOrder,План задаётся только для заказов «Другой груз»,Жоспар тек «Басқа жүк» тапсырыстары үшін,The plan is only for “Other cargo” orders,برنامه فقط برای سفارش‌های «بار دیگر» است
+capacityGeneric,Вместимость,Сыйымдылық,Capacity,ظرفیت

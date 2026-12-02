@@ -6,6 +6,7 @@ import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 
 import '../../core/config.dart';
+import '../../core/cargo.dart';
 import '../../core/format.dart';
 import '../../core/labels.dart';
 import '../../core/supa.dart';
@@ -90,6 +91,9 @@ abstract final class Reports {
     final events = ((r['events'] as List?) ?? const []).cast<Map>();
     final media = ((r['media'] as List?) ?? const []).cast<Map>();
     final track = (r['track'] as List?) ?? const [];
+    final prices = r['prices_enabled'] != false;
+    final general = isGeneral(order);
+    final unit = order['unit'] as String?;
     final link = '${Config.webAppUrl}/staff/trips/${trip['id']}';
     final doc = pw.Document(theme: theme, title: '${l.reportTrip} ${order['number']}');
     doc.addPage(pw.MultiPage(
@@ -119,9 +123,21 @@ abstract final class Reports {
         _kv(l.citizenship, '${driver['citizenship'] ?? '—'}'),
         _kv(l.tractorPlate, '${truck['tractor_plate'] ?? ''}'),
         _kv(l.trailerPlate, '${truck['trailer_plate'] ?? ''}'),
+        if (truck['body_name'] != null) _kv(l.bodyType, locName(truck['body_name'], lang)),
         _kv(l.queueNoLabel, '${trip['queue_no'] ?? ''}'),
-        _h('${l.cars} (${cars.length})'),
-        pw.TableHelper.fromTextArray(
+        if (general) ...[
+          _h(l.cargo),
+          _kv(l.cargoName, '${order['cargo_name'] ?? ''}'),
+          _kv(l.quantity, fmtQty(l, asNum(order['quantity']), unit, lang)),
+          _kv(l.plan, fmtQty(l, asNum(trip['planned_qty']), unit, lang)),
+          _kv(l.fact, trip['loaded_qty'] == null ? '—' : fmtQty(l, asNum(trip['loaded_qty']), unit, lang)),
+          if (order['dangerous'] == true) _kv(l.dangerous, '!'),
+          if (tempLine(l, order) != null) _kv(l.temperature, tempLine(l, order)!),
+        ],
+        if (trip['seal_no'] != null) _kv(l.sealNo, '${trip['seal_no']}'),
+        if (!general) _h('${l.cars} (${cars.length})'),
+        if (!general)
+          pw.TableHelper.fromTextArray(
           headerStyle: pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 9),
           cellStyle: const pw.TextStyle(fontSize: 9),
           headers: ['#', l.vin, l.make, l.model, l.year, l.color],
@@ -148,9 +164,15 @@ abstract final class Reports {
         ),
         _h('${l.track} · ${l.countPoints('${track.length}')}'),
         _trackSketch(track),
-        _h(l.videos),
+        _h('${l.videos} · ${l.waybillPhotos}'),
         for (final m in media)
-          pw.Text('• ${m['kind'] == 'loading_video' ? l.loadingVideo : m['kind'] == 'unloading_video' ? l.unloadingVideo : l.disputePhoto}'
+          pw.Text('• ${switch (m['kind']) {
+                'loading_video' => l.loadingVideo,
+                'unloading_video' => l.unloadingVideo,
+                'loading_waybill' => l.loadingWaybill,
+                'unloading_waybill' => l.unloadingWaybill,
+                _ => l.disputePhoto,
+              }}'
               ' · ${fmtDateTime(parseTs(m['recorded_at']), lang)}'
               '${m['lat'] == null ? '' : ' · ${(m['lat'] as num).toStringAsFixed(4)}, ${(m['lon'] as num).toStringAsFixed(4)}'}'),
         pw.Text(link, style: const pw.TextStyle(fontSize: 8, color: PdfColors.blue700)),
@@ -161,10 +183,12 @@ abstract final class Reports {
         if (trip['client_comment'] != null) _kv(l.comment, '${trip['client_comment']}'),
         if (trip['dispute_resolution'] != null) _kv(l.resolution, '${trip['dispute_resolution']}'),
         _h(l.finance),
-        _kv(l.rate, fmtMoney(asNum(trip['rate']), lang)),
+        if (prices) _kv(l.rate, fmtMoney(asNum(trip['rate']), lang)),
         _kv(l.deposit, '${fmtMoney(asNum(deposit?['amount']), lang)} · ${depositStatusLabel(l, deposit?['status'] as String?)}'),
-        if (payout != null)
+        if (payout != null && prices)
           _kv(l.toPay, '${fmtMoney(asNum(payout['total']), lang)} · ${payoutStatusLabel(l, payout['status'] as String?)}'),
+        if (payout != null && !prices)
+          _kv(l.payouts, payout['settled_at'] != null || payout['status'] == 'paid' ? l.payoutSettled : l.payoutToPay),
       ],
     ));
     return doc.save();
@@ -175,6 +199,9 @@ abstract final class Reports {
     final order = (r['order'] as Map).cast<String, dynamic>();
     final client = (r['client'] as Map?)?.cast<String, dynamic>() ?? const {};
     final trips = ((r['trips'] as List?) ?? const []).cast<Map>();
+    final prices = r['prices_enabled'] != false;
+    final general = isGeneral(order);
+    final unit = order['unit'] as String?;
     final doc = pw.Document(theme: theme, title: '${l.reportOrder} ${order['number']}');
     num total = 0;
     for (final t in trips) {
@@ -193,14 +220,18 @@ abstract final class Reports {
         _kv(l.route, '${locName(order['origin_name'], lang)} → ${locName(order['destination_name'], lang)}'),
         _kv(l.loadingAt, fmtDateTime(parseTs(order['loading_at']), lang)),
         _kv(l.status, orderStatusLabel(l, order['status'] as String?)),
-        _kv(l.cars, '${order['cars_count']} · ${l.unassignedCars('${r['unassigned_cars']}')}'),
-        _kv(l.ratePerCar, fmtMoney(asNum(order['rate_per_car']), lang)),
+        if (general)
+          _kv(l.cargo, '${order['cargo_name'] ?? ''} · ${fmtQty(l, asNum(order['quantity']), unit, lang)}')
+        else
+          _kv(l.cars, '${order['cars_count']} · ${l.unassignedCars('${r['unassigned_cars']}')}'),
+        if (prices)
+          _kv(general ? l.ratePerUnit : l.ratePerCar, fmtMoney(asNum(order['rate_per_unit']), lang)),
         pw.SizedBox(height: 12),
         pw.TableHelper.fromTextArray(
           headerStyle: pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 9),
           cellStyle: const pw.TextStyle(fontSize: 9),
-          headers: ['#', l.driver, l.phone, l.truck, l.cars, l.status, l.loadingAt, l.delivered, l.acceptTrip, l.rate,
-            l.payoutPaid],
+          headers: ['#', l.driver, l.phone, l.truck, general ? '${l.plan} / ${l.fact}, ${unitLabel(l, unit)}' : l.cars,
+            l.status, l.loadingAt, l.delivered, l.acceptTrip, if (prices) l.rate, l.payoutPaid],
           data: [
             for (final t in trips)
               [
@@ -208,18 +239,21 @@ abstract final class Reports {
                 '${t['driver_name'] ?? ''}',
                 fmtPhone(t['driver_phone'] as String?),
                 '${t['plate'] ?? ''}',
-                '${t['cars']}',
+                general
+                    ? '${fmtNum(asNum(t['planned_qty']), lang)} / ${t['loaded_qty'] == null ? '—' : fmtNum(asNum(t['loaded_qty']), lang)}'
+                    : '${t['cars']}',
                 tripStatusLabel(l, t['status'] as String?),
                 fmtDateTime(parseTs(t['loaded_at']), lang),
                 fmtDateTime(parseTs(t['unloaded_at']), lang),
                 t['client_decision'] == null ? '—' : (t['client_decision'] == 'accepted' ? l.decisionAccepted : l.decisionRejected),
-                fmtMoney(asNum(t['rate']), lang),
+                if (prices) fmtMoney(asNum(t['rate']), lang),
                 t['payout_status'] == null ? '—' : payoutStatusLabel(l, t['payout_status'] as String?),
               ],
           ],
         ),
         pw.SizedBox(height: 8),
-        pw.Align(alignment: pw.Alignment.centerRight, child: pw.Text('${l.total}: ${fmtMoney(total, lang)}')),
+        if (prices)
+          pw.Align(alignment: pw.Alignment.centerRight, child: pw.Text('${l.total}: ${fmtMoney(total, lang)}')),
       ],
     ));
     return doc.save();

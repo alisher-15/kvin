@@ -112,10 +112,28 @@ class TripMediaList extends ConsumerWidget {
       value: ref.watch(tripMediaProvider(tripId)),
       data: (media) => media.isEmpty
           ? Text(l.noData)
-          : Wrap(spacing: 8, runSpacing: 8, children: [
+          : Wrap(spacing: 8, runSpacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
               for (final m in media)
                 if (m['kind'] == 'dispute_photo')
                   StorageThumb('trip-media', m['storage_path'] as String)
+                else if ((m['kind'] as String).endsWith('_waybill'))
+                  Tooltip(
+                    message: '${m['kind'] == 'loading_waybill' ? l.loadingWaybill : l.unloadingWaybill} · '
+                        '${fmtDateTime(parseTs(m['recorded_at']), context.lang)}',
+                    child: Stack(children: [
+                      StorageThumb('trip-media', m['storage_path'] as String, size: 84),
+                      PositionedDirectional(
+                        start: 4,
+                        bottom: 4,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
+                          decoration: BoxDecoration(color: Colors.black54, borderRadius: BorderRadius.circular(4)),
+                          child: Text(m['kind'] == 'loading_waybill' ? 'CMR ↑' : 'CMR ↓',
+                              style: const TextStyle(color: Colors.white, fontSize: 10)),
+                        ),
+                      ),
+                    ]),
+                  )
                 else
                   ActionChip(
                     avatar: const Icon(Icons.play_circle_outline),

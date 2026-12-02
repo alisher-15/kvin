@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/cargo.dart';
 import '../../core/format.dart';
 import '../../core/labels.dart';
 import '../../core/supa.dart';
@@ -29,6 +30,7 @@ class StaffDriversScreen extends ConsumerStatefulWidget {
 class _StaffDriversScreenState extends ConsumerState<StaffDriversScreen> {
   String _filter = 'pending';
   String _q = '';
+  String? _body;
 
   @override
   Widget build(BuildContext context) {
@@ -66,12 +68,33 @@ class _StaffDriversScreenState extends ConsumerState<StaffDriversScreen> {
               ),
           ]),
         ),
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          child: Row(children: [
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 4),
+              child: ChoiceChip(
+                  label: Text(l.anyBody), selected: _body == null, onSelected: (_) => setState(() => _body = null)),
+            ),
+            for (final b in ref.watch(bodyTypesProvider).value ?? const <Json>[])
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 4),
+                child: ChoiceChip(
+                  label: Text(locName(b['name'], context.lang)),
+                  selected: _body == b['id'],
+                  onSelected: (_) => setState(() => _body = b['id'] as String),
+                ),
+              ),
+          ]),
+        ),
         Expanded(
           child: AsyncBody(
             value: ref.watch(staffDriversProvider(_filter)),
             onRetry: () => ref.invalidate(staffDriversProvider(_filter)),
             data: (list) {
               final items = list.where((d) {
+                if (_body != null && d['body_type_id'] != _body) return false;
                 if (_q.isEmpty) return true;
                 return '${d['full_name'] ?? ''} ${d['phone']} ${d['tractor_plate'] ?? ''}'.toLowerCase().contains(_q);
               }).toList();
@@ -86,7 +109,8 @@ class _StaffDriversScreenState extends ConsumerState<StaffDriversScreen> {
                     leading: CircleAvatar(child: Text(((d['full_name'] as String?) ?? '?').characters.first)),
                     title: Text(d['full_name'] as String? ?? fmtPhone(d['phone'] as String?)),
                     subtitle: Text('${fmtPhone(d['phone'] as String?)} · ${d['tractor_plate'] ?? '—'} · '
-                        '${l.capacity}: ${d['capacity_cars'] ?? '—'}'),
+                        '${d['body_name'] == null ? '—' : locName(d['body_name'], context.lang)} · '
+                        '${truckCapacityLine(l, d, context.lang)}${d['has_adr'] == true ? ' · ADR' : ''}'),
                     trailing: Wrap(spacing: 6, children: [
                       if ((d['docs_pending'] as num? ?? 0) > 0)
                         Badge(label: Text('${d['docs_pending']}'), child: const Icon(Icons.description_outlined)),

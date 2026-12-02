@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/cargo.dart';
 import '../../core/format.dart';
 import '../../core/labels.dart';
 import '../../core/supa.dart';
@@ -27,6 +28,7 @@ class StaffOrdersScreen extends ConsumerStatefulWidget {
 
 class _StaffOrdersScreenState extends ConsumerState<StaffOrdersScreen> {
   String _filter = 'open';
+  String _kind = 'all';
 
   @override
   Widget build(BuildContext context) {
@@ -65,13 +67,30 @@ class _StaffOrdersScreenState extends ConsumerState<StaffOrdersScreen> {
                 ),
             ]),
           ),
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            child: Row(children: [
+              for (final e in {'all': l.all, 'cars': l.cargoKindCars, 'general': l.cargoKindGeneral}.entries)
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 4),
+                  child: ChoiceChip(
+                    label: Text(e.value),
+                    selected: _kind == e.key,
+                    onSelected: (_) => setState(() => _kind = e.key),
+                  ),
+                ),
+            ]),
+          ),
           Expanded(
             child: RefreshIndicator(
               onRefresh: () => ref.refresh(staffOrdersProvider(_filter).future),
               child: AsyncBody(
                 value: ref.watch(staffOrdersProvider(_filter)),
                 onRetry: () => ref.invalidate(staffOrdersProvider(_filter)),
-                data: (list) => list.isEmpty
+                data: (all) {
+                  final list = _kind == 'all' ? all : all.where((o) => (o['cargo_kind'] ?? 'cars') == _kind).toList();
+                  return list.isEmpty
                     ? ListView(children: [EmptyState(l.noData)])
                     : ListView.separated(
                         padding: const EdgeInsets.only(bottom: 96),
@@ -85,9 +104,16 @@ class _StaffOrdersScreenState extends ConsumerState<StaffOrdersScreen> {
                             leading: CircleAvatar(child: Text('${o['number']}'.substring('${o['number']}'.length - 2))),
                             title: Text('№${o['number']} · ${locName(o['origin_name'], lang)} ${context.arrow} '
                                 '${locName(o['destination_name'], lang)} · ${o['client_name'] ?? ''}'),
-                            subtitle: Text('${fmtDateTime(parseTs(o['loading_at']), lang)} · '
-                                '${l.carsCount('${o['cars_count']}')} · ${l.freePlaces('${o['free_capacity']}')} · '
-                                '${l.trucks}: ${o['trips_count']}'),
+                            subtitle: Text([
+                              fmtDateTime(parseTs(o['loading_at']), lang),
+                              cargoLine(l, o, lang),
+                              l.freePlaces(isGeneral(o)
+                                  ? fmtQty(l, asNum(o['free_capacity']), o['unit'] as String?, lang)
+                                  : '${o['free_capacity']}'),
+                              '${l.trucks}: ${o['trips_count']}',
+                              if (o['dangerous'] == true) '⚠ ${l.dangerous}',
+                              if (tempLine(l, o) != null) '❄ ${tempLine(l, o)}',
+                            ].join(' · ')),
                             trailing: Wrap(spacing: 6, children: [
                               if (receipts > 0)
                                 Badge(label: Text('$receipts'), child: const Icon(Icons.receipt_long)),
@@ -96,7 +122,8 @@ class _StaffOrdersScreenState extends ConsumerState<StaffOrdersScreen> {
                             onTap: () => context.go('/staff/orders/${o['id']}'),
                           );
                         },
-                      ),
+                      );
+                },
               ),
             ),
           ),
