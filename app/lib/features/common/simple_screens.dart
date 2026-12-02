@@ -1,0 +1,73 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../core/format.dart';
+import '../../core/session.dart';
+import '../../core/supa.dart';
+import '../../core/widgets.dart';
+
+class SplashScreen extends StatelessWidget {
+  const SplashScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) => const Scaffold(body: Center(child: CircularProgressIndicator()));
+}
+
+class BlockedScreen extends ConsumerWidget {
+  const BlockedScreen({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l;
+    final profile = ref.watch(profileProvider).value;
+    return Scaffold(
+      body: Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            const Icon(Icons.block, size: 64, color: Colors.red),
+            const SizedBox(height: 16),
+            Text(l.blockedTitle, style: Theme.of(context).textTheme.headlineSmall),
+            const SizedBox(height: 8),
+            Text(l.blockedText, textAlign: TextAlign.center),
+            if (profile?.json['blocked_reason'] != null) ...[
+              const SizedBox(height: 8),
+              Text(l.rejectReasonText(profile!.json['blocked_reason'] as String)),
+            ],
+            const SizedBox(height: 24),
+            OutlinedButton(onPressed: () => sb.auth.signOut(), child: Text(l.logout)),
+          ]),
+        ),
+      ),
+    );
+  }
+}
+
+/// Profile summary + language + logout (used by driver and client).
+class AccountCard extends ConsumerWidget {
+  const AccountCard({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l;
+    final p = ref.watch(profileProvider).value;
+    return SectionCard(
+      title: l.profile,
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        InfoRow(l.fullName, p?.fullName ?? '—'),
+        if (p?.phone != null) InfoRow(l.phone, fmtPhone(p?.phone)),
+        if (p?.email != null) InfoRow(l.emailLabel, p!.email!),
+        const SizedBox(height: 8),
+        Row(children: [
+          const LanguageButton(),
+          const Spacer(),
+          OutlinedButton.icon(
+            onPressed: () => sb.auth.signOut(),
+            icon: const Icon(Icons.logout),
+            label: Text(l.logout),
+          ),
+        ]),
+      ]),
+    );
+  }
+}

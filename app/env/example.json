@@ -1,0 +1,6 @@
+{
+  "SUPABASE_URL": "https://api.example.kz",
+  "SUPABASE_ANON_KEY": "<anon or publishable key>",
+  "TILE_URL": "https://tiles.example.kz/styles/basic/{z}/{x}/{y}.png",
+  "WEB_APP_URL": "https://app.example.kz"
+}

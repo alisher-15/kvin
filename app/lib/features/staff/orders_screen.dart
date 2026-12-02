@@ -1,0 +1,107 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../core/format.dart';
+import '../../core/labels.dart';
+import '../../core/supa.dart';
+import '../../core/widgets.dart';
+import 'staff_shell.dart';
+
+final staffOrdersProvider = FutureProvider.autoDispose.family<List<Json>, String>((ref, filter) async {
+  var q = sb.from('v_orders').select();
+  if (filter == 'open') {
+    q = q.inFilter('status', ['draft', 'published', 'staffed', 'in_progress']);
+  } else if (filter != 'all') {
+    q = q.eq('status', filter);
+  }
+  return rows(await q.order('loading_at', ascending: filter != 'completed').limit(300));
+});
+
+class StaffOrdersScreen extends ConsumerStatefulWidget {
+  const StaffOrdersScreen({super.key});
+
+  @override
+  ConsumerState<StaffOrdersScreen> createState() => _StaffOrdersScreenState();
+}
+
+class _StaffOrdersScreenState extends ConsumerState<StaffOrdersScreen> {
+  String _filter = 'open';
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l;
+    final lang = context.lang;
+    final filters = {
+      'open': l.dashOpenOrders,
+      'draft': l.osDraft,
+      'published': l.osPublished,
+      'staffed': l.osStaffed,
+      'in_progress': l.osInProgress,
+      'completed': l.osCompleted,
+      'cancelled': l.osCancelled,
+      'all': l.all,
+    };
+    return Scaffold(
+      floatingActionButton: FloatingActionButton.extended(
+        icon: const Icon(Icons.add),
+        label: Text(l.newOrder),
+        onPressed: () => context.go('/staff/orders/new'),
+      ),
+      body: StaffPage(
+        child: Column(children: [
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            child: Row(children: [
+              for (final e in filters.entries)
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 4),
+                  child: ChoiceChip(
+                    label: Text(e.value),
+                    selected: _filter == e.key,
+                    onSelected: (_) => setState(() => _filter = e.key),
+                  ),
+                ),
+            ]),
+          ),
+          Expanded(
+            child: RefreshIndicator(
+              onRefresh: () => ref.refresh(staffOrdersProvider(_filter).future),
+              child: AsyncBody(
+                value: ref.watch(staffOrdersProvider(_filter)),
+                onRetry: () => ref.invalidate(staffOrdersProvider(_filter)),
+                data: (list) => list.isEmpty
+                    ? ListView(children: [EmptyState(l.noData)])
+                    : ListView.separated(
+                        padding: const EdgeInsets.only(bottom: 96),
+                        itemCount: list.length,
+                        separatorBuilder: (_, _) => const Divider(height: 1),
+                        itemBuilder: (c, i) {
+                          final o = list[i];
+                          final s = o['status'] as String?;
+                          final receipts = (o['receipts_pending'] as num?)?.toInt() ?? 0;
+                          return ListTile(
+                            leading: CircleAvatar(child: Text('${o['number']}'.substring('${o['number']}'.length - 2))),
+                            title: Text('№${o['number']} · ${locName(o['origin_name'], lang)} ${context.arrow} '
+                                '${locName(o['destination_name'], lang)} · ${o['client_name'] ?? ''}'),
+                            subtitle: Text('${fmtDateTime(parseTs(o['loading_at']), lang)} · '
+                                '${l.carsCount('${o['cars_count']}')} · ${l.freePlaces('${o['free_capacity']}')} · '
+                                '${l.trucks}: ${o['trips_count']}'),
+                            trailing: Wrap(spacing: 6, children: [
+                              if (receipts > 0)
+                                Badge(label: Text('$receipts'), child: const Icon(Icons.receipt_long)),
+                              StatusChip(orderStatusLabel(l, s), statusColor(s)),
+                            ]),
+                            onTap: () => context.go('/staff/orders/${o['id']}'),
+                          );
+                        },
+                      ),
+              ),
+            ),
+          ),
+        ]),
+      ),
+    );
+  }
+}

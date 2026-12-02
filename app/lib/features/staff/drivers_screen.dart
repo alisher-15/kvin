@@ -1,0 +1,106 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../core/format.dart';
+import '../../core/labels.dart';
+import '../../core/supa.dart';
+import '../../core/widgets.dart';
+import 'staff_shell.dart';
+
+final staffDriversProvider = FutureProvider.autoDispose.family<List<Json>, String>((ref, filter) async {
+  var q = sb.from('v_drivers').select();
+  if (filter == 'blocked') {
+    q = q.eq('status', 'blocked');
+  } else if (filter != 'all') {
+    q = q.eq('verification_status', filter);
+  }
+  return rows(await q.order('created_at', ascending: false).limit(500));
+});
+
+/// A-2: drivers with verification filter.
+class StaffDriversScreen extends ConsumerStatefulWidget {
+  const StaffDriversScreen({super.key});
+
+  @override
+  ConsumerState<StaffDriversScreen> createState() => _StaffDriversScreenState();
+}
+
+class _StaffDriversScreenState extends ConsumerState<StaffDriversScreen> {
+  String _filter = 'pending';
+  String _q = '';
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l;
+    final filters = {
+      'pending': l.verifPending,
+      'verified': l.verifVerified,
+      'rejected': l.verifRejected,
+      'incomplete': l.verifIncomplete,
+      'expired': l.verifExpired,
+      'blocked': l.blocked,
+      'all': l.all,
+    };
+    return StaffPage(
+      child: Column(children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+          child: TextField(
+            decoration: InputDecoration(prefixIcon: const Icon(Icons.search), hintText: l.search, isDense: true),
+            onChanged: (v) => setState(() => _q = v.trim().toLowerCase()),
+          ),
+        ),
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          child: Row(children: [
+            for (final e in filters.entries)
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 4),
+                child: ChoiceChip(
+                  label: Text(e.value),
+                  selected: _filter == e.key,
+                  onSelected: (_) => setState(() => _filter = e.key),
+                ),
+              ),
+          ]),
+        ),
+        Expanded(
+          child: AsyncBody(
+            value: ref.watch(staffDriversProvider(_filter)),
+            onRetry: () => ref.invalidate(staffDriversProvider(_filter)),
+            data: (list) {
+              final items = list.where((d) {
+                if (_q.isEmpty) return true;
+                return '${d['full_name'] ?? ''} ${d['phone']} ${d['tractor_plate'] ?? ''}'.toLowerCase().contains(_q);
+              }).toList();
+              if (items.isEmpty) return EmptyState(l.noData);
+              return ListView.separated(
+                itemCount: items.length,
+                separatorBuilder: (_, _) => const Divider(height: 1),
+                itemBuilder: (c, i) {
+                  final d = items[i];
+                  final v = d['verification_status'] as String?;
+                  return ListTile(
+                    leading: CircleAvatar(child: Text(((d['full_name'] as String?) ?? '?').characters.first)),
+                    title: Text(d['full_name'] as String? ?? fmtPhone(d['phone'] as String?)),
+                    subtitle: Text('${fmtPhone(d['phone'] as String?)} · ${d['tractor_plate'] ?? '—'} · '
+                        '${l.capacity}: ${d['capacity_cars'] ?? '—'}'),
+                    trailing: Wrap(spacing: 6, children: [
+                      if ((d['docs_pending'] as num? ?? 0) > 0)
+                        Badge(label: Text('${d['docs_pending']}'), child: const Icon(Icons.description_outlined)),
+                      if (d['status'] == 'blocked') StatusChip(l.blocked, statusColor('blocked')),
+                      StatusChip(verificationLabel(l, v), statusColor(v)),
+                    ]),
+                    onTap: () => context.go('/staff/drivers/${d['id']}'),
+                  );
+                },
+              );
+            },
+          ),
+        ),
+      ]),
+    );
+  }
+}

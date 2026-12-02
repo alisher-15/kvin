@@ -1,0 +1,1255 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Persian (`fa`).
+class LFa extends L {
+  LFa([String locale = 'fa']) : super(locale);
+
+  @override
+  String get appTitle => 'Avtovoz';
+
+  @override
+  String get save => 'ذخیره';
+
+  @override
+  String get cancel => 'انصراف';
+
+  @override
+  String get close => 'بستن';
+
+  @override
+  String get confirm => 'تأیید';
+
+  @override
+  String get retry => 'تلاش دوباره';
+
+  @override
+  String get next => 'بعدی';
+
+  @override
+  String get done => 'انجام شد';
+
+  @override
+  String get edit => 'ویرایش';
+
+  @override
+  String get delete => 'حذف';
+
+  @override
+  String get add => 'افزودن';
+
+  @override
+  String get search => 'جستجو';
+
+  @override
+  String get refresh => 'به‌روزرسانی';
+
+  @override
+  String get yes => 'بله';
+
+  @override
+  String get no => 'خیر';
+
+  @override
+  String get loading => 'در حال بارگذاری…';
+
+  @override
+  String get errorGeneric => 'مشکلی پیش آمد';
+
+  @override
+  String get noData => 'هنوز موردی نیست';
+
+  @override
+  String get required => 'الزامی';
+
+  @override
+  String get language => 'زبان';
+
+  @override
+  String get logout => 'خروج';
+
+  @override
+  String get notifications => 'اعلان‌ها';
+
+  @override
+  String get markAllRead => 'خواندن همه';
+
+  @override
+  String get call => 'تماس';
+
+  @override
+  String get open => 'باز کردن';
+
+  @override
+  String get details => 'جزئیات';
+
+  @override
+  String get comment => 'توضیح';
+
+  @override
+  String get reason => 'دلیل';
+
+  @override
+  String get status => 'وضعیت';
+
+  @override
+  String get total => 'جمع';
+
+  @override
+  String get phone => 'تلفن';
+
+  @override
+  String get settings => 'تنظیمات';
+
+  @override
+  String get copy => 'کپی';
+
+  @override
+  String get copied => 'کپی شد';
+
+  @override
+  String get saved => 'ذخیره شد';
+
+  @override
+  String get filterAll => 'همه';
+
+  @override
+  String get profile => 'پروفایل';
+
+  @override
+  String get download => 'دانلود';
+
+  @override
+  String get loginTitle => 'ورود';
+
+  @override
+  String get loginSubtitle => 'حمل خودرو با خودروبر';
+
+  @override
+  String get phoneLabel => 'شماره تلفن';
+
+  @override
+  String get sendCode => 'دریافت کد';
+
+  @override
+  String codeSentTo(String phone) {
+    return 'کد به $phone ارسال شد';
+  }
+
+  @override
+  String get codeLabel => 'کد پیامک';
+
+  @override
+  String get signIn => 'ورود';
+
+  @override
+  String get changePhone => 'تغییر شماره';
+
+  @override
+  String get resendCode => 'ارسال دوباره کد';
+
+  @override
+  String get invalidCode => 'کد نامعتبر یا منقضی است';
+
+  @override
+  String get blockedTitle => 'دسترسی مسدود شد';
+
+  @override
+  String get blockedText => 'حساب شما مسدود شده است. با اپراتور تماس بگیرید.';
+
+  @override
+  String get roleDriver => 'راننده';
+
+  @override
+  String get roleClient => 'مشتری';
+
+  @override
+  String get roleDispatcher => 'اپراتور';
+
+  @override
+  String get roleAdmin => 'مدیر';
+
+  @override
+  String get onboardingTitle => 'ثبت‌نام راننده';
+
+  @override
+  String get stepProfile => 'پروفایل';
+
+  @override
+  String get stepTruck => 'خودروبر';
+
+  @override
+  String get stepDocuments => 'مدارک';
+
+  @override
+  String get fullName => 'نام و نام خانوادگی';
+
+  @override
+  String get citizenship => 'تابعیت';
+
+  @override
+  String get extraContact => 'راه ارتباطی دیگر (واتس‌اپ / تلگرام)';
+
+  @override
+  String get acceptTerms =>
+      'پیشنهاد عمومی (شامل قوانین ودیعه) را می‌پذیرم و با پردازش اطلاعات شخصی‌ام موافقم';
+
+  @override
+  String get tractorPlate => 'پلاک کشنده';
+
+  @override
+  String get trailerPlate => 'پلاک تریلر';
+
+  @override
+  String get truckModel => 'برند / مدل';
+
+  @override
+  String get capacity => 'ظرفیت، خودرو';
+
+  @override
+  String get documentsHint =>
+      'از هر مدرک عکس بگیرید. اپراتور معمولاً ظرف یک روز آن‌ها را بررسی می‌کند.';
+
+  @override
+  String get takePhoto => 'دوربین';
+
+  @override
+  String get fromGallery => 'گالری / فایل';
+
+  @override
+  String get expiresAt => 'معتبر تا';
+
+  @override
+  String docPages(String n) {
+    return 'عکس: $n';
+  }
+
+  @override
+  String get submit => 'ارسال';
+
+  @override
+  String get verifIncomplete => 'پروفایل، خودروبر و همه مدارک را تکمیل کنید';
+
+  @override
+  String get verifPending => 'مدارک در حال بررسی';
+
+  @override
+  String get verifRejected => 'برخی مدارک رد شده‌اند';
+
+  @override
+  String get verifExpired => 'اعتبار یک مدرک تمام شده است';
+
+  @override
+  String get verifVerified => 'تأیید شده';
+
+  @override
+  String get docPending => 'در حال بررسی';
+
+  @override
+  String get docApproved => 'تأیید شد';
+
+  @override
+  String get docRejected => 'رد شد';
+
+  @override
+  String get docMissing => 'بارگذاری نشده';
+
+  @override
+  String rejectReasonText(String reason) {
+    return 'دلیل: $reason';
+  }
+
+  @override
+  String get tabOrders => 'سفارش‌ها';
+
+  @override
+  String get tabMyTrips => 'سفرهای من';
+
+  @override
+  String get noOrders => 'در حال حاضر سفارش بازی نیست';
+
+  @override
+  String get loadingAt => 'بارگیری';
+
+  @override
+  String carsCount(String n) {
+    return 'خودرو: $n';
+  }
+
+  @override
+  String freePlaces(String n) {
+    return 'جای خالی: $n';
+  }
+
+  @override
+  String get onlyReserve => 'پر است — فقط رزرو';
+
+  @override
+  String get ratePerCar => 'نرخ هر خودرو';
+
+  @override
+  String get deposit => 'ودیعه';
+
+  @override
+  String reserveCount(String n) {
+    return 'در رزرو: $n';
+  }
+
+  @override
+  String get transit => 'ترانزیت';
+
+  @override
+  String get bookAction => 'ثبت‌نام';
+
+  @override
+  String get joinReserve => 'پیوستن به رزرو';
+
+  @override
+  String get completeVerification =>
+      'برای ثبت‌نام در سفارش‌ها، مدارک خود را تأیید کنید';
+
+  @override
+  String bookingTitle(String number) {
+    return 'ثبت‌نام سفارش $number';
+  }
+
+  @override
+  String holdTimer(String time) {
+    return 'جا برای $time رزرو شده است';
+  }
+
+  @override
+  String payDeposit(String amount) {
+    return 'ودیعه $amount را واریز و رسید را بارگذاری کنید';
+  }
+
+  @override
+  String get paymentDetails => 'اطلاعات پرداخت';
+
+  @override
+  String get uploadReceipt => 'بارگذاری رسید';
+
+  @override
+  String get replaceReceipt => 'جایگزینی رسید';
+
+  @override
+  String get receiptOnReview => 'رسید در حال بررسی توسط اپراتور است';
+
+  @override
+  String queueNo(String n) {
+    return 'شما نفر $n در صف هستید';
+  }
+
+  @override
+  String reserveNo(String n) {
+    return 'شما نفر $n در رزرو هستید';
+  }
+
+  @override
+  String get reserveOfferTitle => 'یک جا به شما پیشنهاد شد!';
+
+  @override
+  String offerTimer(String time) {
+    return 'ودیعه را ظرف $time پرداخت کنید';
+  }
+
+  @override
+  String get cancelBooking => 'لغو ثبت‌نام';
+
+  @override
+  String get leaveReserve => 'خروج از رزرو';
+
+  @override
+  String get cancelConfirmTitle => 'ثبت‌نام لغو شود؟';
+
+  @override
+  String cancelRefundYes(String deadline) {
+    return 'ودیعه بازگردانده می‌شود: لغو رایگان تا $deadline.';
+  }
+
+  @override
+  String cancelRefundNo(String deadline) {
+    return 'ودیعه بازگردانده نمی‌شود: لغو رایگان فقط تا $deadline ممکن بود.';
+  }
+
+  @override
+  String get cancelNoDeposit =>
+      'هنوز ودیعه‌ای پرداخت نشده — لغو بدون پیامد است.';
+
+  @override
+  String freeCancelUntil(String deadline) {
+    return 'لغو رایگان تا $deadline';
+  }
+
+  @override
+  String get bkHold => 'رزرو موقت';
+
+  @override
+  String get bkOnReview => 'رسید در حال بررسی';
+
+  @override
+  String get bkConfirmed => 'در صف';
+
+  @override
+  String get bkCompleted => 'تکمیل شد';
+
+  @override
+  String get bkRejected => 'رسید رد شد';
+
+  @override
+  String get bkExpired => 'رزرو منقضی شد';
+
+  @override
+  String get bkCancelledByDriver => 'لغو توسط شما';
+
+  @override
+  String get bkCancelledByCompany => 'لغو توسط شرکت';
+
+  @override
+  String get bkNoShow => 'عدم حضور';
+
+  @override
+  String get bkReserve => 'رزرو';
+
+  @override
+  String get bkReserveOffered => 'جا پیشنهاد شد';
+
+  @override
+  String get bkOfferExpired => 'پیشنهاد منقضی شد';
+
+  @override
+  String get bkReserveLeft => 'خارج از رزرو';
+
+  @override
+  String get depPending => 'در حال بررسی';
+
+  @override
+  String get depConfirmed => 'پرداخت شد';
+
+  @override
+  String get depToRefund => 'در انتظار بازپرداخت';
+
+  @override
+  String get depRefunded => 'بازپرداخت شد';
+
+  @override
+  String get depForfeited => 'ضبط شد';
+
+  @override
+  String get depSettled => 'به پرداخت اضافه شد';
+
+  @override
+  String get depRejected => 'رد شد';
+
+  @override
+  String tripTitle(String number) {
+    return 'سفر · سفارش $number';
+  }
+
+  @override
+  String get cars => 'خودروها';
+
+  @override
+  String get carDocuments => 'مدارک خودرو';
+
+  @override
+  String get noCarsYet => 'خودروها هنوز تخصیص نیافته‌اند';
+
+  @override
+  String get actToLoading => 'در راه بارگیری';
+
+  @override
+  String get actAtLoading => 'در محل بارگیری هستم';
+
+  @override
+  String get actLoaded => 'بارگیری شد — ضبط ویدئو';
+
+  @override
+  String get actArrived => 'به محل تخلیه رسیدم';
+
+  @override
+  String get actUnloaded => 'تخلیه شد — ضبط ویدئو';
+
+  @override
+  String get actBorder => 'از مرز عبور کردم';
+
+  @override
+  String get chooseCountry => 'وارد کدام کشور شدید؟';
+
+  @override
+  String get trackingOn => 'ارسال موقعیت فعال است';
+
+  @override
+  String get trackingOff => 'ارسال موقعیت غیرفعال است';
+
+  @override
+  String pendingSync(String n) {
+    return 'در انتظار ارسال: $n';
+  }
+
+  @override
+  String get allSynced => 'همه ارسال شد';
+
+  @override
+  String get locationPermissionNeeded =>
+      'دسترسی به موقعیت را «همیشه» مجاز کنید — وگرنه مشتری خودروبر را روی نقشه نمی‌بیند';
+
+  @override
+  String get batteryHint =>
+      'بهینه‌سازی باتری را برای برنامه غیرفعال کنید (شیائومی، هواوی، سامسونگ)، وگرنه ممکن است ردیابی متوقف شود';
+
+  @override
+  String get openSettings => 'باز کردن تنظیمات';
+
+  @override
+  String get recordVideo => 'ثبت ویدئویی';
+
+  @override
+  String recording(String s) {
+    return 'در حال ضبط: $s ثانیه';
+  }
+
+  @override
+  String get videoHint =>
+      'کل خودروبر را با خودروها فیلم بگیرید — حداکثر ۱۵ ثانیه';
+
+  @override
+  String get startRecording => 'شروع ضبط';
+
+  @override
+  String get stopRecording => 'توقف';
+
+  @override
+  String get retake => 'ضبط دوباره';
+
+  @override
+  String get useVideo => 'ارسال ویدئو';
+
+  @override
+  String get mobileOnly => 'این قابلیت در برنامه موبایل در دسترس است';
+
+  @override
+  String get callDispatcher => 'تماس با اپراتور';
+
+  @override
+  String get tsFormed => 'تشکیل شد';
+
+  @override
+  String get tsToLoading => 'در راه بارگیری';
+
+  @override
+  String get tsAtLoading => 'در محل بارگیری';
+
+  @override
+  String get tsInTransit => 'در مسیر';
+
+  @override
+  String get tsArrived => 'رسید';
+
+  @override
+  String get tsUnloaded => 'تخلیه شد';
+
+  @override
+  String get tsDisputed => 'اختلاف';
+
+  @override
+  String get tsClosed => 'بسته شد';
+
+  @override
+  String get tsCancelled => 'لغو شد';
+
+  @override
+  String get finance => 'مالی';
+
+  @override
+  String get rate => 'نرخ';
+
+  @override
+  String get toPay => 'قابل پرداخت';
+
+  @override
+  String get payoutToPay => 'در انتظار پرداخت';
+
+  @override
+  String get payoutPaid => 'پرداخت شد';
+
+  @override
+  String get myOrders => 'سفارش‌های من';
+
+  @override
+  String orderTitle(String number) {
+    return 'سفارش $number';
+  }
+
+  @override
+  String get delivered => 'تحویل شد';
+
+  @override
+  String get inTransitCount => 'در مسیر';
+
+  @override
+  String get trucks => 'خودروبرها';
+
+  @override
+  String updatedAgo(String ago) {
+    return 'به‌روزرسانی $ago';
+  }
+
+  @override
+  String get noPosition => 'اطلاعات موقعیت موجود نیست';
+
+  @override
+  String get timeline => 'گاه‌شمار';
+
+  @override
+  String get videos => 'ویدئوها';
+
+  @override
+  String get loadingVideo => 'ویدئوی بارگیری';
+
+  @override
+  String get unloadingVideo => 'ویدئوی تخلیه';
+
+  @override
+  String get disputePhoto => 'عکس اعتراض';
+
+  @override
+  String get acceptTrip => 'پذیرش سفر';
+
+  @override
+  String get rejectTrip => 'رد کردن';
+
+  @override
+  String get rejectHint => 'مشکل را شرح دهید';
+
+  @override
+  String get addPhotos => 'افزودن عکس';
+
+  @override
+  String get acceptConfirm =>
+      'تأیید کنید که همه خودروها بدون اعتراض تحویل گرفته شد';
+
+  @override
+  String get waitingAcceptance => 'در انتظار تأیید شما';
+
+  @override
+  String get decisionAccepted => 'پذیرفته شد';
+
+  @override
+  String get decisionRejected => 'رد شد';
+
+  @override
+  String get driver => 'راننده';
+
+  @override
+  String get truck => 'خودروبر';
+
+  @override
+  String minutesAgo(String n) {
+    return '$n دقیقه پیش';
+  }
+
+  @override
+  String hoursAgo(String n) {
+    return '$n ساعت پیش';
+  }
+
+  @override
+  String daysAgo(String n) {
+    return '$n روز پیش';
+  }
+
+  @override
+  String get justNow => 'همین الان';
+
+  @override
+  String borderEvent(String country) {
+    return 'مرز: $country';
+  }
+
+  @override
+  String get osDraft => 'پیش‌نویس';
+
+  @override
+  String get osPublished => 'ثبت‌نام باز است';
+
+  @override
+  String get osStaffed => 'تکمیل ظرفیت';
+
+  @override
+  String get osInProgress => 'در حال انجام';
+
+  @override
+  String get osCompleted => 'تکمیل شد';
+
+  @override
+  String get osCancelled => 'لغو شد';
+
+  @override
+  String get dashboard => 'داشبورد';
+
+  @override
+  String get drivers => 'رانندگان';
+
+  @override
+  String get clients => 'مشتریان';
+
+  @override
+  String get orders => 'سفارش‌ها';
+
+  @override
+  String get monitoring => 'پایش';
+
+  @override
+  String get disputes => 'اختلاف‌ها';
+
+  @override
+  String get deposits => 'ودیعه‌ها';
+
+  @override
+  String get payouts => 'پرداخت‌ها';
+
+  @override
+  String get admin => 'مدیریت';
+
+  @override
+  String get audit => 'گزارش فعالیت‌ها';
+
+  @override
+  String get dashDriversPending => 'رانندگان در انتظار بررسی';
+
+  @override
+  String get dashReceipts => 'رسیدهای در انتظار';
+
+  @override
+  String get dashDisputes => 'اختلاف‌های باز';
+
+  @override
+  String get dashAwaiting => 'در انتظار تأیید مشتری';
+
+  @override
+  String get dashRefunds => 'ودیعه‌های قابل بازپرداخت';
+
+  @override
+  String get dashPayouts => 'پرداخت‌های معوق';
+
+  @override
+  String get dashActiveTrips => 'سفرهای فعال';
+
+  @override
+  String get dashStale => 'بیش از ۲ ساعت بدون داده';
+
+  @override
+  String get dashOpenOrders => 'سفارش‌های باز';
+
+  @override
+  String get approve => 'تأیید';
+
+  @override
+  String get reject => 'رد';
+
+  @override
+  String get block => 'مسدود کردن';
+
+  @override
+  String get unblock => 'رفع انسداد';
+
+  @override
+  String get blocked => 'مسدود';
+
+  @override
+  String get enterReason => 'دلیل را وارد کنید';
+
+  @override
+  String get newClient => 'مشتری جدید';
+
+  @override
+  String get companyName => 'شرکت';
+
+  @override
+  String get contactName => 'فرد رابط';
+
+  @override
+  String get addClientUser => 'افزودن کاربر مشتری';
+
+  @override
+  String get newOrder => 'سفارش جدید';
+
+  @override
+  String get client => 'مشتری';
+
+  @override
+  String get origin => 'مبدأ بارگیری';
+
+  @override
+  String get destination => 'مقصد تخلیه';
+
+  @override
+  String get transitCountries => 'کشورهای ترانزیت (کدها با ویرگول: UZ, TM)';
+
+  @override
+  String get loadingDate => 'تاریخ و ساعت بارگیری';
+
+  @override
+  String get notes => 'یادداشت';
+
+  @override
+  String get publish => 'انتشار';
+
+  @override
+  String get unpublish => 'لغو انتشار';
+
+  @override
+  String get cancelOrder => 'لغو سفارش';
+
+  @override
+  String get reschedule => 'تغییر تاریخ';
+
+  @override
+  String get importExcel => 'ورود از اکسل';
+
+  @override
+  String get downloadTemplate => 'قالب اکسل';
+
+  @override
+  String get addCar => 'افزودن خودرو';
+
+  @override
+  String get vin => 'VIN';
+
+  @override
+  String get make => 'برند';
+
+  @override
+  String get model => 'مدل';
+
+  @override
+  String get year => 'سال';
+
+  @override
+  String get color => 'رنگ';
+
+  @override
+  String importPreview(String bad, String ok) {
+    return 'ردیف‌ها: $ok، دارای خطا: $bad';
+  }
+
+  @override
+  String importDone(String n) {
+    return 'خودروهای واردشده: $n';
+  }
+
+  @override
+  String get uploadDocs => 'بارگذاری مدارک';
+
+  @override
+  String get bulkDocsHint =>
+      'می‌توانید چند فایل را با هم انتخاب کنید: اگر نام فایل با VIN شروع شود، خودکار به آن خودرو متصل می‌شود';
+
+  @override
+  String unmatchedFiles(String files) {
+    return 'تطبیق داده نشد: $files';
+  }
+
+  @override
+  String get tabCars => 'خودروها';
+
+  @override
+  String get tabQueue => 'صف';
+
+  @override
+  String get tabTrips => 'سفرها';
+
+  @override
+  String get reserve => 'رزرو';
+
+  @override
+  String get receipt => 'رسید';
+
+  @override
+  String get confirmReceipt => 'تأیید ودیعه';
+
+  @override
+  String get rejectReceipt => 'رد رسید';
+
+  @override
+  String get removeBooking => 'حذف از سفارش';
+
+  @override
+  String get moveUp => 'بالا';
+
+  @override
+  String get moveDown => 'پایین';
+
+  @override
+  String get moveCar => 'انتقال به سفر';
+
+  @override
+  String get manualMode => 'توزیع دستی';
+
+  @override
+  String get resetDistribution => 'بازگشت به توزیع خودکار';
+
+  @override
+  String unassignedCars(String n) {
+    return 'خودروهای تخصیص‌نیافته: $n';
+  }
+
+  @override
+  String get markNoShow => 'عدم حضور';
+
+  @override
+  String get manualStatus => 'تغییر دستی وضعیت';
+
+  @override
+  String get closeTrip => 'بستن سفر';
+
+  @override
+  String get resolution => 'تصمیم درباره اختلاف';
+
+  @override
+  String get tripRate => 'نرخ سفر';
+
+  @override
+  String get markRefunded => 'ثبت بازپرداخت';
+
+  @override
+  String get markPaid => 'ثبت پرداخت';
+
+  @override
+  String get exportPdf => 'گزارش PDF';
+
+  @override
+  String get exportExcel => 'خروجی اکسل';
+
+  @override
+  String get documentTypes => 'انواع مدارک';
+
+  @override
+  String get locations => 'مکان‌ها';
+
+  @override
+  String get staffUsers => 'کارکنان';
+
+  @override
+  String get inviteStaff => 'دعوت از کارمند';
+
+  @override
+  String get settingDeposit => 'ودیعه پیش‌فرض، ₸';
+
+  @override
+  String get settingFreeCancel => 'لغو رایگان، ساعت پیش از بارگیری';
+
+  @override
+  String get settingHold => 'رزرو موقت جا، دقیقه';
+
+  @override
+  String get settingReserve => 'مهلت پاسخ رزرو، ساعت';
+
+  @override
+  String get settingPayment => 'اطلاعات پرداخت ودیعه';
+
+  @override
+  String get settingRetention => 'نگهداری ویدئو، ماه';
+
+  @override
+  String get settingDispatcherPhone => 'تلفن اپراتور برای رانندگان';
+
+  @override
+  String get nameRu => 'نام (RU)';
+
+  @override
+  String get nameKk => 'نام (KZ)';
+
+  @override
+  String get nameEn => 'نام (EN)';
+
+  @override
+  String get nameFa => 'نام (FA)';
+
+  @override
+  String get countryCode => 'کشور (کد ISO)';
+
+  @override
+  String get latitude => 'عرض جغرافیایی';
+
+  @override
+  String get longitude => 'طول جغرافیایی';
+
+  @override
+  String get hasExpiry => 'دارای تاریخ انقضا';
+
+  @override
+  String get requiredDoc => 'الزامی';
+
+  @override
+  String get appliesTo => 'مربوط به';
+
+  @override
+  String get pages => 'عکس / صفحه';
+
+  @override
+  String get reportTrip => 'گزارش سفر';
+
+  @override
+  String get reportOrder => 'گزارش سفارش';
+
+  @override
+  String generatedAt(String date) {
+    return 'تهیه‌شده در $date';
+  }
+
+  @override
+  String get route => 'مسیر';
+
+  @override
+  String get all => 'همه';
+
+  @override
+  String get action => 'اقدام';
+
+  @override
+  String get user => 'کاربر';
+
+  @override
+  String get when => 'زمان';
+
+  @override
+  String get closedByDispatcher => 'بسته‌شده توسط اپراتور';
+
+  @override
+  String get track => 'مسیر طی‌شده';
+
+  @override
+  String countPoints(String n) {
+    return 'نقاط: $n';
+  }
+
+  @override
+  String get queueEmpty => 'هنوز کسی ثبت‌نام نکرده است';
+
+  @override
+  String get driverDocs => 'مدارک راننده';
+
+  @override
+  String get sum => 'مبلغ';
+
+  @override
+  String get noTrip => 'سفر هنوز تشکیل نشده است';
+
+  @override
+  String get pickFile => 'انتخاب فایل';
+
+  @override
+  String get staleBadge => 'بدون داده';
+
+  @override
+  String get battery => 'باتری';
+
+  @override
+  String get selectRole => 'نقش';
+
+  @override
+  String get errNotAllowed => 'اجازه ندارید';
+
+  @override
+  String get errNotEligible => 'ابتدا مدارک خود را تأیید کنید';
+
+  @override
+  String get errNoCapacity => 'جای خالی نیست — می‌توانید به رزرو بپیوندید';
+
+  @override
+  String get errAlreadyEngaged => 'شما یک ثبت‌نام یا سفر فعال دارید';
+
+  @override
+  String get errOrderNotOpen => 'ثبت‌نام برای این سفارش بسته است';
+
+  @override
+  String get errLoadingPassed => 'زمان بارگیری گذشته است';
+
+  @override
+  String get errHasCapacity => 'جای خالی هست — مستقیم ثبت‌نام کنید';
+
+  @override
+  String get errBookingExpired => 'مهلت رزرو تمام شد';
+
+  @override
+  String get errInvalidPath => 'خطا در بارگذاری فایل';
+
+  @override
+  String get errInvalidState => 'این اقدام در وضعیت فعلی ممکن نیست';
+
+  @override
+  String get errInvalidTransition => 'نمی‌توان مراحل را رد کرد';
+
+  @override
+  String get errVideoRequired => 'ابتدا ویدئو ضبط کنید';
+
+  @override
+  String get errVideoTooLong => 'ویدئو بیش از ۱۵ ثانیه است';
+
+  @override
+  String get errNoCars => 'در این سفر خودرویی نیست';
+
+  @override
+  String get errTripInProgress => 'سفر آغاز شده است — با اپراتور تماس بگیرید';
+
+  @override
+  String get errTripCancelled => 'سفر لغو شده است';
+
+  @override
+  String get errCommentRequired => 'توضیح الزامی است';
+
+  @override
+  String get errReasonRequired => 'لطفاً دلیل را بنویسید';
+
+  @override
+  String get errPhoneTaken => 'این شماره قبلاً ثبت شده است';
+
+  @override
+  String get errInvalidPhone => 'شماره تلفن نامعتبر است';
+
+  @override
+  String get errCapacityExceeded => 'در این خودروبر جای خالی نیست';
+
+  @override
+  String get errCarLocked => 'خودرو بارگیری شده — قابل تغییر نیست';
+
+  @override
+  String get errInvalidTrip => 'سفر نامعتبر';
+
+  @override
+  String get errHasBookings => 'این سفارش ثبت‌نام فعال دارد';
+
+  @override
+  String get errOrderClosed => 'سفارش بسته است';
+
+  @override
+  String get errOrderLockedFields =>
+      'این فیلدها فقط با «تغییر تاریخ» / لغو تغییر می‌کنند';
+
+  @override
+  String get errTermsRequired => 'باید پیشنهاد را بپذیرید';
+
+  @override
+  String get errDocExpired => 'اعتبار مدرک تمام شده است';
+
+  @override
+  String get errValidation => 'لطفاً فیلدها را بررسی کنید';
+
+  @override
+  String get errNotFound => 'یافت نشد';
+
+  @override
+  String get errNetwork =>
+      'اتصال برقرار نیست. بعداً امتحان کنید — اطلاعات سفر خودکار ارسال می‌شود';
+
+  @override
+  String get errTrackingInactive => 'ردیابی برای این سفر فعال نیست';
+
+  @override
+  String get errInvalidList => 'فهرست تغییر کرده است، صفحه را به‌روز کنید';
+
+  @override
+  String get errUseRpc => 'برای این کار از دکمه مخصوص استفاده کنید';
+
+  @override
+  String get history => 'تاریخچه';
+
+  @override
+  String get bkCancelledByDriverStaff => 'لغو توسط راننده';
+
+  @override
+  String holdUntil(String time) {
+    return 'رزرو تا $time';
+  }
+
+  @override
+  String offerUntil(String time) {
+    return 'پیشنهاد تا $time معتبر است';
+  }
+
+  @override
+  String get tabStaffLogin => 'مشتری / کارمند';
+
+  @override
+  String get emailLabel => 'ایمیل';
+
+  @override
+  String get passwordLabel => 'رمز عبور';
+
+  @override
+  String get passwordRepeat => 'تکرار رمز عبور';
+
+  @override
+  String get firstLoginOrForgot => 'ورود اول یا فراموشی رمز';
+
+  @override
+  String get sendCodeEmail => 'ارسال کد به ایمیل';
+
+  @override
+  String codeSentEmail(String email) {
+    return 'کد به $email ارسال شد. اگر نامه را نمی‌بینید، پوشه هرزنامه را بررسی کنید.';
+  }
+
+  @override
+  String get codeFromEmail => 'کد ایمیل';
+
+  @override
+  String get newPassword => 'رمز عبور جدید (حداقل ۸ نویسه)';
+
+  @override
+  String get setPasswordAndLogin => 'ذخیره رمز و ورود';
+
+  @override
+  String get passwordsMismatch => 'رمزها یکسان نیستند';
+
+  @override
+  String get passwordTooShort => 'حداقل ۸ نویسه';
+
+  @override
+  String get invalidCredentials => 'ایمیل یا رمز عبور اشتباه است';
+
+  @override
+  String inviteSent(String email) {
+    return 'کد ورود به $email ارسال شد';
+  }
+
+  @override
+  String get staffLoginHint =>
+      'حساب شما را اپراتور می‌سازد. کد ورود اول به ایمیل شما می‌آید.';
+
+  @override
+  String get sendLoginCode => 'ارسال کد ورود';
+
+  @override
+  String get contactPhoneOptional => 'تلفن تماس (اختیاری)';
+
+  @override
+  String get errInvalidEmail => 'ایمیل نامعتبر است';
+
+  @override
+  String get errEmailTaken => 'این ایمیل قبلاً استفاده شده است';
+
+  @override
+  String get dashEmptyTrips => 'خودروبرهای بدون خودرو';
+
+  @override
+  String get noCarsWarning => 'بدون خودرو — راننده را با بازگشت ودیعه حذف کنید';
+
+  @override
+  String get freePlacesLabel => 'جای خالی';
+
+  @override
+  String get queueNoLabel => 'شماره در صف';
+
+  @override
+  String get unassignedLabel => 'تخصیص‌نیافته';
+
+  @override
+  String get verificationStatus => 'بررسی مدارک';
+}

@@ -1,0 +1,32 @@
+{{ $l := or .Data.lang "ru" }}<!doctype html>
+<html>
+<body style="font-family: Arial, Helvetica, sans-serif; color: #1b1b1f; max-width: 520px; margin: 0 auto; padding: 24px;">
+{{ if eq $l "fa" }}
+<div dir="rtl" style="text-align: right;">
+  <h2>Avtovoz</h2>
+  <p>کد ورود شما:</p>
+  <p style="font-size: 32px; letter-spacing: 6px; font-weight: bold; direction: ltr; text-align: right;">{{ .Token }}</p>
+  <p>برنامه یا سایت Avtovoz را باز کنید ← «مشتری / کارمند» ← «ورود اول یا فراموشی رمز». کد و رمز عبور جدید را وارد کنید.</p>
+  <p style="color: #666; font-size: 12px;">کد تا ۱ ساعت معتبر است. اگر شما درخواست نکرده‌اید، این ایمیل را نادیده بگیرید.</p>
+</div>
+{{ else if eq $l "en" }}
+  <h2>Avtovoz</h2>
+  <p>Your login code:</p>
+  <p style="font-size: 32px; letter-spacing: 6px; font-weight: bold;">{{ .Token }}</p>
+  <p>Open the Avtovoz app or website → “Client / staff” → “First login or forgot password”. Enter the code and choose a password.</p>
+  <p style="color: #666; font-size: 12px;">The code is valid for 1 hour. If you did not request it, just ignore this email.</p>
+{{ else if eq $l "kk" }}
+  <h2>Avtovoz</h2>
+  <p>Кіру коды:</p>
+  <p style="font-size: 32px; letter-spacing: 6px; font-weight: bold;">{{ .Token }}</p>
+  <p>Avtovoz қолданбасын немесе сайтын ашыңыз → «Клиент / қызметкер» → «Алғашқы кіру немесе құпиясөзді ұмыттыңыз ба». Кодты енгізіп, құпиясөз ойлап табыңыз.</p>
+  <p style="color: #666; font-size: 12px;">Код 1 сағат жарамды. Егер сіз сұрамасаңыз, бұл хатты елемеңіз.</p>
+{{ else }}
+  <h2>Avtovoz</h2>
+  <p>Ваш код для входа:</p>
+  <p style="font-size: 32px; letter-spacing: 6px; font-weight: bold;">{{ .Token }}</p>
+  <p>Откройте приложение или сайт Avtovoz → «Клиент / сотрудник» → «Первый вход или забыли пароль». Введите код и придумайте пароль.</p>
+  <p style="color: #666; font-size: 12px;">Код действует 1 час. Если вы не запрашивали код, просто проигнорируйте письмо.</p>
+{{ end }}
+</body>
+</html>

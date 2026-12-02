@@ -1,0 +1,1257 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Kazakh (`kk`).
+class LKk extends L {
+  LKk([String locale = 'kk']) : super(locale);
+
+  @override
+  String get appTitle => 'Avtovoz';
+
+  @override
+  String get save => 'Сақтау';
+
+  @override
+  String get cancel => 'Бас тарту';
+
+  @override
+  String get close => 'Жабу';
+
+  @override
+  String get confirm => 'Растау';
+
+  @override
+  String get retry => 'Қайталау';
+
+  @override
+  String get next => 'Келесі';
+
+  @override
+  String get done => 'Дайын';
+
+  @override
+  String get edit => 'Өзгерту';
+
+  @override
+  String get delete => 'Жою';
+
+  @override
+  String get add => 'Қосу';
+
+  @override
+  String get search => 'Іздеу';
+
+  @override
+  String get refresh => 'Жаңарту';
+
+  @override
+  String get yes => 'Иә';
+
+  @override
+  String get no => 'Жоқ';
+
+  @override
+  String get loading => 'Жүктелуде…';
+
+  @override
+  String get errorGeneric => 'Бірдеңе дұрыс болмады';
+
+  @override
+  String get noData => 'Әзірге бос';
+
+  @override
+  String get required => 'Міндетті өріс';
+
+  @override
+  String get language => 'Тіл';
+
+  @override
+  String get logout => 'Шығу';
+
+  @override
+  String get notifications => 'Хабарламалар';
+
+  @override
+  String get markAllRead => 'Барлығын оқу';
+
+  @override
+  String get call => 'Қоңырау шалу';
+
+  @override
+  String get open => 'Ашу';
+
+  @override
+  String get details => 'Толығырақ';
+
+  @override
+  String get comment => 'Түсініктеме';
+
+  @override
+  String get reason => 'Себеп';
+
+  @override
+  String get status => 'Мәртебе';
+
+  @override
+  String get total => 'Барлығы';
+
+  @override
+  String get phone => 'Телефон';
+
+  @override
+  String get settings => 'Баптаулар';
+
+  @override
+  String get copy => 'Көшіру';
+
+  @override
+  String get copied => 'Көшірілді';
+
+  @override
+  String get saved => 'Сақталды';
+
+  @override
+  String get filterAll => 'Барлығы';
+
+  @override
+  String get profile => 'Профиль';
+
+  @override
+  String get download => 'Жүктеп алу';
+
+  @override
+  String get loginTitle => 'Кіру';
+
+  @override
+  String get loginSubtitle => 'Автокөліктерді автовоздармен тасымалдау';
+
+  @override
+  String get phoneLabel => 'Телефон нөмірі';
+
+  @override
+  String get sendCode => 'Кодты алу';
+
+  @override
+  String codeSentTo(String phone) {
+    return 'Код $phone нөміріне жіберілді';
+  }
+
+  @override
+  String get codeLabel => 'SMS-тегі код';
+
+  @override
+  String get signIn => 'Кіру';
+
+  @override
+  String get changePhone => 'Нөмірді өзгерту';
+
+  @override
+  String get resendCode => 'Кодты қайта жіберу';
+
+  @override
+  String get invalidCode => 'Код қате немесе ескірген';
+
+  @override
+  String get blockedTitle => 'Қолжетімділік бұғатталды';
+
+  @override
+  String get blockedText => 'Аккаунтыңыз бұғатталды. Диспетчерге хабарласыңыз.';
+
+  @override
+  String get roleDriver => 'Жүргізуші';
+
+  @override
+  String get roleClient => 'Клиент';
+
+  @override
+  String get roleDispatcher => 'Диспетчер';
+
+  @override
+  String get roleAdmin => 'Әкімші';
+
+  @override
+  String get onboardingTitle => 'Жүргізушіні тіркеу';
+
+  @override
+  String get stepProfile => 'Профиль';
+
+  @override
+  String get stepTruck => 'Автовоз';
+
+  @override
+  String get stepDocuments => 'Құжаттар';
+
+  @override
+  String get fullName => 'Аты-жөні';
+
+  @override
+  String get citizenship => 'Азаматтығы';
+
+  @override
+  String get extraContact => 'Қосымша байланыс (WhatsApp / Telegram)';
+
+  @override
+  String get acceptTerms =>
+      'Мен жария офертаны (кепіл ережелерін қоса) қабылдаймын және дербес деректерді өңдеуге келісім беремін';
+
+  @override
+  String get tractorPlate => 'Тартқыштың мемлекеттік нөмірі';
+
+  @override
+  String get trailerPlate => 'Тіркеменің мемлекеттік нөмірі';
+
+  @override
+  String get truckModel => 'Маркасы / моделі';
+
+  @override
+  String get capacity => 'Сыйымдылығы, көлік';
+
+  @override
+  String get documentsHint =>
+      'Әр құжатты суретке түсіріңіз. Диспетчер оларды әдетте бір күн ішінде тексереді.';
+
+  @override
+  String get takePhoto => 'Камера';
+
+  @override
+  String get fromGallery => 'Галерея / файл';
+
+  @override
+  String get expiresAt => 'Жарамдылық мерзімі';
+
+  @override
+  String docPages(String n) {
+    return 'Фото: $n';
+  }
+
+  @override
+  String get submit => 'Жіберу';
+
+  @override
+  String get verifIncomplete =>
+      'Профильді, автовозды және барлық құжаттарды толтырыңыз';
+
+  @override
+  String get verifPending => 'Құжаттар тексерілуде';
+
+  @override
+  String get verifRejected => 'Қабылданбаған құжаттар бар';
+
+  @override
+  String get verifExpired => 'Құжаттың мерзімі өтті';
+
+  @override
+  String get verifVerified => 'Тексерілді';
+
+  @override
+  String get docPending => 'Тексерілуде';
+
+  @override
+  String get docApproved => 'Қабылданды';
+
+  @override
+  String get docRejected => 'Қабылданбады';
+
+  @override
+  String get docMissing => 'Жүктелмеген';
+
+  @override
+  String rejectReasonText(String reason) {
+    return 'Себебі: $reason';
+  }
+
+  @override
+  String get tabOrders => 'Тапсырыстар';
+
+  @override
+  String get tabMyTrips => 'Менің рейстерім';
+
+  @override
+  String get noOrders => 'Қазір ашық тапсырыстар жоқ';
+
+  @override
+  String get loadingAt => 'Тиеу';
+
+  @override
+  String carsCount(String n) {
+    return 'Көлік: $n';
+  }
+
+  @override
+  String freePlaces(String n) {
+    return 'Бос орын: $n';
+  }
+
+  @override
+  String get onlyReserve => 'Орын жоқ — тек резерв';
+
+  @override
+  String get ratePerCar => 'Бір көлікке ставка';
+
+  @override
+  String get deposit => 'Кепіл';
+
+  @override
+  String reserveCount(String n) {
+    return 'Резервте: $n';
+  }
+
+  @override
+  String get transit => 'Транзит';
+
+  @override
+  String get bookAction => 'Жазылу';
+
+  @override
+  String get joinReserve => 'Резервке тұру';
+
+  @override
+  String get completeVerification =>
+      'Тапсырыстарға жазылу үшін құжаттарды тексеруден өтіңіз';
+
+  @override
+  String bookingTitle(String number) {
+    return '№$number тапсырысқа жазылу';
+  }
+
+  @override
+  String holdTimer(String time) {
+    return 'Орын тағы $time брондалған';
+  }
+
+  @override
+  String payDeposit(String amount) {
+    return '$amount кепілін аударып, чекті жүктеңіз';
+  }
+
+  @override
+  String get paymentDetails => 'Аударым деректемелері';
+
+  @override
+  String get uploadReceipt => 'Чекті жүктеу';
+
+  @override
+  String get replaceReceipt => 'Чекті ауыстыру';
+
+  @override
+  String get receiptOnReview => 'Чек диспетчерде тексерілуде';
+
+  @override
+  String queueNo(String n) {
+    return 'Сіз кезекте №$n';
+  }
+
+  @override
+  String reserveNo(String n) {
+    return 'Сіз резервте №$n';
+  }
+
+  @override
+  String get reserveOfferTitle => 'Сізге орын ұсынылды!';
+
+  @override
+  String offerTimer(String time) {
+    return 'Кепілді $time ішінде төлеңіз';
+  }
+
+  @override
+  String get cancelBooking => 'Жазылудан бас тарту';
+
+  @override
+  String get leaveReserve => 'Резервтен шығу';
+
+  @override
+  String get cancelConfirmTitle => 'Жазылудан бас тарту керек пе?';
+
+  @override
+  String cancelRefundYes(String deadline) {
+    return 'Кепіл қайтарылады: $deadline дейін тегін бас тартуға болады.';
+  }
+
+  @override
+  String cancelRefundNo(String deadline) {
+    return 'Кепіл қайтарылмайды: тегін бас тарту $deadline дейін ғана мүмкін еді.';
+  }
+
+  @override
+  String get cancelNoDeposit => 'Кепіл әлі енгізілмеген — бас тарту зардапсыз.';
+
+  @override
+  String freeCancelUntil(String deadline) {
+    return 'Тегін бас тарту $deadline дейін';
+  }
+
+  @override
+  String get bkHold => 'Бронь';
+
+  @override
+  String get bkOnReview => 'Чек тексерілуде';
+
+  @override
+  String get bkConfirmed => 'Кезекте';
+
+  @override
+  String get bkCompleted => 'Аяқталды';
+
+  @override
+  String get bkRejected => 'Чек қабылданбады';
+
+  @override
+  String get bkExpired => 'Бронь мерзімі өтті';
+
+  @override
+  String get bkCancelledByDriver => 'Сіз бас тарттыңыз';
+
+  @override
+  String get bkCancelledByCompany => 'Компания бас тартты';
+
+  @override
+  String get bkNoShow => 'Келмеді';
+
+  @override
+  String get bkReserve => 'Резерв';
+
+  @override
+  String get bkReserveOffered => 'Орын ұсынылды';
+
+  @override
+  String get bkOfferExpired => 'Ұсыныс мерзімі өтті';
+
+  @override
+  String get bkReserveLeft => 'Резервтен тыс';
+
+  @override
+  String get depPending => 'Тексерілуде';
+
+  @override
+  String get depConfirmed => 'Енгізілді';
+
+  @override
+  String get depToRefund => 'Қайтаруға';
+
+  @override
+  String get depRefunded => 'Қайтарылды';
+
+  @override
+  String get depForfeited => 'Ұсталды';
+
+  @override
+  String get depSettled => 'Төлемге есептелді';
+
+  @override
+  String get depRejected => 'Қабылданбады';
+
+  @override
+  String tripTitle(String number) {
+    return 'Рейс · тапсырыс №$number';
+  }
+
+  @override
+  String get cars => 'Көліктер';
+
+  @override
+  String get carDocuments => 'Көлік құжаттары';
+
+  @override
+  String get noCarsYet => 'Көліктер әлі бөлінбеген';
+
+  @override
+  String get actToLoading => 'Тиеуге бара жатырмын';
+
+  @override
+  String get actAtLoading => 'Мен тиеудемін';
+
+  @override
+  String get actLoaded => 'Тиелді — видео түсіру';
+
+  @override
+  String get actArrived => 'Түсіруге келдім';
+
+  @override
+  String get actUnloaded => 'Түсірілді — видео түсіру';
+
+  @override
+  String get actBorder => 'Шекарадан өттім';
+
+  @override
+  String get chooseCountry => 'Қай елге кірдіңіз?';
+
+  @override
+  String get trackingOn => 'Геолокация жіберілуде';
+
+  @override
+  String get trackingOff => 'Геолокация жіберілмейді';
+
+  @override
+  String pendingSync(String n) {
+    return 'Жіберуді күтуде: $n';
+  }
+
+  @override
+  String get allSynced => 'Барлығы жіберілді';
+
+  @override
+  String get locationPermissionNeeded =>
+      'Геолокацияға «Әрдайым» рұқсат беріңіз — әйтпесе клиент автовозды картадан көрмейді';
+
+  @override
+  String get batteryHint =>
+      'Қолданба үшін батареяны үнемдеуді өшіріңіз (Xiaomi, Huawei, Samsung), әйтпесе телефон трекингті тоқтатуы мүмкін';
+
+  @override
+  String get openSettings => 'Баптауларды ашу';
+
+  @override
+  String get recordVideo => 'Бейнетіркеу';
+
+  @override
+  String recording(String s) {
+    return 'Жазба: $s с';
+  }
+
+  @override
+  String get videoHint =>
+      'Бүкіл автовозды көліктерімен түсіріңіз — 15 секундқа дейін';
+
+  @override
+  String get startRecording => 'Жазуды бастау';
+
+  @override
+  String get stopRecording => 'Тоқтату';
+
+  @override
+  String get retake => 'Қайта түсіру';
+
+  @override
+  String get useVideo => 'Видеоны жіберу';
+
+  @override
+  String get mobileOnly => 'Бұл функция мобильді қолданбада қолжетімді';
+
+  @override
+  String get callDispatcher => 'Диспетчерге қоңырау шалу';
+
+  @override
+  String get tsFormed => 'Құрылды';
+
+  @override
+  String get tsToLoading => 'Тиеуге бара жатыр';
+
+  @override
+  String get tsAtLoading => 'Тиеуде';
+
+  @override
+  String get tsInTransit => 'Жолда';
+
+  @override
+  String get tsArrived => 'Келді';
+
+  @override
+  String get tsUnloaded => 'Түсірілді';
+
+  @override
+  String get tsDisputed => 'Дау';
+
+  @override
+  String get tsClosed => 'Жабылды';
+
+  @override
+  String get tsCancelled => 'Тоқтатылды';
+
+  @override
+  String get finance => 'Қаржы';
+
+  @override
+  String get rate => 'Ставка';
+
+  @override
+  String get toPay => 'Төлеуге';
+
+  @override
+  String get payoutToPay => 'Төлемді күтуде';
+
+  @override
+  String get payoutPaid => 'Төленді';
+
+  @override
+  String get myOrders => 'Менің тапсырыстарым';
+
+  @override
+  String orderTitle(String number) {
+    return 'Тапсырыс №$number';
+  }
+
+  @override
+  String get delivered => 'Жеткізілді';
+
+  @override
+  String get inTransitCount => 'Жолда';
+
+  @override
+  String get trucks => 'Автовоздар';
+
+  @override
+  String updatedAgo(String ago) {
+    return 'Жаңартылды $ago';
+  }
+
+  @override
+  String get noPosition => 'Орналасқан жері туралы дерек жоқ';
+
+  @override
+  String get timeline => 'Хронология';
+
+  @override
+  String get videos => 'Видео';
+
+  @override
+  String get loadingVideo => 'Тиеу видеосы';
+
+  @override
+  String get unloadingVideo => 'Түсіру видеосы';
+
+  @override
+  String get disputePhoto => 'Талап фотосы';
+
+  @override
+  String get acceptTrip => 'Рейсті қабылдау';
+
+  @override
+  String get rejectTrip => 'Қабылдамау';
+
+  @override
+  String get rejectHint => 'Мәселені сипаттаңыз';
+
+  @override
+  String get addPhotos => 'Фото қосу';
+
+  @override
+  String get acceptConfirm => 'Барлық көлік талапсыз алынғанын растаңыз';
+
+  @override
+  String get waitingAcceptance => 'Сіздің қабылдауыңызды күтуде';
+
+  @override
+  String get decisionAccepted => 'Қабылданды';
+
+  @override
+  String get decisionRejected => 'Қабылданбады';
+
+  @override
+  String get driver => 'Жүргізуші';
+
+  @override
+  String get truck => 'Автовоз';
+
+  @override
+  String minutesAgo(String n) {
+    return '$n мин бұрын';
+  }
+
+  @override
+  String hoursAgo(String n) {
+    return '$n сағ бұрын';
+  }
+
+  @override
+  String daysAgo(String n) {
+    return '$n күн бұрын';
+  }
+
+  @override
+  String get justNow => 'жаңа ғана';
+
+  @override
+  String borderEvent(String country) {
+    return 'Шекара: $country';
+  }
+
+  @override
+  String get osDraft => 'Жоба';
+
+  @override
+  String get osPublished => 'Жазылу жүріп жатыр';
+
+  @override
+  String get osStaffed => 'Жасақталды';
+
+  @override
+  String get osInProgress => 'Орындалуда';
+
+  @override
+  String get osCompleted => 'Аяқталды';
+
+  @override
+  String get osCancelled => 'Тоқтатылды';
+
+  @override
+  String get dashboard => 'Жиынтық';
+
+  @override
+  String get drivers => 'Жүргізушілер';
+
+  @override
+  String get clients => 'Клиенттер';
+
+  @override
+  String get orders => 'Тапсырыстар';
+
+  @override
+  String get monitoring => 'Мониторинг';
+
+  @override
+  String get disputes => 'Даулар';
+
+  @override
+  String get deposits => 'Кепілдер';
+
+  @override
+  String get payouts => 'Төлемдер';
+
+  @override
+  String get admin => 'Әкімшілік';
+
+  @override
+  String get audit => 'Әрекеттер журналы';
+
+  @override
+  String get dashDriversPending => 'Тексерудегі жүргізушілер';
+
+  @override
+  String get dashReceipts => 'Тексерудегі чектер';
+
+  @override
+  String get dashDisputes => 'Ашық даулар';
+
+  @override
+  String get dashAwaiting => 'Клиент қабылдауын күтуде';
+
+  @override
+  String get dashRefunds => 'Қайтарылатын кепілдер';
+
+  @override
+  String get dashPayouts => 'Орындалатын төлемдер';
+
+  @override
+  String get dashActiveTrips => 'Белсенді рейстер';
+
+  @override
+  String get dashStale => '2 сағаттан астам дерек жоқ';
+
+  @override
+  String get dashOpenOrders => 'Ашық тапсырыстар';
+
+  @override
+  String get approve => 'Қабылдау';
+
+  @override
+  String get reject => 'Қабылдамау';
+
+  @override
+  String get block => 'Бұғаттау';
+
+  @override
+  String get unblock => 'Бұғаттан шығару';
+
+  @override
+  String get blocked => 'Бұғатталған';
+
+  @override
+  String get enterReason => 'Себебін көрсетіңіз';
+
+  @override
+  String get newClient => 'Жаңа клиент';
+
+  @override
+  String get companyName => 'Компания';
+
+  @override
+  String get contactName => 'Байланыс тұлғасы';
+
+  @override
+  String get addClientUser => 'Клиент пайдаланушысын қосу';
+
+  @override
+  String get newOrder => 'Жаңа тапсырыс';
+
+  @override
+  String get client => 'Клиент';
+
+  @override
+  String get origin => 'Тиеу пункті';
+
+  @override
+  String get destination => 'Түсіру пункті';
+
+  @override
+  String get transitCountries => 'Транзит елдері (кодтар үтір арқылы: UZ, TM)';
+
+  @override
+  String get loadingDate => 'Тиеу күні мен уақыты';
+
+  @override
+  String get notes => 'Ескертпе';
+
+  @override
+  String get publish => 'Жариялау';
+
+  @override
+  String get unpublish => 'Жариялауды алып тастау';
+
+  @override
+  String get cancelOrder => 'Тапсырыстан бас тарту';
+
+  @override
+  String get reschedule => 'Күнін ауыстыру';
+
+  @override
+  String get importExcel => 'Excel-ден импорттау';
+
+  @override
+  String get downloadTemplate => 'Excel үлгісі';
+
+  @override
+  String get addCar => 'Көлік қосу';
+
+  @override
+  String get vin => 'VIN';
+
+  @override
+  String get make => 'Маркасы';
+
+  @override
+  String get model => 'Моделі';
+
+  @override
+  String get year => 'Жылы';
+
+  @override
+  String get color => 'Түсі';
+
+  @override
+  String importPreview(String bad, String ok) {
+    return 'Жолдар: $ok, қателері барлар: $bad';
+  }
+
+  @override
+  String importDone(String n) {
+    return 'Импортталған көліктер: $n';
+  }
+
+  @override
+  String get uploadDocs => 'Құжаттарды жүктеу';
+
+  @override
+  String get bulkDocsHint =>
+      'Бірден көп файл таңдауға болады: файл аты VIN-нен басталса, ол көлікке автоматты түрде байланады';
+
+  @override
+  String unmatchedFiles(String files) {
+    return 'Байланбаған файлдар: $files';
+  }
+
+  @override
+  String get tabCars => 'Көліктер';
+
+  @override
+  String get tabQueue => 'Кезек';
+
+  @override
+  String get tabTrips => 'Рейстер';
+
+  @override
+  String get reserve => 'Резерв';
+
+  @override
+  String get receipt => 'Чек';
+
+  @override
+  String get confirmReceipt => 'Кепілді растау';
+
+  @override
+  String get rejectReceipt => 'Чекті қабылдамау';
+
+  @override
+  String get removeBooking => 'Тапсырыстан алып тастау';
+
+  @override
+  String get moveUp => 'Жоғары';
+
+  @override
+  String get moveDown => 'Төмен';
+
+  @override
+  String get moveCar => 'Рейске ауыстыру';
+
+  @override
+  String get manualMode => 'Қолмен бөлу';
+
+  @override
+  String get resetDistribution => 'Автоматты бөлуді қайтару';
+
+  @override
+  String unassignedCars(String n) {
+    return 'Бөлінбеген көліктер: $n';
+  }
+
+  @override
+  String get markNoShow => 'Келмеді';
+
+  @override
+  String get manualStatus => 'Мәртебені қолмен өзгерту';
+
+  @override
+  String get closeTrip => 'Рейсті жабу';
+
+  @override
+  String get resolution => 'Дау бойынша шешім';
+
+  @override
+  String get tripRate => 'Рейс ставкасы';
+
+  @override
+  String get markRefunded => 'Қайтаруды белгілеу';
+
+  @override
+  String get markPaid => 'Төлемді белгілеу';
+
+  @override
+  String get exportPdf => 'PDF-есеп';
+
+  @override
+  String get exportExcel => 'Excel-ге шығару';
+
+  @override
+  String get documentTypes => 'Құжат түрлері';
+
+  @override
+  String get locations => 'Пункттер';
+
+  @override
+  String get staffUsers => 'Қызметкерлер';
+
+  @override
+  String get inviteStaff => 'Қызметкерді шақыру';
+
+  @override
+  String get settingDeposit => 'Әдепкі кепіл, ₸';
+
+  @override
+  String get settingFreeCancel => 'Тегін бас тарту, тиеуге дейін сағат';
+
+  @override
+  String get settingHold => 'Орынды брондау, минут';
+
+  @override
+  String get settingReserve => 'Резервшінің жауабы, сағат';
+
+  @override
+  String get settingPayment => 'Кепілді төлеу деректемелері';
+
+  @override
+  String get settingRetention => 'Видеоны сақтау, ай';
+
+  @override
+  String get settingDispatcherPhone =>
+      'Жүргізушілерге арналған диспетчер телефоны';
+
+  @override
+  String get nameRu => 'Атауы (RU)';
+
+  @override
+  String get nameKk => 'Атауы (KZ)';
+
+  @override
+  String get nameEn => 'Атауы (EN)';
+
+  @override
+  String get nameFa => 'Атауы (FA)';
+
+  @override
+  String get countryCode => 'Ел (ISO коды)';
+
+  @override
+  String get latitude => 'Ендік';
+
+  @override
+  String get longitude => 'Бойлық';
+
+  @override
+  String get hasExpiry => 'Жарамдылық мерзімі бар';
+
+  @override
+  String get requiredDoc => 'Міндетті';
+
+  @override
+  String get appliesTo => 'Қатысты';
+
+  @override
+  String get pages => 'Фото / бет';
+
+  @override
+  String get reportTrip => 'Рейс бойынша есеп';
+
+  @override
+  String get reportOrder => 'Тапсырыс бойынша есеп';
+
+  @override
+  String generatedAt(String date) {
+    return '$date жасалды';
+  }
+
+  @override
+  String get route => 'Бағыт';
+
+  @override
+  String get all => 'Барлығы';
+
+  @override
+  String get action => 'Әрекет';
+
+  @override
+  String get user => 'Пайдаланушы';
+
+  @override
+  String get when => 'Қашан';
+
+  @override
+  String get closedByDispatcher => 'Диспетчер жапты';
+
+  @override
+  String get track => 'Трек';
+
+  @override
+  String countPoints(String n) {
+    return 'Нүктелер: $n';
+  }
+
+  @override
+  String get queueEmpty => 'Әзірге ешкім жазылмады';
+
+  @override
+  String get driverDocs => 'Жүргізуші құжаттары';
+
+  @override
+  String get sum => 'Сома';
+
+  @override
+  String get noTrip => 'Рейс әлі құрылмаған';
+
+  @override
+  String get pickFile => 'Файлды таңдау';
+
+  @override
+  String get staleBadge => 'Дерек жоқ';
+
+  @override
+  String get battery => 'Батарея';
+
+  @override
+  String get selectRole => 'Рөл';
+
+  @override
+  String get errNotAllowed => 'Құқық жеткіліксіз';
+
+  @override
+  String get errNotEligible => 'Алдымен құжаттарды тексеруден өтіңіз';
+
+  @override
+  String get errNoCapacity => 'Орын қалмады — резервке тұруға болады';
+
+  @override
+  String get errAlreadyEngaged => 'Сізде белсенді жазылу немесе рейс бар';
+
+  @override
+  String get errOrderNotOpen => 'Бұл тапсырысқа жазылу жабық';
+
+  @override
+  String get errLoadingPassed => 'Тиеу уақыты өтіп кетті';
+
+  @override
+  String get errHasCapacity => 'Бос орындар бар — тікелей жазылыңыз';
+
+  @override
+  String get errBookingExpired => 'Бронь уақыты бітті';
+
+  @override
+  String get errInvalidPath => 'Файлды жүктеу қатесі';
+
+  @override
+  String get errInvalidState => 'Ағымдағы мәртебеде әрекет қолжетімсіз';
+
+  @override
+  String get errInvalidTransition => 'Қадамдарды өткізіп жіберуге болмайды';
+
+  @override
+  String get errVideoRequired => 'Алдымен видео түсіріңіз';
+
+  @override
+  String get errVideoTooLong => 'Видео 15 секундтан ұзақ';
+
+  @override
+  String get errNoCars => 'Рейсте көлік жоқ';
+
+  @override
+  String get errTripInProgress => 'Рейс басталды — диспетчерге хабарласыңыз';
+
+  @override
+  String get errTripCancelled => 'Рейс тоқтатылды';
+
+  @override
+  String get errCommentRequired => 'Түсініктеме қажет';
+
+  @override
+  String get errReasonRequired => 'Себебін көрсетіңіз';
+
+  @override
+  String get errPhoneTaken => 'Бұл нөмір тіркелген';
+
+  @override
+  String get errInvalidPhone => 'Телефон нөмірі қате';
+
+  @override
+  String get errCapacityExceeded => 'Автовозда бос орын жоқ';
+
+  @override
+  String get errCarLocked => 'Көлік тиелген — өзгертуге болмайды';
+
+  @override
+  String get errInvalidTrip => 'Рейс қате';
+
+  @override
+  String get errHasBookings => 'Тапсырыста белсенді жазылулар бар';
+
+  @override
+  String get errOrderClosed => 'Тапсырыс жабық';
+
+  @override
+  String get errOrderLockedFields =>
+      'Бұл өрістер тек «Күнін ауыстыру» / бас тарту арқылы өзгереді';
+
+  @override
+  String get errTermsRequired => 'Офертаны қабылдау қажет';
+
+  @override
+  String get errDocExpired => 'Құжаттың мерзімі өтіп кеткен';
+
+  @override
+  String get errValidation => 'Өрістердің толтырылуын тексеріңіз';
+
+  @override
+  String get errNotFound => 'Табылмады';
+
+  @override
+  String get errNetwork =>
+      'Байланыс жоқ. Кейінірек көріңіз — рейс деректері өздігінен жіберіледі';
+
+  @override
+  String get errTrackingInactive => 'Рейс үшін трекинг белсенді емес';
+
+  @override
+  String get errInvalidList => 'Тізім өзгерді, бетті жаңартыңыз';
+
+  @override
+  String get errUseRpc => 'Әрекет бөлек батырмамен орындалады';
+
+  @override
+  String get history => 'Тарих';
+
+  @override
+  String get bkCancelledByDriverStaff => 'Жүргізуші бас тартты';
+
+  @override
+  String holdUntil(String time) {
+    return 'Бронь $time дейін';
+  }
+
+  @override
+  String offerUntil(String time) {
+    return 'Ұсыныс $time дейін жарамды';
+  }
+
+  @override
+  String get tabStaffLogin => 'Клиент / қызметкер';
+
+  @override
+  String get emailLabel => 'Email';
+
+  @override
+  String get passwordLabel => 'Құпиясөз';
+
+  @override
+  String get passwordRepeat => 'Құпиясөзді қайталаңыз';
+
+  @override
+  String get firstLoginOrForgot =>
+      'Алғашқы кіру немесе құпиясөзді ұмыттыңыз ба';
+
+  @override
+  String get sendCodeEmail => 'Кодты поштаға жіберу';
+
+  @override
+  String codeSentEmail(String email) {
+    return 'Код $email поштасына жіберілді. Хат болмаса, «Спам» қалтасын тексеріңіз.';
+  }
+
+  @override
+  String get codeFromEmail => 'Хаттағы код';
+
+  @override
+  String get newPassword => 'Жаңа құпиясөз (кемінде 8 таңба)';
+
+  @override
+  String get setPasswordAndLogin => 'Құпиясөзді сақтап, кіру';
+
+  @override
+  String get passwordsMismatch => 'Құпиясөздер сәйкес емес';
+
+  @override
+  String get passwordTooShort => 'Кемінде 8 таңба';
+
+  @override
+  String get invalidCredentials => 'Email немесе құпиясөз қате';
+
+  @override
+  String inviteSent(String email) {
+    return 'Кіру коды $email поштасына жіберілді';
+  }
+
+  @override
+  String get staffLoginHint =>
+      'Аккаунтты диспетчер жасайды. Алғашқы кіру коды поштаңызға келеді.';
+
+  @override
+  String get sendLoginCode => 'Кіру кодын жіберу';
+
+  @override
+  String get contactPhoneOptional => 'Байланыс телефоны (міндетті емес)';
+
+  @override
+  String get errInvalidEmail => 'Email қате';
+
+  @override
+  String get errEmailTaken => 'Бұл email қолданылып жүр';
+
+  @override
+  String get dashEmptyTrips => 'Көліксіз автовоздар';
+
+  @override
+  String get noCarsWarning =>
+      'Көлік жоқ — жүргізушіні кепілді қайтарып алып тастаңыз';
+
+  @override
+  String get freePlacesLabel => 'Бос орын';
+
+  @override
+  String get queueNoLabel => 'Кезектегі нөмір';
+
+  @override
+  String get unassignedLabel => 'Бөлінбеген';
+
+  @override
+  String get verificationStatus => 'Құжаттарды тексеру';
+}

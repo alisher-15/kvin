@@ -1,0 +1,31 @@
+node_modules/
+.env
+.env.*
+!.env.example
+supabase/.temp/
+supabase/.branches/
+*.log
+*.zip
+*.bundle
+dist/
+supabase/functions/deno.lock
+
+# build / tooling
+build/
+.dart_tool/
+**/Pods/
+**/.gradle/
+**/local.properties
+**/key.properties
+*.jks
+*.keystore
+*.p8
+*.p12
+*.mobileprovision
+.DS_Store
+.claude/settings.local.json
+# local env (contains keys)
+app/env/*.json
+!app/env/example.json
+e2e/out/
+test-results/

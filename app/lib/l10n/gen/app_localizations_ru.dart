@@ -1,0 +1,1254 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Russian (`ru`).
+class LRu extends L {
+  LRu([String locale = 'ru']) : super(locale);
+
+  @override
+  String get appTitle => 'Avtovoz';
+
+  @override
+  String get save => 'Сохранить';
+
+  @override
+  String get cancel => 'Отмена';
+
+  @override
+  String get close => 'Закрыть';
+
+  @override
+  String get confirm => 'Подтвердить';
+
+  @override
+  String get retry => 'Повторить';
+
+  @override
+  String get next => 'Далее';
+
+  @override
+  String get done => 'Готово';
+
+  @override
+  String get edit => 'Изменить';
+
+  @override
+  String get delete => 'Удалить';
+
+  @override
+  String get add => 'Добавить';
+
+  @override
+  String get search => 'Поиск';
+
+  @override
+  String get refresh => 'Обновить';
+
+  @override
+  String get yes => 'Да';
+
+  @override
+  String get no => 'Нет';
+
+  @override
+  String get loading => 'Загрузка…';
+
+  @override
+  String get errorGeneric => 'Что-то пошло не так';
+
+  @override
+  String get noData => 'Пока пусто';
+
+  @override
+  String get required => 'Обязательное поле';
+
+  @override
+  String get language => 'Язык';
+
+  @override
+  String get logout => 'Выйти';
+
+  @override
+  String get notifications => 'Уведомления';
+
+  @override
+  String get markAllRead => 'Прочитать все';
+
+  @override
+  String get call => 'Позвонить';
+
+  @override
+  String get open => 'Открыть';
+
+  @override
+  String get details => 'Подробнее';
+
+  @override
+  String get comment => 'Комментарий';
+
+  @override
+  String get reason => 'Причина';
+
+  @override
+  String get status => 'Статус';
+
+  @override
+  String get total => 'Итого';
+
+  @override
+  String get phone => 'Телефон';
+
+  @override
+  String get settings => 'Настройки';
+
+  @override
+  String get copy => 'Скопировать';
+
+  @override
+  String get copied => 'Скопировано';
+
+  @override
+  String get saved => 'Сохранено';
+
+  @override
+  String get filterAll => 'Все';
+
+  @override
+  String get profile => 'Профиль';
+
+  @override
+  String get download => 'Скачать';
+
+  @override
+  String get loginTitle => 'Вход';
+
+  @override
+  String get loginSubtitle => 'Перевозка автомобилей автовозами';
+
+  @override
+  String get phoneLabel => 'Номер телефона';
+
+  @override
+  String get sendCode => 'Получить код';
+
+  @override
+  String codeSentTo(String phone) {
+    return 'Код отправлен на $phone';
+  }
+
+  @override
+  String get codeLabel => 'Код из SMS';
+
+  @override
+  String get signIn => 'Войти';
+
+  @override
+  String get changePhone => 'Изменить номер';
+
+  @override
+  String get resendCode => 'Отправить код ещё раз';
+
+  @override
+  String get invalidCode => 'Неверный или устаревший код';
+
+  @override
+  String get blockedTitle => 'Доступ заблокирован';
+
+  @override
+  String get blockedText =>
+      'Ваш аккаунт заблокирован. Свяжитесь с диспетчером.';
+
+  @override
+  String get roleDriver => 'Водитель';
+
+  @override
+  String get roleClient => 'Клиент';
+
+  @override
+  String get roleDispatcher => 'Диспетчер';
+
+  @override
+  String get roleAdmin => 'Администратор';
+
+  @override
+  String get onboardingTitle => 'Регистрация водителя';
+
+  @override
+  String get stepProfile => 'Профиль';
+
+  @override
+  String get stepTruck => 'Автовоз';
+
+  @override
+  String get stepDocuments => 'Документы';
+
+  @override
+  String get fullName => 'ФИО';
+
+  @override
+  String get citizenship => 'Гражданство';
+
+  @override
+  String get extraContact => 'Доп. контакт (WhatsApp / Telegram)';
+
+  @override
+  String get acceptTerms =>
+      'Я принимаю публичную оферту (включая правила залога) и даю согласие на обработку персональных данных';
+
+  @override
+  String get tractorPlate => 'Госномер тягача';
+
+  @override
+  String get trailerPlate => 'Госномер прицепа';
+
+  @override
+  String get truckModel => 'Марка / модель';
+
+  @override
+  String get capacity => 'Вместимость, авто';
+
+  @override
+  String get documentsHint =>
+      'Сфотографируйте каждый документ. Диспетчер проверит их, обычно в течение дня.';
+
+  @override
+  String get takePhoto => 'Камера';
+
+  @override
+  String get fromGallery => 'Галерея / файл';
+
+  @override
+  String get expiresAt => 'Действует до';
+
+  @override
+  String docPages(String n) {
+    return 'Фото: $n';
+  }
+
+  @override
+  String get submit => 'Отправить';
+
+  @override
+  String get verifIncomplete => 'Заполните профиль, автовоз и все документы';
+
+  @override
+  String get verifPending => 'Документы на проверке';
+
+  @override
+  String get verifRejected => 'Есть отклонённые документы';
+
+  @override
+  String get verifExpired => 'Истёк срок документа';
+
+  @override
+  String get verifVerified => 'Проверен';
+
+  @override
+  String get docPending => 'На проверке';
+
+  @override
+  String get docApproved => 'Принят';
+
+  @override
+  String get docRejected => 'Отклонён';
+
+  @override
+  String get docMissing => 'Не загружен';
+
+  @override
+  String rejectReasonText(String reason) {
+    return 'Причина: $reason';
+  }
+
+  @override
+  String get tabOrders => 'Заказы';
+
+  @override
+  String get tabMyTrips => 'Мои рейсы';
+
+  @override
+  String get noOrders => 'Сейчас нет открытых заказов';
+
+  @override
+  String get loadingAt => 'Погрузка';
+
+  @override
+  String carsCount(String n) {
+    return 'Авто: $n';
+  }
+
+  @override
+  String freePlaces(String n) {
+    return 'Свободно мест: $n';
+  }
+
+  @override
+  String get onlyReserve => 'Мест нет — только резерв';
+
+  @override
+  String get ratePerCar => 'Ставка за авто';
+
+  @override
+  String get deposit => 'Залог';
+
+  @override
+  String reserveCount(String n) {
+    return 'В резерве: $n';
+  }
+
+  @override
+  String get transit => 'Транзит';
+
+  @override
+  String get bookAction => 'Записаться';
+
+  @override
+  String get joinReserve => 'Встать в резерв';
+
+  @override
+  String get completeVerification =>
+      'Пройдите проверку документов, чтобы записываться на заказы';
+
+  @override
+  String bookingTitle(String number) {
+    return 'Запись на заказ №$number';
+  }
+
+  @override
+  String holdTimer(String time) {
+    return 'Место забронировано ещё на $time';
+  }
+
+  @override
+  String payDeposit(String amount) {
+    return 'Переведите залог $amount и загрузите чек';
+  }
+
+  @override
+  String get paymentDetails => 'Реквизиты для перевода';
+
+  @override
+  String get uploadReceipt => 'Загрузить чек';
+
+  @override
+  String get replaceReceipt => 'Заменить чек';
+
+  @override
+  String get receiptOnReview => 'Чек на проверке у диспетчера';
+
+  @override
+  String queueNo(String n) {
+    return 'Вы №$n в очереди';
+  }
+
+  @override
+  String reserveNo(String n) {
+    return 'Вы №$n в резерве';
+  }
+
+  @override
+  String get reserveOfferTitle => 'Вам предложено место!';
+
+  @override
+  String offerTimer(String time) {
+    return 'Оплатите залог в течение $time';
+  }
+
+  @override
+  String get cancelBooking => 'Отменить запись';
+
+  @override
+  String get leaveReserve => 'Выйти из резерва';
+
+  @override
+  String get cancelConfirmTitle => 'Отменить запись?';
+
+  @override
+  String cancelRefundYes(String deadline) {
+    return 'Залог вернётся: бесплатная отмена до $deadline.';
+  }
+
+  @override
+  String cancelRefundNo(String deadline) {
+    return 'Залог не вернётся: бесплатная отмена была возможна до $deadline.';
+  }
+
+  @override
+  String get cancelNoDeposit => 'Залог ещё не внесён — отмена без последствий.';
+
+  @override
+  String freeCancelUntil(String deadline) {
+    return 'Бесплатная отмена до $deadline';
+  }
+
+  @override
+  String get bkHold => 'Бронь';
+
+  @override
+  String get bkOnReview => 'Чек на проверке';
+
+  @override
+  String get bkConfirmed => 'В очереди';
+
+  @override
+  String get bkCompleted => 'Завершено';
+
+  @override
+  String get bkRejected => 'Чек отклонён';
+
+  @override
+  String get bkExpired => 'Бронь истекла';
+
+  @override
+  String get bkCancelledByDriver => 'Отменено вами';
+
+  @override
+  String get bkCancelledByCompany => 'Отменено компанией';
+
+  @override
+  String get bkNoShow => 'Неявка';
+
+  @override
+  String get bkReserve => 'Резерв';
+
+  @override
+  String get bkReserveOffered => 'Предложено место';
+
+  @override
+  String get bkOfferExpired => 'Предложение истекло';
+
+  @override
+  String get bkReserveLeft => 'Вне резерва';
+
+  @override
+  String get depPending => 'На проверке';
+
+  @override
+  String get depConfirmed => 'Внесён';
+
+  @override
+  String get depToRefund => 'К возврату';
+
+  @override
+  String get depRefunded => 'Возвращён';
+
+  @override
+  String get depForfeited => 'Удержан';
+
+  @override
+  String get depSettled => 'Зачтён в выплату';
+
+  @override
+  String get depRejected => 'Отклонён';
+
+  @override
+  String tripTitle(String number) {
+    return 'Рейс · заказ №$number';
+  }
+
+  @override
+  String get cars => 'Авто';
+
+  @override
+  String get carDocuments => 'Документы на авто';
+
+  @override
+  String get noCarsYet => 'Авто ещё не распределены';
+
+  @override
+  String get actToLoading => 'Еду на погрузку';
+
+  @override
+  String get actAtLoading => 'Я на погрузке';
+
+  @override
+  String get actLoaded => 'Погружен — снять видео';
+
+  @override
+  String get actArrived => 'Прибыл на выгрузку';
+
+  @override
+  String get actUnloaded => 'Выгружен — снять видео';
+
+  @override
+  String get actBorder => 'Граница пройдена';
+
+  @override
+  String get chooseCountry => 'В какую страну въехали?';
+
+  @override
+  String get trackingOn => 'Геолокация передаётся';
+
+  @override
+  String get trackingOff => 'Геолокация не передаётся';
+
+  @override
+  String pendingSync(String n) {
+    return 'Ждут отправки: $n';
+  }
+
+  @override
+  String get allSynced => 'Всё отправлено';
+
+  @override
+  String get locationPermissionNeeded =>
+      'Разрешите доступ к геолокации «Всегда» — иначе клиент не увидит автовоз на карте';
+
+  @override
+  String get batteryHint =>
+      'Отключите экономию батареи для приложения (Xiaomi, Huawei, Samsung), иначе телефон может остановить трекинг';
+
+  @override
+  String get openSettings => 'Открыть настройки';
+
+  @override
+  String get recordVideo => 'Видеофиксация';
+
+  @override
+  String recording(String s) {
+    return 'Запись: $s с';
+  }
+
+  @override
+  String get videoHint => 'Снимите весь автовоз с авто — до 15 секунд';
+
+  @override
+  String get startRecording => 'Начать запись';
+
+  @override
+  String get stopRecording => 'Остановить';
+
+  @override
+  String get retake => 'Переснять';
+
+  @override
+  String get useVideo => 'Отправить видео';
+
+  @override
+  String get mobileOnly => 'Эта функция доступна в мобильном приложении';
+
+  @override
+  String get callDispatcher => 'Позвонить диспетчеру';
+
+  @override
+  String get tsFormed => 'Сформирован';
+
+  @override
+  String get tsToLoading => 'Едет на погрузку';
+
+  @override
+  String get tsAtLoading => 'На погрузке';
+
+  @override
+  String get tsInTransit => 'В пути';
+
+  @override
+  String get tsArrived => 'Прибыл';
+
+  @override
+  String get tsUnloaded => 'Выгружен';
+
+  @override
+  String get tsDisputed => 'Спор';
+
+  @override
+  String get tsClosed => 'Закрыт';
+
+  @override
+  String get tsCancelled => 'Отменён';
+
+  @override
+  String get finance => 'Финансы';
+
+  @override
+  String get rate => 'Ставка';
+
+  @override
+  String get toPay => 'К выплате';
+
+  @override
+  String get payoutToPay => 'Ожидает выплаты';
+
+  @override
+  String get payoutPaid => 'Выплачено';
+
+  @override
+  String get myOrders => 'Мои заказы';
+
+  @override
+  String orderTitle(String number) {
+    return 'Заказ №$number';
+  }
+
+  @override
+  String get delivered => 'Доставлено';
+
+  @override
+  String get inTransitCount => 'В пути';
+
+  @override
+  String get trucks => 'Автовозы';
+
+  @override
+  String updatedAgo(String ago) {
+    return 'Обновлено $ago';
+  }
+
+  @override
+  String get noPosition => 'Нет данных о местоположении';
+
+  @override
+  String get timeline => 'Хронология';
+
+  @override
+  String get videos => 'Видео';
+
+  @override
+  String get loadingVideo => 'Видео погрузки';
+
+  @override
+  String get unloadingVideo => 'Видео выгрузки';
+
+  @override
+  String get disputePhoto => 'Фото претензии';
+
+  @override
+  String get acceptTrip => 'Принять рейс';
+
+  @override
+  String get rejectTrip => 'Отклонить';
+
+  @override
+  String get rejectHint => 'Опишите проблему';
+
+  @override
+  String get addPhotos => 'Добавить фото';
+
+  @override
+  String get acceptConfirm =>
+      'Подтвердите, что все авто получены без претензий';
+
+  @override
+  String get waitingAcceptance => 'Ждёт вашей приёмки';
+
+  @override
+  String get decisionAccepted => 'Принято';
+
+  @override
+  String get decisionRejected => 'Отклонено';
+
+  @override
+  String get driver => 'Водитель';
+
+  @override
+  String get truck => 'Автовоз';
+
+  @override
+  String minutesAgo(String n) {
+    return '$n мин назад';
+  }
+
+  @override
+  String hoursAgo(String n) {
+    return '$n ч назад';
+  }
+
+  @override
+  String daysAgo(String n) {
+    return '$n дн назад';
+  }
+
+  @override
+  String get justNow => 'только что';
+
+  @override
+  String borderEvent(String country) {
+    return 'Граница: $country';
+  }
+
+  @override
+  String get osDraft => 'Черновик';
+
+  @override
+  String get osPublished => 'Идёт запись';
+
+  @override
+  String get osStaffed => 'Укомплектован';
+
+  @override
+  String get osInProgress => 'В работе';
+
+  @override
+  String get osCompleted => 'Завершён';
+
+  @override
+  String get osCancelled => 'Отменён';
+
+  @override
+  String get dashboard => 'Сводка';
+
+  @override
+  String get drivers => 'Водители';
+
+  @override
+  String get clients => 'Клиенты';
+
+  @override
+  String get orders => 'Заказы';
+
+  @override
+  String get monitoring => 'Мониторинг';
+
+  @override
+  String get disputes => 'Споры';
+
+  @override
+  String get deposits => 'Залоги';
+
+  @override
+  String get payouts => 'Выплаты';
+
+  @override
+  String get admin => 'Администрирование';
+
+  @override
+  String get audit => 'Журнал действий';
+
+  @override
+  String get dashDriversPending => 'Водители на проверке';
+
+  @override
+  String get dashReceipts => 'Чеки на проверке';
+
+  @override
+  String get dashDisputes => 'Открытые споры';
+
+  @override
+  String get dashAwaiting => 'Ждут приёмки клиентом';
+
+  @override
+  String get dashRefunds => 'Залоги к возврату';
+
+  @override
+  String get dashPayouts => 'Выплаты к выполнению';
+
+  @override
+  String get dashActiveTrips => 'Активные рейсы';
+
+  @override
+  String get dashStale => 'Нет данных более 2 ч';
+
+  @override
+  String get dashOpenOrders => 'Открытые заказы';
+
+  @override
+  String get approve => 'Принять';
+
+  @override
+  String get reject => 'Отклонить';
+
+  @override
+  String get block => 'Заблокировать';
+
+  @override
+  String get unblock => 'Разблокировать';
+
+  @override
+  String get blocked => 'Заблокирован';
+
+  @override
+  String get enterReason => 'Укажите причину';
+
+  @override
+  String get newClient => 'Новый клиент';
+
+  @override
+  String get companyName => 'Компания';
+
+  @override
+  String get contactName => 'Контактное лицо';
+
+  @override
+  String get addClientUser => 'Добавить пользователя клиента';
+
+  @override
+  String get newOrder => 'Новый заказ';
+
+  @override
+  String get client => 'Клиент';
+
+  @override
+  String get origin => 'Пункт погрузки';
+
+  @override
+  String get destination => 'Пункт выгрузки';
+
+  @override
+  String get transitCountries => 'Страны транзита (коды через запятую: UZ, TM)';
+
+  @override
+  String get loadingDate => 'Дата и время погрузки';
+
+  @override
+  String get notes => 'Примечание';
+
+  @override
+  String get publish => 'Опубликовать';
+
+  @override
+  String get unpublish => 'Снять с публикации';
+
+  @override
+  String get cancelOrder => 'Отменить заказ';
+
+  @override
+  String get reschedule => 'Перенести дату';
+
+  @override
+  String get importExcel => 'Импорт из Excel';
+
+  @override
+  String get downloadTemplate => 'Шаблон Excel';
+
+  @override
+  String get addCar => 'Добавить авто';
+
+  @override
+  String get vin => 'VIN';
+
+  @override
+  String get make => 'Марка';
+
+  @override
+  String get model => 'Модель';
+
+  @override
+  String get year => 'Год';
+
+  @override
+  String get color => 'Цвет';
+
+  @override
+  String importPreview(String bad, String ok) {
+    return 'Строк: $ok, с ошибками: $bad';
+  }
+
+  @override
+  String importDone(String n) {
+    return 'Импортировано авто: $n';
+  }
+
+  @override
+  String get uploadDocs => 'Загрузить документы';
+
+  @override
+  String get bulkDocsHint =>
+      'Можно выбрать много файлов сразу: если имя файла начинается с VIN, он привяжется к авто автоматически';
+
+  @override
+  String unmatchedFiles(String files) {
+    return 'Не удалось привязать: $files';
+  }
+
+  @override
+  String get tabCars => 'Авто';
+
+  @override
+  String get tabQueue => 'Очередь';
+
+  @override
+  String get tabTrips => 'Рейсы';
+
+  @override
+  String get reserve => 'Резерв';
+
+  @override
+  String get receipt => 'Чек';
+
+  @override
+  String get confirmReceipt => 'Подтвердить залог';
+
+  @override
+  String get rejectReceipt => 'Отклонить чек';
+
+  @override
+  String get removeBooking => 'Снять с заказа';
+
+  @override
+  String get moveUp => 'Выше';
+
+  @override
+  String get moveDown => 'Ниже';
+
+  @override
+  String get moveCar => 'Переместить в рейс';
+
+  @override
+  String get manualMode => 'Ручное распределение';
+
+  @override
+  String get resetDistribution => 'Вернуть авто-распределение';
+
+  @override
+  String unassignedCars(String n) {
+    return 'Не распределено авто: $n';
+  }
+
+  @override
+  String get markNoShow => 'Неявка';
+
+  @override
+  String get manualStatus => 'Сменить статус вручную';
+
+  @override
+  String get closeTrip => 'Закрыть рейс';
+
+  @override
+  String get resolution => 'Решение по спору';
+
+  @override
+  String get tripRate => 'Ставка рейса';
+
+  @override
+  String get markRefunded => 'Отметить возврат';
+
+  @override
+  String get markPaid => 'Отметить выплату';
+
+  @override
+  String get exportPdf => 'PDF-отчёт';
+
+  @override
+  String get exportExcel => 'Выгрузить в Excel';
+
+  @override
+  String get documentTypes => 'Типы документов';
+
+  @override
+  String get locations => 'Пункты';
+
+  @override
+  String get staffUsers => 'Сотрудники';
+
+  @override
+  String get inviteStaff => 'Пригласить сотрудника';
+
+  @override
+  String get settingDeposit => 'Залог по умолчанию, ₸';
+
+  @override
+  String get settingFreeCancel => 'Бесплатная отмена, часов до погрузки';
+
+  @override
+  String get settingHold => 'Бронь места, минут';
+
+  @override
+  String get settingReserve => 'Ответ резервиста, часов';
+
+  @override
+  String get settingPayment => 'Реквизиты для оплаты залога';
+
+  @override
+  String get settingRetention => 'Хранение видео, месяцев';
+
+  @override
+  String get settingDispatcherPhone => 'Телефон диспетчера для водителей';
+
+  @override
+  String get nameRu => 'Название (RU)';
+
+  @override
+  String get nameKk => 'Название (KZ)';
+
+  @override
+  String get nameEn => 'Название (EN)';
+
+  @override
+  String get nameFa => 'Название (FA)';
+
+  @override
+  String get countryCode => 'Страна (код ISO)';
+
+  @override
+  String get latitude => 'Широта';
+
+  @override
+  String get longitude => 'Долгота';
+
+  @override
+  String get hasExpiry => 'Есть срок действия';
+
+  @override
+  String get requiredDoc => 'Обязательный';
+
+  @override
+  String get appliesTo => 'Относится к';
+
+  @override
+  String get pages => 'Фото / страниц';
+
+  @override
+  String get reportTrip => 'Отчёт по рейсу';
+
+  @override
+  String get reportOrder => 'Отчёт по заказу';
+
+  @override
+  String generatedAt(String date) {
+    return 'Сформирован $date';
+  }
+
+  @override
+  String get route => 'Маршрут';
+
+  @override
+  String get all => 'Все';
+
+  @override
+  String get action => 'Действие';
+
+  @override
+  String get user => 'Пользователь';
+
+  @override
+  String get when => 'Когда';
+
+  @override
+  String get closedByDispatcher => 'Закрыт диспетчером';
+
+  @override
+  String get track => 'Трек';
+
+  @override
+  String countPoints(String n) {
+    return 'Точек: $n';
+  }
+
+  @override
+  String get queueEmpty => 'Пока никто не записался';
+
+  @override
+  String get driverDocs => 'Документы водителя';
+
+  @override
+  String get sum => 'Сумма';
+
+  @override
+  String get noTrip => 'Рейс ещё не сформирован';
+
+  @override
+  String get pickFile => 'Выбрать файл';
+
+  @override
+  String get staleBadge => 'Нет данных';
+
+  @override
+  String get battery => 'Батарея';
+
+  @override
+  String get selectRole => 'Роль';
+
+  @override
+  String get errNotAllowed => 'Недостаточно прав';
+
+  @override
+  String get errNotEligible => 'Сначала пройдите проверку документов';
+
+  @override
+  String get errNoCapacity => 'Мест больше нет — можно встать в резерв';
+
+  @override
+  String get errAlreadyEngaged => 'У вас уже есть активная запись или рейс';
+
+  @override
+  String get errOrderNotOpen => 'Запись на этот заказ закрыта';
+
+  @override
+  String get errLoadingPassed => 'Время погрузки уже прошло';
+
+  @override
+  String get errHasCapacity => 'Есть свободные места — запишитесь напрямую';
+
+  @override
+  String get errBookingExpired => 'Время брони истекло';
+
+  @override
+  String get errInvalidPath => 'Ошибка загрузки файла';
+
+  @override
+  String get errInvalidState => 'Действие недоступно в текущем статусе';
+
+  @override
+  String get errInvalidTransition => 'Нельзя пропускать шаги';
+
+  @override
+  String get errVideoRequired => 'Сначала снимите видео';
+
+  @override
+  String get errVideoTooLong => 'Видео длиннее 15 секунд';
+
+  @override
+  String get errNoCars => 'В рейсе нет авто';
+
+  @override
+  String get errTripInProgress => 'Рейс уже начат — обратитесь к диспетчеру';
+
+  @override
+  String get errTripCancelled => 'Рейс отменён';
+
+  @override
+  String get errCommentRequired => 'Нужен комментарий';
+
+  @override
+  String get errReasonRequired => 'Укажите причину';
+
+  @override
+  String get errPhoneTaken => 'Этот номер уже зарегистрирован';
+
+  @override
+  String get errInvalidPhone => 'Неверный номер телефона';
+
+  @override
+  String get errCapacityExceeded => 'В автовозе нет свободного места';
+
+  @override
+  String get errCarLocked => 'Авто уже погружено — менять нельзя';
+
+  @override
+  String get errInvalidTrip => 'Неверный рейс';
+
+  @override
+  String get errHasBookings => 'В заказе есть активные записи';
+
+  @override
+  String get errOrderClosed => 'Заказ закрыт';
+
+  @override
+  String get errOrderLockedFields =>
+      'Эти поля меняются только через «Перенести дату» / отмену';
+
+  @override
+  String get errTermsRequired => 'Нужно принять оферту';
+
+  @override
+  String get errDocExpired => 'Срок документа уже истёк';
+
+  @override
+  String get errValidation => 'Проверьте заполнение полей';
+
+  @override
+  String get errNotFound => 'Не найдено';
+
+  @override
+  String get errNetwork =>
+      'Нет связи. Попробуйте позже — данные рейса отправятся сами';
+
+  @override
+  String get errTrackingInactive => 'Трекинг для рейса не активен';
+
+  @override
+  String get errInvalidList => 'Список изменился, обновите страницу';
+
+  @override
+  String get errUseRpc => 'Действие выполняется отдельной кнопкой';
+
+  @override
+  String get history => 'История';
+
+  @override
+  String get bkCancelledByDriverStaff => 'Отменено водителем';
+
+  @override
+  String holdUntil(String time) {
+    return 'Бронь до $time';
+  }
+
+  @override
+  String offerUntil(String time) {
+    return 'Предложение действует до $time';
+  }
+
+  @override
+  String get tabStaffLogin => 'Клиент / сотрудник';
+
+  @override
+  String get emailLabel => 'Email';
+
+  @override
+  String get passwordLabel => 'Пароль';
+
+  @override
+  String get passwordRepeat => 'Повторите пароль';
+
+  @override
+  String get firstLoginOrForgot => 'Первый вход или забыли пароль';
+
+  @override
+  String get sendCodeEmail => 'Отправить код на почту';
+
+  @override
+  String codeSentEmail(String email) {
+    return 'Код отправлен на $email. Если письма нет, проверьте папку «Спам».';
+  }
+
+  @override
+  String get codeFromEmail => 'Код из письма';
+
+  @override
+  String get newPassword => 'Новый пароль (минимум 8 символов)';
+
+  @override
+  String get setPasswordAndLogin => 'Сохранить пароль и войти';
+
+  @override
+  String get passwordsMismatch => 'Пароли не совпадают';
+
+  @override
+  String get passwordTooShort => 'Минимум 8 символов';
+
+  @override
+  String get invalidCredentials => 'Неверный email или пароль';
+
+  @override
+  String inviteSent(String email) {
+    return 'Код для входа отправлен на $email';
+  }
+
+  @override
+  String get staffLoginHint =>
+      'Аккаунт создаёт диспетчер. Код для первого входа придёт на вашу почту.';
+
+  @override
+  String get sendLoginCode => 'Отправить код входа';
+
+  @override
+  String get contactPhoneOptional => 'Телефон для связи (необязательно)';
+
+  @override
+  String get errInvalidEmail => 'Неверный email';
+
+  @override
+  String get errEmailTaken => 'Этот email уже используется';
+
+  @override
+  String get dashEmptyTrips => 'Автовозы без авто';
+
+  @override
+  String get noCarsWarning => 'Нет авто — снимите водителя с возвратом залога';
+
+  @override
+  String get freePlacesLabel => 'Свободно мест';
+
+  @override
+  String get queueNoLabel => 'Номер в очереди';
+
+  @override
+  String get unassignedLabel => 'Не распределено';
+
+  @override
+  String get verificationStatus => 'Проверка документов';
+}

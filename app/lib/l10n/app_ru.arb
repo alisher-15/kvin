@@ -1,0 +1,632 @@
+{
+  "@@locale": "ru",
+  "appTitle": "Avtovoz",
+  "save": "Сохранить",
+  "cancel": "Отмена",
+  "close": "Закрыть",
+  "confirm": "Подтвердить",
+  "retry": "Повторить",
+  "next": "Далее",
+  "done": "Готово",
+  "edit": "Изменить",
+  "delete": "Удалить",
+  "add": "Добавить",
+  "search": "Поиск",
+  "refresh": "Обновить",
+  "yes": "Да",
+  "no": "Нет",
+  "loading": "Загрузка…",
+  "errorGeneric": "Что-то пошло не так",
+  "noData": "Пока пусто",
+  "required": "Обязательное поле",
+  "language": "Язык",
+  "logout": "Выйти",
+  "notifications": "Уведомления",
+  "markAllRead": "Прочитать все",
+  "call": "Позвонить",
+  "open": "Открыть",
+  "details": "Подробнее",
+  "comment": "Комментарий",
+  "reason": "Причина",
+  "status": "Статус",
+  "total": "Итого",
+  "phone": "Телефон",
+  "settings": "Настройки",
+  "copy": "Скопировать",
+  "copied": "Скопировано",
+  "saved": "Сохранено",
+  "filterAll": "Все",
+  "profile": "Профиль",
+  "download": "Скачать",
+  "loginTitle": "Вход",
+  "loginSubtitle": "Перевозка автомобилей автовозами",
+  "phoneLabel": "Номер телефона",
+  "sendCode": "Получить код",
+  "codeSentTo": "Код отправлен на {phone}",
+  "@codeSentTo": {
+    "placeholders": {
+      "phone": {
+        "type": "String"
+      }
+    }
+  },
+  "codeLabel": "Код из SMS",
+  "signIn": "Войти",
+  "changePhone": "Изменить номер",
+  "resendCode": "Отправить код ещё раз",
+  "invalidCode": "Неверный или устаревший код",
+  "blockedTitle": "Доступ заблокирован",
+  "blockedText": "Ваш аккаунт заблокирован. Свяжитесь с диспетчером.",
+  "roleDriver": "Водитель",
+  "roleClient": "Клиент",
+  "roleDispatcher": "Диспетчер",
+  "roleAdmin": "Администратор",
+  "onboardingTitle": "Регистрация водителя",
+  "stepProfile": "Профиль",
+  "stepTruck": "Автовоз",
+  "stepDocuments": "Документы",
+  "fullName": "ФИО",
+  "citizenship": "Гражданство",
+  "extraContact": "Доп. контакт (WhatsApp / Telegram)",
+  "acceptTerms": "Я принимаю публичную оферту (включая правила залога) и даю согласие на обработку персональных данных",
+  "tractorPlate": "Госномер тягача",
+  "trailerPlate": "Госномер прицепа",
+  "truckModel": "Марка / модель",
+  "capacity": "Вместимость, авто",
+  "documentsHint": "Сфотографируйте каждый документ. Диспетчер проверит их, обычно в течение дня.",
+  "takePhoto": "Камера",
+  "fromGallery": "Галерея / файл",
+  "expiresAt": "Действует до",
+  "docPages": "Фото: {n}",
+  "@docPages": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "submit": "Отправить",
+  "verifIncomplete": "Заполните профиль, автовоз и все документы",
+  "verifPending": "Документы на проверке",
+  "verifRejected": "Есть отклонённые документы",
+  "verifExpired": "Истёк срок документа",
+  "verifVerified": "Проверен",
+  "docPending": "На проверке",
+  "docApproved": "Принят",
+  "docRejected": "Отклонён",
+  "docMissing": "Не загружен",
+  "rejectReasonText": "Причина: {reason}",
+  "@rejectReasonText": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "tabOrders": "Заказы",
+  "tabMyTrips": "Мои рейсы",
+  "noOrders": "Сейчас нет открытых заказов",
+  "loadingAt": "Погрузка",
+  "carsCount": "Авто: {n}",
+  "@carsCount": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "freePlaces": "Свободно мест: {n}",
+  "@freePlaces": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "onlyReserve": "Мест нет — только резерв",
+  "ratePerCar": "Ставка за авто",
+  "deposit": "Залог",
+  "reserveCount": "В резерве: {n}",
+  "@reserveCount": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "transit": "Транзит",
+  "bookAction": "Записаться",
+  "joinReserve": "Встать в резерв",
+  "completeVerification": "Пройдите проверку документов, чтобы записываться на заказы",
+  "bookingTitle": "Запись на заказ №{number}",
+  "@bookingTitle": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "holdTimer": "Место забронировано ещё на {time}",
+  "@holdTimer": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "payDeposit": "Переведите залог {amount} и загрузите чек",
+  "@payDeposit": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "paymentDetails": "Реквизиты для перевода",
+  "uploadReceipt": "Загрузить чек",
+  "replaceReceipt": "Заменить чек",
+  "receiptOnReview": "Чек на проверке у диспетчера",
+  "queueNo": "Вы №{n} в очереди",
+  "@queueNo": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "reserveNo": "Вы №{n} в резерве",
+  "@reserveNo": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "reserveOfferTitle": "Вам предложено место!",
+  "offerTimer": "Оплатите залог в течение {time}",
+  "@offerTimer": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "cancelBooking": "Отменить запись",
+  "leaveReserve": "Выйти из резерва",
+  "cancelConfirmTitle": "Отменить запись?",
+  "cancelRefundYes": "Залог вернётся: бесплатная отмена до {deadline}.",
+  "@cancelRefundYes": {
+    "placeholders": {
+      "deadline": {
+        "type": "String"
+      }
+    }
+  },
+  "cancelRefundNo": "Залог не вернётся: бесплатная отмена была возможна до {deadline}.",
+  "@cancelRefundNo": {
+    "placeholders": {
+      "deadline": {
+        "type": "String"
+      }
+    }
+  },
+  "cancelNoDeposit": "Залог ещё не внесён — отмена без последствий.",
+  "freeCancelUntil": "Бесплатная отмена до {deadline}",
+  "@freeCancelUntil": {
+    "placeholders": {
+      "deadline": {
+        "type": "String"
+      }
+    }
+  },
+  "bkHold": "Бронь",
+  "bkOnReview": "Чек на проверке",
+  "bkConfirmed": "В очереди",
+  "bkCompleted": "Завершено",
+  "bkRejected": "Чек отклонён",
+  "bkExpired": "Бронь истекла",
+  "bkCancelledByDriver": "Отменено вами",
+  "bkCancelledByCompany": "Отменено компанией",
+  "bkNoShow": "Неявка",
+  "bkReserve": "Резерв",
+  "bkReserveOffered": "Предложено место",
+  "bkOfferExpired": "Предложение истекло",
+  "bkReserveLeft": "Вне резерва",
+  "depPending": "На проверке",
+  "depConfirmed": "Внесён",
+  "depToRefund": "К возврату",
+  "depRefunded": "Возвращён",
+  "depForfeited": "Удержан",
+  "depSettled": "Зачтён в выплату",
+  "depRejected": "Отклонён",
+  "tripTitle": "Рейс · заказ №{number}",
+  "@tripTitle": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "cars": "Авто",
+  "carDocuments": "Документы на авто",
+  "noCarsYet": "Авто ещё не распределены",
+  "actToLoading": "Еду на погрузку",
+  "actAtLoading": "Я на погрузке",
+  "actLoaded": "Погружен — снять видео",
+  "actArrived": "Прибыл на выгрузку",
+  "actUnloaded": "Выгружен — снять видео",
+  "actBorder": "Граница пройдена",
+  "chooseCountry": "В какую страну въехали?",
+  "trackingOn": "Геолокация передаётся",
+  "trackingOff": "Геолокация не передаётся",
+  "pendingSync": "Ждут отправки: {n}",
+  "@pendingSync": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "allSynced": "Всё отправлено",
+  "locationPermissionNeeded": "Разрешите доступ к геолокации «Всегда» — иначе клиент не увидит автовоз на карте",
+  "batteryHint": "Отключите экономию батареи для приложения (Xiaomi, Huawei, Samsung), иначе телефон может остановить трекинг",
+  "openSettings": "Открыть настройки",
+  "recordVideo": "Видеофиксация",
+  "recording": "Запись: {s} с",
+  "@recording": {
+    "placeholders": {
+      "s": {
+        "type": "String"
+      }
+    }
+  },
+  "videoHint": "Снимите весь автовоз с авто — до 15 секунд",
+  "startRecording": "Начать запись",
+  "stopRecording": "Остановить",
+  "retake": "Переснять",
+  "useVideo": "Отправить видео",
+  "mobileOnly": "Эта функция доступна в мобильном приложении",
+  "callDispatcher": "Позвонить диспетчеру",
+  "tsFormed": "Сформирован",
+  "tsToLoading": "Едет на погрузку",
+  "tsAtLoading": "На погрузке",
+  "tsInTransit": "В пути",
+  "tsArrived": "Прибыл",
+  "tsUnloaded": "Выгружен",
+  "tsDisputed": "Спор",
+  "tsClosed": "Закрыт",
+  "tsCancelled": "Отменён",
+  "finance": "Финансы",
+  "rate": "Ставка",
+  "toPay": "К выплате",
+  "payoutToPay": "Ожидает выплаты",
+  "payoutPaid": "Выплачено",
+  "myOrders": "Мои заказы",
+  "orderTitle": "Заказ №{number}",
+  "@orderTitle": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "delivered": "Доставлено",
+  "inTransitCount": "В пути",
+  "trucks": "Автовозы",
+  "updatedAgo": "Обновлено {ago}",
+  "@updatedAgo": {
+    "placeholders": {
+      "ago": {
+        "type": "String"
+      }
+    }
+  },
+  "noPosition": "Нет данных о местоположении",
+  "timeline": "Хронология",
+  "videos": "Видео",
+  "loadingVideo": "Видео погрузки",
+  "unloadingVideo": "Видео выгрузки",
+  "disputePhoto": "Фото претензии",
+  "acceptTrip": "Принять рейс",
+  "rejectTrip": "Отклонить",
+  "rejectHint": "Опишите проблему",
+  "addPhotos": "Добавить фото",
+  "acceptConfirm": "Подтвердите, что все авто получены без претензий",
+  "waitingAcceptance": "Ждёт вашей приёмки",
+  "decisionAccepted": "Принято",
+  "decisionRejected": "Отклонено",
+  "driver": "Водитель",
+  "truck": "Автовоз",
+  "minutesAgo": "{n} мин назад",
+  "@minutesAgo": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "hoursAgo": "{n} ч назад",
+  "@hoursAgo": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "daysAgo": "{n} дн назад",
+  "@daysAgo": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "justNow": "только что",
+  "borderEvent": "Граница: {country}",
+  "@borderEvent": {
+    "placeholders": {
+      "country": {
+        "type": "String"
+      }
+    }
+  },
+  "osDraft": "Черновик",
+  "osPublished": "Идёт запись",
+  "osStaffed": "Укомплектован",
+  "osInProgress": "В работе",
+  "osCompleted": "Завершён",
+  "osCancelled": "Отменён",
+  "dashboard": "Сводка",
+  "drivers": "Водители",
+  "clients": "Клиенты",
+  "orders": "Заказы",
+  "monitoring": "Мониторинг",
+  "disputes": "Споры",
+  "deposits": "Залоги",
+  "payouts": "Выплаты",
+  "admin": "Администрирование",
+  "audit": "Журнал действий",
+  "dashDriversPending": "Водители на проверке",
+  "dashReceipts": "Чеки на проверке",
+  "dashDisputes": "Открытые споры",
+  "dashAwaiting": "Ждут приёмки клиентом",
+  "dashRefunds": "Залоги к возврату",
+  "dashPayouts": "Выплаты к выполнению",
+  "dashActiveTrips": "Активные рейсы",
+  "dashStale": "Нет данных более 2 ч",
+  "dashOpenOrders": "Открытые заказы",
+  "approve": "Принять",
+  "reject": "Отклонить",
+  "block": "Заблокировать",
+  "unblock": "Разблокировать",
+  "blocked": "Заблокирован",
+  "enterReason": "Укажите причину",
+  "newClient": "Новый клиент",
+  "companyName": "Компания",
+  "contactName": "Контактное лицо",
+  "addClientUser": "Добавить пользователя клиента",
+  "newOrder": "Новый заказ",
+  "client": "Клиент",
+  "origin": "Пункт погрузки",
+  "destination": "Пункт выгрузки",
+  "transitCountries": "Страны транзита (коды через запятую: UZ, TM)",
+  "loadingDate": "Дата и время погрузки",
+  "notes": "Примечание",
+  "publish": "Опубликовать",
+  "unpublish": "Снять с публикации",
+  "cancelOrder": "Отменить заказ",
+  "reschedule": "Перенести дату",
+  "importExcel": "Импорт из Excel",
+  "downloadTemplate": "Шаблон Excel",
+  "addCar": "Добавить авто",
+  "vin": "VIN",
+  "make": "Марка",
+  "model": "Модель",
+  "year": "Год",
+  "color": "Цвет",
+  "importPreview": "Строк: {ok}, с ошибками: {bad}",
+  "@importPreview": {
+    "placeholders": {
+      "bad": {
+        "type": "String"
+      },
+      "ok": {
+        "type": "String"
+      }
+    }
+  },
+  "importDone": "Импортировано авто: {n}",
+  "@importDone": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "uploadDocs": "Загрузить документы",
+  "bulkDocsHint": "Можно выбрать много файлов сразу: если имя файла начинается с VIN, он привяжется к авто автоматически",
+  "unmatchedFiles": "Не удалось привязать: {files}",
+  "@unmatchedFiles": {
+    "placeholders": {
+      "files": {
+        "type": "String"
+      }
+    }
+  },
+  "tabCars": "Авто",
+  "tabQueue": "Очередь",
+  "tabTrips": "Рейсы",
+  "reserve": "Резерв",
+  "receipt": "Чек",
+  "confirmReceipt": "Подтвердить залог",
+  "rejectReceipt": "Отклонить чек",
+  "removeBooking": "Снять с заказа",
+  "moveUp": "Выше",
+  "moveDown": "Ниже",
+  "moveCar": "Переместить в рейс",
+  "manualMode": "Ручное распределение",
+  "resetDistribution": "Вернуть авто-распределение",
+  "unassignedCars": "Не распределено авто: {n}",
+  "@unassignedCars": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "markNoShow": "Неявка",
+  "manualStatus": "Сменить статус вручную",
+  "closeTrip": "Закрыть рейс",
+  "resolution": "Решение по спору",
+  "tripRate": "Ставка рейса",
+  "markRefunded": "Отметить возврат",
+  "markPaid": "Отметить выплату",
+  "exportPdf": "PDF-отчёт",
+  "exportExcel": "Выгрузить в Excel",
+  "documentTypes": "Типы документов",
+  "locations": "Пункты",
+  "staffUsers": "Сотрудники",
+  "inviteStaff": "Пригласить сотрудника",
+  "settingDeposit": "Залог по умолчанию, ₸",
+  "settingFreeCancel": "Бесплатная отмена, часов до погрузки",
+  "settingHold": "Бронь места, минут",
+  "settingReserve": "Ответ резервиста, часов",
+  "settingPayment": "Реквизиты для оплаты залога",
+  "settingRetention": "Хранение видео, месяцев",
+  "settingDispatcherPhone": "Телефон диспетчера для водителей",
+  "nameRu": "Название (RU)",
+  "nameKk": "Название (KZ)",
+  "nameEn": "Название (EN)",
+  "nameFa": "Название (FA)",
+  "countryCode": "Страна (код ISO)",
+  "latitude": "Широта",
+  "longitude": "Долгота",
+  "hasExpiry": "Есть срок действия",
+  "requiredDoc": "Обязательный",
+  "appliesTo": "Относится к",
+  "pages": "Фото / страниц",
+  "reportTrip": "Отчёт по рейсу",
+  "reportOrder": "Отчёт по заказу",
+  "generatedAt": "Сформирован {date}",
+  "@generatedAt": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "route": "Маршрут",
+  "all": "Все",
+  "action": "Действие",
+  "user": "Пользователь",
+  "when": "Когда",
+  "closedByDispatcher": "Закрыт диспетчером",
+  "track": "Трек",
+  "countPoints": "Точек: {n}",
+  "@countPoints": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "queueEmpty": "Пока никто не записался",
+  "driverDocs": "Документы водителя",
+  "sum": "Сумма",
+  "noTrip": "Рейс ещё не сформирован",
+  "pickFile": "Выбрать файл",
+  "staleBadge": "Нет данных",
+  "battery": "Батарея",
+  "selectRole": "Роль",
+  "errNotAllowed": "Недостаточно прав",
+  "errNotEligible": "Сначала пройдите проверку документов",
+  "errNoCapacity": "Мест больше нет — можно встать в резерв",
+  "errAlreadyEngaged": "У вас уже есть активная запись или рейс",
+  "errOrderNotOpen": "Запись на этот заказ закрыта",
+  "errLoadingPassed": "Время погрузки уже прошло",
+  "errHasCapacity": "Есть свободные места — запишитесь напрямую",
+  "errBookingExpired": "Время брони истекло",
+  "errInvalidPath": "Ошибка загрузки файла",
+  "errInvalidState": "Действие недоступно в текущем статусе",
+  "errInvalidTransition": "Нельзя пропускать шаги",
+  "errVideoRequired": "Сначала снимите видео",
+  "errVideoTooLong": "Видео длиннее 15 секунд",
+  "errNoCars": "В рейсе нет авто",
+  "errTripInProgress": "Рейс уже начат — обратитесь к диспетчеру",
+  "errTripCancelled": "Рейс отменён",
+  "errCommentRequired": "Нужен комментарий",
+  "errReasonRequired": "Укажите причину",
+  "errPhoneTaken": "Этот номер уже зарегистрирован",
+  "errInvalidPhone": "Неверный номер телефона",
+  "errCapacityExceeded": "В автовозе нет свободного места",
+  "errCarLocked": "Авто уже погружено — менять нельзя",
+  "errInvalidTrip": "Неверный рейс",
+  "errHasBookings": "В заказе есть активные записи",
+  "errOrderClosed": "Заказ закрыт",
+  "errOrderLockedFields": "Эти поля меняются только через «Перенести дату» / отмену",
+  "errTermsRequired": "Нужно принять оферту",
+  "errDocExpired": "Срок документа уже истёк",
+  "errValidation": "Проверьте заполнение полей",
+  "errNotFound": "Не найдено",
+  "errNetwork": "Нет связи. Попробуйте позже — данные рейса отправятся сами",
+  "errTrackingInactive": "Трекинг для рейса не активен",
+  "errInvalidList": "Список изменился, обновите страницу",
+  "errUseRpc": "Действие выполняется отдельной кнопкой",
+  "history": "История",
+  "bkCancelledByDriverStaff": "Отменено водителем",
+  "holdUntil": "Бронь до {time}",
+  "@holdUntil": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "offerUntil": "Предложение действует до {time}",
+  "@offerUntil": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "tabStaffLogin": "Клиент / сотрудник",
+  "emailLabel": "Email",
+  "passwordLabel": "Пароль",
+  "passwordRepeat": "Повторите пароль",
+  "firstLoginOrForgot": "Первый вход или забыли пароль",
+  "sendCodeEmail": "Отправить код на почту",
+  "codeSentEmail": "Код отправлен на {email}. Если письма нет, проверьте папку «Спам».",
+  "@codeSentEmail": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "codeFromEmail": "Код из письма",
+  "newPassword": "Новый пароль (минимум 8 символов)",
+  "setPasswordAndLogin": "Сохранить пароль и войти",
+  "passwordsMismatch": "Пароли не совпадают",
+  "passwordTooShort": "Минимум 8 символов",
+  "invalidCredentials": "Неверный email или пароль",
+  "inviteSent": "Код для входа отправлен на {email}",
+  "@inviteSent": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "staffLoginHint": "Аккаунт создаёт диспетчер. Код для первого входа придёт на вашу почту.",
+  "sendLoginCode": "Отправить код входа",
+  "contactPhoneOptional": "Телефон для связи (необязательно)",
+  "errInvalidEmail": "Неверный email",
+  "errEmailTaken": "Этот email уже используется",
+  "dashEmptyTrips": "Автовозы без авто",
+  "noCarsWarning": "Нет авто — снимите водителя с возвратом залога",
+  "freePlacesLabel": "Свободно мест",
+  "queueNoLabel": "Номер в очереди",
+  "unassignedLabel": "Не распределено",
+  "verificationStatus": "Проверка документов"
+}

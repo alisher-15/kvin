@@ -1,0 +1,35 @@
+# Runs next to the official self-hosted Supabase stack (supabase/docker/docker-compose.yml).
+#   caddy      — TLS + reverse proxy: api.<domain> -> Kong, app.<domain> -> Flutter web, tiles.<domain> -> tileserver
+#   tileserver — raster map tiles from an OpenStreetMap extract (no Google/Mapbox: works for users in Iran)
+# Usage (from infra/):  docker compose -f docker-compose.edge.yml --env-file .env up -d
+services:
+  caddy:
+    image: caddy:2.10
+    restart: unless-stopped
+    ports: ["80:80", "443:443"]
+    environment:
+      DOMAIN: ${DOMAIN}
+      ACME_EMAIL: ${ACME_EMAIL}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./web:/srv/web:ro            # output of: flutter build web --no-web-resources-cdn
+      - caddy_data:/data
+      - caddy_config:/config
+    networks: [supabase]
+
+  tileserver:
+    image: maptiler/tileserver-gl:v5.3.1
+    restart: unless-stopped
+    command: ["--file", "/data/central-asia.mbtiles", "--public_url", "https://tiles.${DOMAIN}/"]
+    volumes:
+      - ./tiles:/data
+    networks: [supabase]
+
+volumes:
+  caddy_data:
+  caddy_config:
+
+networks:
+  supabase:
+    external: true
+    name: supabase_default   # network created by the Supabase compose project

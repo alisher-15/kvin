@@ -1,0 +1,389 @@
+key,ru,kk,en,fa
+appTitle,Avtovoz,Avtovoz,Avtovoz,Avtovoz
+save,Сохранить,Сақтау,Save,ذخیره
+cancel,Отмена,Бас тарту,Cancel,انصراف
+close,Закрыть,Жабу,Close,بستن
+confirm,Подтвердить,Растау,Confirm,تأیید
+retry,Повторить,Қайталау,Retry,تلاش دوباره
+next,Далее,Келесі,Next,بعدی
+done,Готово,Дайын,Done,انجام شد
+edit,Изменить,Өзгерту,Edit,ویرایش
+delete,Удалить,Жою,Delete,حذف
+add,Добавить,Қосу,Add,افزودن
+search,Поиск,Іздеу,Search,جستجو
+refresh,Обновить,Жаңарту,Refresh,به‌روزرسانی
+yes,Да,Иә,Yes,بله
+no,Нет,Жоқ,No,خیر
+loading,Загрузка…,Жүктелуде…,Loading…,در حال بارگذاری…
+errorGeneric,Что-то пошло не так,Бірдеңе дұрыс болмады,Something went wrong,مشکلی پیش آمد
+noData,Пока пусто,Әзірге бос,Nothing here yet,هنوز موردی نیست
+required,Обязательное поле,Міндетті өріс,Required,الزامی
+language,Язык,Тіл,Language,زبان
+logout,Выйти,Шығу,Log out,خروج
+notifications,Уведомления,Хабарламалар,Notifications,اعلان‌ها
+markAllRead,Прочитать все,Барлығын оқу,Mark all as read,خواندن همه
+call,Позвонить,Қоңырау шалу,Call,تماس
+open,Открыть,Ашу,Open,باز کردن
+details,Подробнее,Толығырақ,Details,جزئیات
+comment,Комментарий,Түсініктеме,Comment,توضیح
+reason,Причина,Себеп,Reason,دلیل
+status,Статус,Мәртебе,Status,وضعیت
+total,Итого,Барлығы,Total,جمع
+phone,Телефон,Телефон,Phone,تلفن
+settings,Настройки,Баптаулар,Settings,تنظیمات
+copy,Скопировать,Көшіру,Copy,کپی
+copied,Скопировано,Көшірілді,Copied,کپی شد
+saved,Сохранено,Сақталды,Saved,ذخیره شد
+filterAll,Все,Барлығы,All,همه
+profile,Профиль,Профиль,Profile,پروفایل
+download,Скачать,Жүктеп алу,Download,دانلود
+loginTitle,Вход,Кіру,Sign in,ورود
+loginSubtitle,Перевозка автомобилей автовозами,Автокөліктерді автовоздармен тасымалдау,Car transport by car carriers,حمل خودرو با خودروبر
+phoneLabel,Номер телефона,Телефон нөмірі,Phone number,شماره تلفن
+sendCode,Получить код,Кодты алу,Get code,دریافت کد
+codeSentTo,Код отправлен на {phone},Код {phone} нөміріне жіберілді,Code sent to {phone},کد به {phone} ارسال شد
+codeLabel,Код из SMS,SMS-тегі код,SMS code,کد پیامک
+signIn,Войти,Кіру,Sign in,ورود
+changePhone,Изменить номер,Нөмірді өзгерту,Change number,تغییر شماره
+resendCode,Отправить код ещё раз,Кодты қайта жіберу,Resend code,ارسال دوباره کد
+invalidCode,Неверный или устаревший код,Код қате немесе ескірген,Invalid or expired code,کد نامعتبر یا منقضی است
+blockedTitle,Доступ заблокирован,Қолжетімділік бұғатталды,Access blocked,دسترسی مسدود شد
+blockedText,Ваш аккаунт заблокирован. Свяжитесь с диспетчером.,Аккаунтыңыз бұғатталды. Диспетчерге хабарласыңыз.,Your account is blocked. Please contact the dispatcher.,حساب شما مسدود شده است. با اپراتور تماس بگیرید.
+roleDriver,Водитель,Жүргізуші,Driver,راننده
+roleClient,Клиент,Клиент,Client,مشتری
+roleDispatcher,Диспетчер,Диспетчер,Dispatcher,اپراتور
+roleAdmin,Администратор,Әкімші,Administrator,مدیر
+onboardingTitle,Регистрация водителя,Жүргізушіні тіркеу,Driver registration,ثبت‌نام راننده
+stepProfile,Профиль,Профиль,Profile,پروفایل
+stepTruck,Автовоз,Автовоз,Car carrier,خودروبر
+stepDocuments,Документы,Құжаттар,Documents,مدارک
+fullName,ФИО,Аты-жөні,Full name,نام و نام خانوادگی
+citizenship,Гражданство,Азаматтығы,Citizenship,تابعیت
+extraContact,Доп. контакт (WhatsApp / Telegram),Қосымша байланыс (WhatsApp / Telegram),Extra contact (WhatsApp / Telegram),راه ارتباطی دیگر (واتس‌اپ / تلگرام)
+acceptTerms,Я принимаю публичную оферту (включая правила залога) и даю согласие на обработку персональных данных,Мен жария офертаны (кепіл ережелерін қоса) қабылдаймын және дербес деректерді өңдеуге келісім беремін,I accept the public offer (including deposit rules) and consent to processing of my personal data,پیشنهاد عمومی (شامل قوانین ودیعه) را می‌پذیرم و با پردازش اطلاعات شخصی‌ام موافقم
+tractorPlate,Госномер тягача,Тартқыштың мемлекеттік нөмірі,Tractor plate number,پلاک کشنده
+trailerPlate,Госномер прицепа,Тіркеменің мемлекеттік нөмірі,Trailer plate number,پلاک تریلر
+truckModel,Марка / модель,Маркасы / моделі,Make / model,برند / مدل
+capacity,"Вместимость, авто","Сыйымдылығы, көлік","Capacity, cars",ظرفیت، خودرو
+documentsHint,"Сфотографируйте каждый документ. Диспетчер проверит их, обычно в течение дня.",Әр құжатты суретке түсіріңіз. Диспетчер оларды әдетте бір күн ішінде тексереді.,Take a photo of each document. The dispatcher usually checks them within a day.,از هر مدرک عکس بگیرید. اپراتور معمولاً ظرف یک روز آن‌ها را بررسی می‌کند.
+takePhoto,Камера,Камера,Camera,دوربین
+fromGallery,Галерея / файл,Галерея / файл,Gallery / file,گالری / فایل
+expiresAt,Действует до,Жарамдылық мерзімі,Valid until,معتبر تا
+docPages,Фото: {n},Фото: {n},Photos: {n},عکس: {n}
+submit,Отправить,Жіберу,Submit,ارسال
+verifIncomplete,"Заполните профиль, автовоз и все документы","Профильді, автовозды және барлық құжаттарды толтырыңыз","Fill in profile, car carrier and all documents",پروفایل، خودروبر و همه مدارک را تکمیل کنید
+verifPending,Документы на проверке,Құжаттар тексерілуде,Documents under review,مدارک در حال بررسی
+verifRejected,Есть отклонённые документы,Қабылданбаған құжаттар бар,Some documents were rejected,برخی مدارک رد شده‌اند
+verifExpired,Истёк срок документа,Құжаттың мерзімі өтті,A document has expired,اعتبار یک مدرک تمام شده است
+verifVerified,Проверен,Тексерілді,Verified,تأیید شده
+docPending,На проверке,Тексерілуде,Under review,در حال بررسی
+docApproved,Принят,Қабылданды,Approved,تأیید شد
+docRejected,Отклонён,Қабылданбады,Rejected,رد شد
+docMissing,Не загружен,Жүктелмеген,Not uploaded,بارگذاری نشده
+rejectReasonText,Причина: {reason},Себебі: {reason},Reason: {reason},دلیل: {reason}
+tabOrders,Заказы,Тапсырыстар,Orders,سفارش‌ها
+tabMyTrips,Мои рейсы,Менің рейстерім,My trips,سفرهای من
+noOrders,Сейчас нет открытых заказов,Қазір ашық тапсырыстар жоқ,No open orders right now,در حال حاضر سفارش بازی نیست
+loadingAt,Погрузка,Тиеу,Loading,بارگیری
+carsCount,Авто: {n},Көлік: {n},Cars: {n},خودرو: {n}
+freePlaces,Свободно мест: {n},Бос орын: {n},Free places: {n},جای خالی: {n}
+onlyReserve,Мест нет — только резерв,Орын жоқ — тек резерв,Full — reserve only,پر است — فقط رزرو
+ratePerCar,Ставка за авто,Бір көлікке ставка,Rate per car,نرخ هر خودرو
+deposit,Залог,Кепіл,Deposit,ودیعه
+reserveCount,В резерве: {n},Резервте: {n},In reserve: {n},در رزرو: {n}
+transit,Транзит,Транзит,Transit,ترانزیت
+bookAction,Записаться,Жазылу,Book,ثبت‌نام
+joinReserve,Встать в резерв,Резервке тұру,Join reserve,پیوستن به رزرو
+completeVerification,"Пройдите проверку документов, чтобы записываться на заказы",Тапсырыстарға жазылу үшін құжаттарды тексеруден өтіңіз,Get your documents verified to book orders,برای ثبت‌نام در سفارش‌ها، مدارک خود را تأیید کنید
+bookingTitle,Запись на заказ №{number},№{number} тапсырысқа жазылу,Booking for order #{number},ثبت‌نام سفارش {number}
+holdTimer,Место забронировано ещё на {time},Орын тағы {time} брондалған,Place held for {time},جا برای {time} رزرو شده است
+payDeposit,Переведите залог {amount} и загрузите чек,"{amount} кепілін аударып, чекті жүктеңіз",Transfer the {amount} deposit and upload the receipt,ودیعه {amount} را واریز و رسید را بارگذاری کنید
+paymentDetails,Реквизиты для перевода,Аударым деректемелері,Payment details,اطلاعات پرداخت
+uploadReceipt,Загрузить чек,Чекті жүктеу,Upload receipt,بارگذاری رسید
+replaceReceipt,Заменить чек,Чекті ауыстыру,Replace receipt,جایگزینی رسید
+receiptOnReview,Чек на проверке у диспетчера,Чек диспетчерде тексерілуде,Receipt is being checked by the dispatcher,رسید در حال بررسی توسط اپراتور است
+queueNo,Вы №{n} в очереди,Сіз кезекте №{n},You are #{n} in the queue,شما نفر {n} در صف هستید
+reserveNo,Вы №{n} в резерве,Сіз резервте №{n},You are #{n} in reserve,شما نفر {n} در رزرو هستید
+reserveOfferTitle,Вам предложено место!,Сізге орын ұсынылды!,A place is offered to you!,یک جا به شما پیشنهاد شد!
+offerTimer,Оплатите залог в течение {time},Кепілді {time} ішінде төлеңіз,Pay the deposit within {time},ودیعه را ظرف {time} پرداخت کنید
+cancelBooking,Отменить запись,Жазылудан бас тарту,Cancel booking,لغو ثبت‌نام
+leaveReserve,Выйти из резерва,Резервтен шығу,Leave reserve,خروج از رزرو
+cancelConfirmTitle,Отменить запись?,Жазылудан бас тарту керек пе?,Cancel the booking?,ثبت‌نام لغو شود؟
+cancelRefundYes,Залог вернётся: бесплатная отмена до {deadline}.,Кепіл қайтарылады: {deadline} дейін тегін бас тартуға болады.,The deposit will be refunded: free cancellation until {deadline}.,ودیعه بازگردانده می‌شود: لغو رایگان تا {deadline}.
+cancelRefundNo,Залог не вернётся: бесплатная отмена была возможна до {deadline}.,Кепіл қайтарылмайды: тегін бас тарту {deadline} дейін ғана мүмкін еді.,The deposit will NOT be refunded: free cancellation was possible until {deadline}.,ودیعه بازگردانده نمی‌شود: لغو رایگان فقط تا {deadline} ممکن بود.
+cancelNoDeposit,Залог ещё не внесён — отмена без последствий.,Кепіл әлі енгізілмеген — бас тарту зардапсыз.,No deposit yet — cancelling has no consequences.,هنوز ودیعه‌ای پرداخت نشده — لغو بدون پیامد است.
+freeCancelUntil,Бесплатная отмена до {deadline},Тегін бас тарту {deadline} дейін,Free cancellation until {deadline},لغو رایگان تا {deadline}
+bkHold,Бронь,Бронь,Hold,رزرو موقت
+bkOnReview,Чек на проверке,Чек тексерілуде,Receipt under review,رسید در حال بررسی
+bkConfirmed,В очереди,Кезекте,In queue,در صف
+bkCompleted,Завершено,Аяқталды,Completed,تکمیل شد
+bkRejected,Чек отклонён,Чек қабылданбады,Receipt rejected,رسید رد شد
+bkExpired,Бронь истекла,Бронь мерзімі өтті,Hold expired,رزرو منقضی شد
+bkCancelledByDriver,Отменено вами,Сіз бас тарттыңыз,Cancelled by you,لغو توسط شما
+bkCancelledByCompany,Отменено компанией,Компания бас тартты,Cancelled by company,لغو توسط شرکت
+bkNoShow,Неявка,Келмеді,No-show,عدم حضور
+bkReserve,Резерв,Резерв,Reserve,رزرو
+bkReserveOffered,Предложено место,Орын ұсынылды,Place offered,جا پیشنهاد شد
+bkOfferExpired,Предложение истекло,Ұсыныс мерзімі өтті,Offer expired,پیشنهاد منقضی شد
+bkReserveLeft,Вне резерва,Резервтен тыс,Left reserve,خارج از رزرو
+depPending,На проверке,Тексерілуде,Under review,در حال بررسی
+depConfirmed,Внесён,Енгізілді,Paid,پرداخت شد
+depToRefund,К возврату,Қайтаруға,To refund,در انتظار بازپرداخت
+depRefunded,Возвращён,Қайтарылды,Refunded,بازپرداخت شد
+depForfeited,Удержан,Ұсталды,Forfeited,ضبط شد
+depSettled,Зачтён в выплату,Төлемге есептелді,Added to payout,به پرداخت اضافه شد
+depRejected,Отклонён,Қабылданбады,Rejected,رد شد
+tripTitle,Рейс · заказ №{number},Рейс · тапсырыс №{number},Trip · order #{number},سفر · سفارش {number}
+cars,Авто,Көліктер,Cars,خودروها
+carDocuments,Документы на авто,Көлік құжаттары,Car documents,مدارک خودرو
+noCarsYet,Авто ещё не распределены,Көліктер әлі бөлінбеген,Cars are not assigned yet,خودروها هنوز تخصیص نیافته‌اند
+actToLoading,Еду на погрузку,Тиеуге бара жатырмын,Heading to loading,در راه بارگیری
+actAtLoading,Я на погрузке,Мен тиеудемін,I'm at loading,در محل بارگیری هستم
+actLoaded,Погружен — снять видео,Тиелді — видео түсіру,Loaded — record video,بارگیری شد — ضبط ویدئو
+actArrived,Прибыл на выгрузку,Түсіруге келдім,Arrived for unloading,به محل تخلیه رسیدم
+actUnloaded,Выгружен — снять видео,Түсірілді — видео түсіру,Unloaded — record video,تخلیه شد — ضبط ویدئو
+actBorder,Граница пройдена,Шекарадан өттім,Border crossed,از مرز عبور کردم
+chooseCountry,В какую страну въехали?,Қай елге кірдіңіз?,Which country did you enter?,وارد کدام کشور شدید؟
+trackingOn,Геолокация передаётся,Геолокация жіберілуде,Location sharing is on,ارسال موقعیت فعال است
+trackingOff,Геолокация не передаётся,Геолокация жіберілмейді,Location sharing is off,ارسال موقعیت غیرفعال است
+pendingSync,Ждут отправки: {n},Жіберуді күтуде: {n},Waiting to be sent: {n},در انتظار ارسال: {n}
+allSynced,Всё отправлено,Барлығы жіберілді,Everything is sent,همه ارسال شد
+locationPermissionNeeded,Разрешите доступ к геолокации «Всегда» — иначе клиент не увидит автовоз на карте,Геолокацияға «Әрдайым» рұқсат беріңіз — әйтпесе клиент автовозды картадан көрмейді,Allow location access “Always” — otherwise the client won't see the truck on the map,دسترسی به موقعیت را «همیشه» مجاز کنید — وگرنه مشتری خودروبر را روی نقشه نمی‌بیند
+batteryHint,"Отключите экономию батареи для приложения (Xiaomi, Huawei, Samsung), иначе телефон может остановить трекинг","Қолданба үшін батареяны үнемдеуді өшіріңіз (Xiaomi, Huawei, Samsung), әйтпесе телефон трекингті тоқтатуы мүмкін","Disable battery optimization for the app (Xiaomi, Huawei, Samsung), otherwise the phone may stop tracking",بهینه‌سازی باتری را برای برنامه غیرفعال کنید (شیائومی، هواوی، سامسونگ)، وگرنه ممکن است ردیابی متوقف شود
+openSettings,Открыть настройки,Баптауларды ашу,Open settings,باز کردن تنظیمات
+recordVideo,Видеофиксация,Бейнетіркеу,Video record,ثبت ویدئویی
+recording,Запись: {s} с,Жазба: {s} с,Recording: {s} s,در حال ضبط: {s} ثانیه
+videoHint,Снимите весь автовоз с авто — до 15 секунд,Бүкіл автовозды көліктерімен түсіріңіз — 15 секундқа дейін,Film the whole car carrier with the cars — up to 15 seconds,کل خودروبر را با خودروها فیلم بگیرید — حداکثر ۱۵ ثانیه
+startRecording,Начать запись,Жазуды бастау,Start recording,شروع ضبط
+stopRecording,Остановить,Тоқтату,Stop,توقف
+retake,Переснять,Қайта түсіру,Retake,ضبط دوباره
+useVideo,Отправить видео,Видеоны жіберу,Send video,ارسال ویدئو
+mobileOnly,Эта функция доступна в мобильном приложении,Бұл функция мобильді қолданбада қолжетімді,This feature is available in the mobile app,این قابلیت در برنامه موبایل در دسترس است
+callDispatcher,Позвонить диспетчеру,Диспетчерге қоңырау шалу,Call the dispatcher,تماس با اپراتور
+tsFormed,Сформирован,Құрылды,Formed,تشکیل شد
+tsToLoading,Едет на погрузку,Тиеуге бара жатыр,Heading to loading,در راه بارگیری
+tsAtLoading,На погрузке,Тиеуде,At loading,در محل بارگیری
+tsInTransit,В пути,Жолда,In transit,در مسیر
+tsArrived,Прибыл,Келді,Arrived,رسید
+tsUnloaded,Выгружен,Түсірілді,Unloaded,تخلیه شد
+tsDisputed,Спор,Дау,Dispute,اختلاف
+tsClosed,Закрыт,Жабылды,Closed,بسته شد
+tsCancelled,Отменён,Тоқтатылды,Cancelled,لغو شد
+finance,Финансы,Қаржы,Finance,مالی
+rate,Ставка,Ставка,Rate,نرخ
+toPay,К выплате,Төлеуге,To pay,قابل پرداخت
+payoutToPay,Ожидает выплаты,Төлемді күтуде,Awaiting payout,در انتظار پرداخت
+payoutPaid,Выплачено,Төленді,Paid,پرداخت شد
+myOrders,Мои заказы,Менің тапсырыстарым,My orders,سفارش‌های من
+orderTitle,Заказ №{number},Тапсырыс №{number},Order #{number},سفارش {number}
+delivered,Доставлено,Жеткізілді,Delivered,تحویل شد
+inTransitCount,В пути,Жолда,In transit,در مسیر
+trucks,Автовозы,Автовоздар,Car carriers,خودروبرها
+updatedAgo,Обновлено {ago},Жаңартылды {ago},Updated {ago},به‌روزرسانی {ago}
+noPosition,Нет данных о местоположении,Орналасқан жері туралы дерек жоқ,No location data,اطلاعات موقعیت موجود نیست
+timeline,Хронология,Хронология,Timeline,گاه‌شمار
+videos,Видео,Видео,Videos,ویدئوها
+loadingVideo,Видео погрузки,Тиеу видеосы,Loading video,ویدئوی بارگیری
+unloadingVideo,Видео выгрузки,Түсіру видеосы,Unloading video,ویدئوی تخلیه
+disputePhoto,Фото претензии,Талап фотосы,Claim photo,عکس اعتراض
+acceptTrip,Принять рейс,Рейсті қабылдау,Accept trip,پذیرش سفر
+rejectTrip,Отклонить,Қабылдамау,Reject,رد کردن
+rejectHint,Опишите проблему,Мәселені сипаттаңыз,Describe the problem,مشکل را شرح دهید
+addPhotos,Добавить фото,Фото қосу,Add photos,افزودن عکس
+acceptConfirm,"Подтвердите, что все авто получены без претензий",Барлық көлік талапсыз алынғанын растаңыз,Confirm that all cars were received without claims,تأیید کنید که همه خودروها بدون اعتراض تحویل گرفته شد
+waitingAcceptance,Ждёт вашей приёмки,Сіздің қабылдауыңызды күтуде,Waiting for your acceptance,در انتظار تأیید شما
+decisionAccepted,Принято,Қабылданды,Accepted,پذیرفته شد
+decisionRejected,Отклонено,Қабылданбады,Rejected,رد شد
+driver,Водитель,Жүргізуші,Driver,راننده
+truck,Автовоз,Автовоз,Car carrier,خودروبر
+minutesAgo,{n} мин назад,{n} мин бұрын,{n} min ago,{n} دقیقه پیش
+hoursAgo,{n} ч назад,{n} сағ бұрын,{n} h ago,{n} ساعت پیش
+daysAgo,{n} дн назад,{n} күн бұрын,{n} d ago,{n} روز پیش
+justNow,только что,жаңа ғана,just now,همین الان
+borderEvent,Граница: {country},Шекара: {country},Border: {country},مرز: {country}
+osDraft,Черновик,Жоба,Draft,پیش‌نویس
+osPublished,Идёт запись,Жазылу жүріп жатыр,Booking open,ثبت‌نام باز است
+osStaffed,Укомплектован,Жасақталды,Fully staffed,تکمیل ظرفیت
+osInProgress,В работе,Орындалуда,In progress,در حال انجام
+osCompleted,Завершён,Аяқталды,Completed,تکمیل شد
+osCancelled,Отменён,Тоқтатылды,Cancelled,لغو شد
+dashboard,Сводка,Жиынтық,Dashboard,داشبورد
+drivers,Водители,Жүргізушілер,Drivers,رانندگان
+clients,Клиенты,Клиенттер,Clients,مشتریان
+orders,Заказы,Тапсырыстар,Orders,سفارش‌ها
+monitoring,Мониторинг,Мониторинг,Monitoring,پایش
+disputes,Споры,Даулар,Disputes,اختلاف‌ها
+deposits,Залоги,Кепілдер,Deposits,ودیعه‌ها
+payouts,Выплаты,Төлемдер,Payouts,پرداخت‌ها
+admin,Администрирование,Әкімшілік,Administration,مدیریت
+audit,Журнал действий,Әрекеттер журналы,Audit log,گزارش فعالیت‌ها
+dashDriversPending,Водители на проверке,Тексерудегі жүргізушілер,Drivers to verify,رانندگان در انتظار بررسی
+dashReceipts,Чеки на проверке,Тексерудегі чектер,Receipts to check,رسیدهای در انتظار
+dashDisputes,Открытые споры,Ашық даулар,Open disputes,اختلاف‌های باز
+dashAwaiting,Ждут приёмки клиентом,Клиент қабылдауын күтуде,Awaiting client acceptance,در انتظار تأیید مشتری
+dashRefunds,Залоги к возврату,Қайтарылатын кепілдер,Deposits to refund,ودیعه‌های قابل بازپرداخت
+dashPayouts,Выплаты к выполнению,Орындалатын төлемдер,Payouts to make,پرداخت‌های معوق
+dashActiveTrips,Активные рейсы,Белсенді рейстер,Active trips,سفرهای فعال
+dashStale,Нет данных более 2 ч,2 сағаттан астам дерек жоқ,No data for over 2 h,بیش از ۲ ساعت بدون داده
+dashOpenOrders,Открытые заказы,Ашық тапсырыстар,Open orders,سفارش‌های باز
+approve,Принять,Қабылдау,Approve,تأیید
+reject,Отклонить,Қабылдамау,Reject,رد
+block,Заблокировать,Бұғаттау,Block,مسدود کردن
+unblock,Разблокировать,Бұғаттан шығару,Unblock,رفع انسداد
+blocked,Заблокирован,Бұғатталған,Blocked,مسدود
+enterReason,Укажите причину,Себебін көрсетіңіз,Enter a reason,دلیل را وارد کنید
+newClient,Новый клиент,Жаңа клиент,New client,مشتری جدید
+companyName,Компания,Компания,Company,شرکت
+contactName,Контактное лицо,Байланыс тұлғасы,Contact person,فرد رابط
+addClientUser,Добавить пользователя клиента,Клиент пайдаланушысын қосу,Add client user,افزودن کاربر مشتری
+newOrder,Новый заказ,Жаңа тапсырыс,New order,سفارش جدید
+client,Клиент,Клиент,Client,مشتری
+origin,Пункт погрузки,Тиеу пункті,Loading point,مبدأ بارگیری
+destination,Пункт выгрузки,Түсіру пункті,Unloading point,مقصد تخلیه
+transitCountries,"Страны транзита (коды через запятую: UZ, TM)","Транзит елдері (кодтар үтір арқылы: UZ, TM)","Transit countries (codes, comma separated: UZ, TM)","کشورهای ترانزیت (کدها با ویرگول: UZ, TM)"
+loadingDate,Дата и время погрузки,Тиеу күні мен уақыты,Loading date and time,تاریخ و ساعت بارگیری
+notes,Примечание,Ескертпе,Notes,یادداشت
+publish,Опубликовать,Жариялау,Publish,انتشار
+unpublish,Снять с публикации,Жариялауды алып тастау,Unpublish,لغو انتشار
+cancelOrder,Отменить заказ,Тапсырыстан бас тарту,Cancel order,لغو سفارش
+reschedule,Перенести дату,Күнін ауыстыру,Reschedule,تغییر تاریخ
+importExcel,Импорт из Excel,Excel-ден импорттау,Import from Excel,ورود از اکسل
+downloadTemplate,Шаблон Excel,Excel үлгісі,Excel template,قالب اکسل
+addCar,Добавить авто,Көлік қосу,Add car,افزودن خودرو
+vin,VIN,VIN,VIN,VIN
+make,Марка,Маркасы,Make,برند
+model,Модель,Моделі,Model,مدل
+year,Год,Жылы,Year,سال
+color,Цвет,Түсі,Color,رنگ
+importPreview,"Строк: {ok}, с ошибками: {bad}","Жолдар: {ok}, қателері барлар: {bad}","Rows: {ok}, with errors: {bad}",ردیف‌ها: {ok}، دارای خطا: {bad}
+importDone,Импортировано авто: {n},Импортталған көліктер: {n},Cars imported: {n},خودروهای واردشده: {n}
+uploadDocs,Загрузить документы,Құжаттарды жүктеу,Upload documents,بارگذاری مدارک
+bulkDocsHint,"Можно выбрать много файлов сразу: если имя файла начинается с VIN, он привяжется к авто автоматически","Бірден көп файл таңдауға болады: файл аты VIN-нен басталса, ол көлікке автоматты түрде байланады",You can pick many files at once: if a file name starts with the VIN it is attached to that car automatically,می‌توانید چند فایل را با هم انتخاب کنید: اگر نام فایل با VIN شروع شود، خودکار به آن خودرو متصل می‌شود
+unmatchedFiles,Не удалось привязать: {files},Байланбаған файлдар: {files},Not matched: {files},تطبیق داده نشد: {files}
+tabCars,Авто,Көліктер,Cars,خودروها
+tabQueue,Очередь,Кезек,Queue,صف
+tabTrips,Рейсы,Рейстер,Trips,سفرها
+reserve,Резерв,Резерв,Reserve,رزرو
+receipt,Чек,Чек,Receipt,رسید
+confirmReceipt,Подтвердить залог,Кепілді растау,Confirm deposit,تأیید ودیعه
+rejectReceipt,Отклонить чек,Чекті қабылдамау,Reject receipt,رد رسید
+removeBooking,Снять с заказа,Тапсырыстан алып тастау,Remove from order,حذف از سفارش
+moveUp,Выше,Жоғары,Up,بالا
+moveDown,Ниже,Төмен,Down,پایین
+moveCar,Переместить в рейс,Рейске ауыстыру,Move to trip,انتقال به سفر
+manualMode,Ручное распределение,Қолмен бөлу,Manual distribution,توزیع دستی
+resetDistribution,Вернуть авто-распределение,Автоматты бөлуді қайтару,Back to automatic distribution,بازگشت به توزیع خودکار
+unassignedCars,Не распределено авто: {n},Бөлінбеген көліктер: {n},Unassigned cars: {n},خودروهای تخصیص‌نیافته: {n}
+markNoShow,Неявка,Келмеді,No-show,عدم حضور
+manualStatus,Сменить статус вручную,Мәртебені қолмен өзгерту,Change status manually,تغییر دستی وضعیت
+closeTrip,Закрыть рейс,Рейсті жабу,Close trip,بستن سفر
+resolution,Решение по спору,Дау бойынша шешім,Dispute resolution,تصمیم درباره اختلاف
+tripRate,Ставка рейса,Рейс ставкасы,Trip rate,نرخ سفر
+markRefunded,Отметить возврат,Қайтаруды белгілеу,Mark refunded,ثبت بازپرداخت
+markPaid,Отметить выплату,Төлемді белгілеу,Mark paid,ثبت پرداخت
+exportPdf,PDF-отчёт,PDF-есеп,PDF report,گزارش PDF
+exportExcel,Выгрузить в Excel,Excel-ге шығару,Export to Excel,خروجی اکسل
+documentTypes,Типы документов,Құжат түрлері,Document types,انواع مدارک
+locations,Пункты,Пункттер,Locations,مکان‌ها
+staffUsers,Сотрудники,Қызметкерлер,Staff,کارکنان
+inviteStaff,Пригласить сотрудника,Қызметкерді шақыру,Invite staff member,دعوت از کارمند
+settingDeposit,"Залог по умолчанию, ₸","Әдепкі кепіл, ₸","Default deposit, ₸",ودیعه پیش‌فرض، ₸
+settingFreeCancel,"Бесплатная отмена, часов до погрузки","Тегін бас тарту, тиеуге дейін сағат","Free cancellation, hours before loading",لغو رایگان، ساعت پیش از بارگیری
+settingHold,"Бронь места, минут","Орынды брондау, минут","Place hold, minutes",رزرو موقت جا، دقیقه
+settingReserve,"Ответ резервиста, часов","Резервшінің жауабы, сағат","Reserve reply window, hours",مهلت پاسخ رزرو، ساعت
+settingPayment,Реквизиты для оплаты залога,Кепілді төлеу деректемелері,Deposit payment details,اطلاعات پرداخت ودیعه
+settingRetention,"Хранение видео, месяцев","Видеоны сақтау, ай","Video retention, months",نگهداری ویدئو، ماه
+settingDispatcherPhone,Телефон диспетчера для водителей,Жүргізушілерге арналған диспетчер телефоны,Dispatcher phone for drivers,تلفن اپراتور برای رانندگان
+nameRu,Название (RU),Атауы (RU),Name (RU),نام (RU)
+nameKk,Название (KZ),Атауы (KZ),Name (KZ),نام (KZ)
+nameEn,Название (EN),Атауы (EN),Name (EN),نام (EN)
+nameFa,Название (FA),Атауы (FA),Name (FA),نام (FA)
+countryCode,Страна (код ISO),Ел (ISO коды),Country (ISO code),کشور (کد ISO)
+latitude,Широта,Ендік,Latitude,عرض جغرافیایی
+longitude,Долгота,Бойлық,Longitude,طول جغرافیایی
+hasExpiry,Есть срок действия,Жарамдылық мерзімі бар,Has expiry date,دارای تاریخ انقضا
+requiredDoc,Обязательный,Міндетті,Required,الزامی
+appliesTo,Относится к,Қатысты,Applies to,مربوط به
+pages,Фото / страниц,Фото / бет,Photos / pages,عکس / صفحه
+reportTrip,Отчёт по рейсу,Рейс бойынша есеп,Trip report,گزارش سفر
+reportOrder,Отчёт по заказу,Тапсырыс бойынша есеп,Order report,گزارش سفارش
+generatedAt,Сформирован {date},{date} жасалды,Generated {date},تهیه‌شده در {date}
+route,Маршрут,Бағыт,Route,مسیر
+all,Все,Барлығы,All,همه
+action,Действие,Әрекет,Action,اقدام
+user,Пользователь,Пайдаланушы,User,کاربر
+when,Когда,Қашан,When,زمان
+closedByDispatcher,Закрыт диспетчером,Диспетчер жапты,Closed by dispatcher,بسته‌شده توسط اپراتور
+track,Трек,Трек,Track,مسیر طی‌شده
+countPoints,Точек: {n},Нүктелер: {n},Points: {n},نقاط: {n}
+queueEmpty,Пока никто не записался,Әзірге ешкім жазылмады,Nobody has booked yet,هنوز کسی ثبت‌نام نکرده است
+driverDocs,Документы водителя,Жүргізуші құжаттары,Driver documents,مدارک راننده
+sum,Сумма,Сома,Amount,مبلغ
+noTrip,Рейс ещё не сформирован,Рейс әлі құрылмаған,Trip not formed yet,سفر هنوز تشکیل نشده است
+pickFile,Выбрать файл,Файлды таңдау,Choose file,انتخاب فایل
+staleBadge,Нет данных,Дерек жоқ,No data,بدون داده
+battery,Батарея,Батарея,Battery,باتری
+selectRole,Роль,Рөл,Role,نقش
+errNotAllowed,Недостаточно прав,Құқық жеткіліксіз,Not allowed,اجازه ندارید
+errNotEligible,Сначала пройдите проверку документов,Алдымен құжаттарды тексеруден өтіңіз,Get your documents verified first,ابتدا مدارک خود را تأیید کنید
+errNoCapacity,Мест больше нет — можно встать в резерв,Орын қалмады — резервке тұруға болады,No places left — you can join the reserve,جای خالی نیست — می‌توانید به رزرو بپیوندید
+errAlreadyEngaged,У вас уже есть активная запись или рейс,Сізде белсенді жазылу немесе рейс бар,You already have an active booking or trip,شما یک ثبت‌نام یا سفر فعال دارید
+errOrderNotOpen,Запись на этот заказ закрыта,Бұл тапсырысқа жазылу жабық,Booking for this order is closed,ثبت‌نام برای این سفارش بسته است
+errLoadingPassed,Время погрузки уже прошло,Тиеу уақыты өтіп кетті,Loading time has passed,زمان بارگیری گذشته است
+errHasCapacity,Есть свободные места — запишитесь напрямую,Бос орындар бар — тікелей жазылыңыз,There are free places — book directly,جای خالی هست — مستقیم ثبت‌نام کنید
+errBookingExpired,Время брони истекло,Бронь уақыты бітті,The hold has expired,مهلت رزرو تمام شد
+errInvalidPath,Ошибка загрузки файла,Файлды жүктеу қатесі,File upload error,خطا در بارگذاری فایل
+errInvalidState,Действие недоступно в текущем статусе,Ағымдағы мәртебеде әрекет қолжетімсіз,Action not available in the current status,این اقدام در وضعیت فعلی ممکن نیست
+errInvalidTransition,Нельзя пропускать шаги,Қадамдарды өткізіп жіберуге болмайды,Steps cannot be skipped,نمی‌توان مراحل را رد کرد
+errVideoRequired,Сначала снимите видео,Алдымен видео түсіріңіз,Record the video first,ابتدا ویدئو ضبط کنید
+errVideoTooLong,Видео длиннее 15 секунд,Видео 15 секундтан ұзақ,Video is longer than 15 seconds,ویدئو بیش از ۱۵ ثانیه است
+errNoCars,В рейсе нет авто,Рейсте көлік жоқ,No cars in this trip,در این سفر خودرویی نیست
+errTripInProgress,Рейс уже начат — обратитесь к диспетчеру,Рейс басталды — диспетчерге хабарласыңыз,Trip already started — contact the dispatcher,سفر آغاز شده است — با اپراتور تماس بگیرید
+errTripCancelled,Рейс отменён,Рейс тоқтатылды,Trip cancelled,سفر لغو شده است
+errCommentRequired,Нужен комментарий,Түсініктеме қажет,A comment is required,توضیح الزامی است
+errReasonRequired,Укажите причину,Себебін көрсетіңіз,Please give a reason,لطفاً دلیل را بنویسید
+errPhoneTaken,Этот номер уже зарегистрирован,Бұл нөмір тіркелген,This number is already registered,این شماره قبلاً ثبت شده است
+errInvalidPhone,Неверный номер телефона,Телефон нөмірі қате,Invalid phone number,شماره تلفن نامعتبر است
+errCapacityExceeded,В автовозе нет свободного места,Автовозда бос орын жоқ,No free space on this car carrier,در این خودروبر جای خالی نیست
+errCarLocked,Авто уже погружено — менять нельзя,Көлік тиелген — өзгертуге болмайды,Car already loaded — cannot change,خودرو بارگیری شده — قابل تغییر نیست
+errInvalidTrip,Неверный рейс,Рейс қате,Invalid trip,سفر نامعتبر
+errHasBookings,В заказе есть активные записи,Тапсырыста белсенді жазылулар бар,The order has active bookings,این سفارش ثبت‌نام فعال دارد
+errOrderClosed,Заказ закрыт,Тапсырыс жабық,Order is closed,سفارش بسته است
+errOrderLockedFields,Эти поля меняются только через «Перенести дату» / отмену,Бұл өрістер тек «Күнін ауыстыру» / бас тарту арқылы өзгереді,These fields can only be changed via Reschedule / Cancel,این فیلدها فقط با «تغییر تاریخ» / لغو تغییر می‌کنند
+errTermsRequired,Нужно принять оферту,Офертаны қабылдау қажет,You need to accept the offer,باید پیشنهاد را بپذیرید
+errDocExpired,Срок документа уже истёк,Құжаттың мерзімі өтіп кеткен,The document has already expired,اعتبار مدرک تمام شده است
+errValidation,Проверьте заполнение полей,Өрістердің толтырылуын тексеріңіз,Please check the fields,لطفاً فیلدها را بررسی کنید
+errNotFound,Не найдено,Табылмады,Not found,یافت نشد
+errNetwork,Нет связи. Попробуйте позже — данные рейса отправятся сами,Байланыс жоқ. Кейінірек көріңіз — рейс деректері өздігінен жіберіледі,No connection. Try later — trip data will be sent automatically,اتصال برقرار نیست. بعداً امتحان کنید — اطلاعات سفر خودکار ارسال می‌شود
+errTrackingInactive,Трекинг для рейса не активен,Рейс үшін трекинг белсенді емес,Tracking is not active for this trip,ردیابی برای این سفر فعال نیست
+errInvalidList,"Список изменился, обновите страницу","Тізім өзгерді, бетті жаңартыңыз","The list has changed, refresh the page",فهرست تغییر کرده است، صفحه را به‌روز کنید
+errUseRpc,Действие выполняется отдельной кнопкой,Әрекет бөлек батырмамен орындалады,Use the dedicated button for this action,برای این کار از دکمه مخصوص استفاده کنید
+history,История,Тарих,History,تاریخچه
+bkCancelledByDriverStaff,Отменено водителем,Жүргізуші бас тартты,Cancelled by driver,لغو توسط راننده
+holdUntil,Бронь до {time},Бронь {time} дейін,Hold until {time},رزرو تا {time}
+offerUntil,Предложение действует до {time},Ұсыныс {time} дейін жарамды,Offer valid until {time},پیشنهاد تا {time} معتبر است
+tabStaffLogin,Клиент / сотрудник,Клиент / қызметкер,Client / staff,مشتری / کارمند
+emailLabel,Email,Email,Email,ایمیل
+passwordLabel,Пароль,Құпиясөз,Password,رمز عبور
+passwordRepeat,Повторите пароль,Құпиясөзді қайталаңыз,Repeat password,تکرار رمز عبور
+firstLoginOrForgot,Первый вход или забыли пароль,Алғашқы кіру немесе құпиясөзді ұмыттыңыз ба,First login or forgot password,ورود اول یا فراموشی رمز
+sendCodeEmail,Отправить код на почту,Кодты поштаға жіберу,Send code by email,ارسال کد به ایمیل
+codeSentEmail,"Код отправлен на {email}. Если письма нет, проверьте папку «Спам».","Код {email} поштасына жіберілді. Хат болмаса, «Спам» қалтасын тексеріңіз.","Code sent to {email}. If you don't see it, check the Spam folder.",کد به {email} ارسال شد. اگر نامه را نمی‌بینید، پوشه هرزنامه را بررسی کنید.
+codeFromEmail,Код из письма,Хаттағы код,Code from the email,کد ایمیل
+newPassword,Новый пароль (минимум 8 символов),Жаңа құпиясөз (кемінде 8 таңба),New password (at least 8 characters),رمز عبور جدید (حداقل ۸ نویسه)
+setPasswordAndLogin,Сохранить пароль и войти,"Құпиясөзді сақтап, кіру",Save password and sign in,ذخیره رمز و ورود
+passwordsMismatch,Пароли не совпадают,Құпиясөздер сәйкес емес,Passwords do not match,رمزها یکسان نیستند
+passwordTooShort,Минимум 8 символов,Кемінде 8 таңба,At least 8 characters,حداقل ۸ نویسه
+invalidCredentials,Неверный email или пароль,Email немесе құпиясөз қате,Wrong email or password,ایمیل یا رمز عبور اشتباه است
+inviteSent,Код для входа отправлен на {email},Кіру коды {email} поштасына жіберілді,Login code sent to {email},کد ورود به {email} ارسال شد
+staffLoginHint,Аккаунт создаёт диспетчер. Код для первого входа придёт на вашу почту.,Аккаунтты диспетчер жасайды. Алғашқы кіру коды поштаңызға келеді.,Your account is created by the dispatcher. The first-login code will arrive by email.,حساب شما را اپراتور می‌سازد. کد ورود اول به ایمیل شما می‌آید.
+sendLoginCode,Отправить код входа,Кіру кодын жіберу,Send login code,ارسال کد ورود
+contactPhoneOptional,Телефон для связи (необязательно),Байланыс телефоны (міндетті емес),Contact phone (optional),تلفن تماس (اختیاری)
+errInvalidEmail,Неверный email,Email қате,Invalid email,ایمیل نامعتبر است
+errEmailTaken,Этот email уже используется,Бұл email қолданылып жүр,This email is already in use,این ایمیل قبلاً استفاده شده است
+dashEmptyTrips,Автовозы без авто,Көліксіз автовоздар,Car carriers without cars,خودروبرهای بدون خودرو
+noCarsWarning,Нет авто — снимите водителя с возвратом залога,Көлік жоқ — жүргізушіні кепілді қайтарып алып тастаңыз,No cars — remove the driver with a full refund,بدون خودرو — راننده را با بازگشت ودیعه حذف کنید
+freePlacesLabel,Свободно мест,Бос орын,Free places,جای خالی
+queueNoLabel,Номер в очереди,Кезектегі нөмір,Queue number,شماره در صف
+unassignedLabel,Не распределено,Бөлінбеген,Unassigned,تخصیص‌نیافته
+verificationStatus,Проверка документов,Құжаттарды тексеру,Document check,بررسی مدارک

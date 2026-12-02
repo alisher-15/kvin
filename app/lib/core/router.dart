@@ -1,0 +1,143 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../features/auth/code_login_screen.dart';
+import '../features/auth/login_screen.dart';
+import '../features/client/client_home.dart';
+import '../features/client/client_order_screen.dart';
+import '../features/client/client_trip_screen.dart';
+import '../features/common/simple_screens.dart';
+import '../features/common/notifications_screen.dart';
+import '../features/driver/booking_screen.dart';
+import '../features/driver/driver_home.dart';
+import '../features/driver/onboarding_screen.dart';
+import '../features/driver/order_screen.dart';
+import '../features/driver/trip_screen.dart';
+import '../features/staff/admin_screen.dart';
+import '../features/staff/audit_screen.dart';
+import '../features/staff/clients_screen.dart';
+import '../features/staff/dashboard_screen.dart';
+import '../features/staff/disputes_screen.dart';
+import '../features/staff/driver_screen.dart';
+import '../features/staff/drivers_screen.dart';
+import '../features/staff/finance_screen.dart';
+import '../features/staff/monitoring_screen.dart';
+import '../features/staff/order_form_screen.dart';
+import '../features/staff/order_screen.dart';
+import '../features/staff/orders_screen.dart';
+import '../features/staff/staff_shell.dart';
+import '../features/staff/trip_screen.dart';
+import 'session.dart';
+import 'supa.dart';
+
+String homeFor(String role) => switch (role) {
+      'driver' => '/driver',
+      'client' => '/client',
+      _ => '/staff',
+    };
+
+final routerProvider = Provider<GoRouter>((ref) {
+  final refresh = ValueNotifier<int>(0);
+  ref.listen(profileProvider, (_, _) => refresh.value++);
+  ref.listen(sessionProvider, (_, _) => refresh.value++);
+  ref.onDispose(refresh.dispose);
+
+  return GoRouter(
+    initialLocation: '/splash',
+    refreshListenable: refresh,
+    redirect: (context, state) {
+      final loc = state.matchedLocation;
+      final session = sb.auth.currentSession;
+      if (session == null) return loc.startsWith('/login') ? null : '/login';
+
+      final profileAsync = ref.read(profileProvider);
+      final profile = profileAsync.value;
+      if (profile == null || profile.id != session.user.id) {
+        if (profileAsync.hasError || (!profileAsync.isLoading && profile == null)) {
+          return loc == '/login' ? null : '/login';
+        }
+        return loc == '/splash' ? null : '/splash';
+      }
+      if (profile.status == 'blocked') return loc == '/blocked' ? null : '/blocked';
+
+      final home = homeFor(profile.role);
+      if (loc == '/splash' || loc.startsWith('/login') || loc == '/blocked' || loc == '/') return home;
+      if (loc.startsWith('/driver') && profile.role != 'driver') return home;
+      if (loc.startsWith('/client') && profile.role != 'client') return home;
+      if (loc.startsWith('/staff') && !profile.isStaff) return home;
+      if (loc.startsWith('/staff/admin') && !profile.isAdmin) return '/staff';
+      return null;
+    },
+    routes: [
+      GoRoute(path: '/splash', builder: (_, _) => const SplashScreen()),
+      GoRoute(path: '/login', builder: (_, _) => const LoginScreen()),
+      GoRoute(path: '/login/code', builder: (_, s) => CodeLoginScreen(initialEmail: s.extra as String?)),
+      GoRoute(path: '/blocked', builder: (_, _) => const BlockedScreen()),
+      GoRoute(path: '/notifications', builder: (_, _) => const NotificationsScreen()),
+      // ------------------------------------------------------------ driver
+      GoRoute(
+        path: '/driver',
+        builder: (_, _) => const DriverHome(),
+        routes: [
+          GoRoute(path: 'onboarding', builder: (_, _) => const DriverOnboardingScreen()),
+          GoRoute(path: 'order/:id', builder: (_, s) => DriverOrderScreen(orderId: s.pathParameters['id']!)),
+          GoRoute(path: 'booking/:id', builder: (_, s) => DriverBookingScreen(bookingId: s.pathParameters['id']!)),
+          GoRoute(path: 'trip/:id', builder: (_, s) => DriverTripScreen(tripId: s.pathParameters['id']!)),
+        ],
+      ),
+      // ------------------------------------------------------------ client
+      GoRoute(
+        path: '/client',
+        builder: (_, _) => const ClientHome(),
+        routes: [
+          GoRoute(path: 'order/:id', builder: (_, s) => ClientOrderScreen(orderId: s.pathParameters['id']!)),
+          GoRoute(path: 'trip/:id', builder: (_, s) => ClientTripScreen(tripId: s.pathParameters['id']!)),
+        ],
+      ),
+      // ------------------------------------------------------------ staff
+      ShellRoute(
+        builder: (context, state, child) => StaffShell(location: state.matchedLocation, child: child),
+        routes: [
+          GoRoute(path: '/staff', builder: (_, _) => const StaffDashboardScreen()),
+          GoRoute(path: '/staff/orders', builder: (_, _) => const StaffOrdersScreen()),
+          GoRoute(path: '/staff/orders/new', builder: (_, _) => const StaffOrderFormScreen()),
+          GoRoute(path: '/staff/orders/:id', builder: (_, s) => StaffOrderScreen(orderId: s.pathParameters['id']!)),
+          GoRoute(
+              path: '/staff/orders/:id/edit',
+              builder: (_, s) => StaffOrderFormScreen(orderId: s.pathParameters['id'])),
+          GoRoute(path: '/staff/trips/:id', builder: (_, s) => StaffTripScreen(tripId: s.pathParameters['id']!)),
+          GoRoute(path: '/staff/drivers', builder: (_, _) => const StaffDriversScreen()),
+          GoRoute(path: '/staff/drivers/:id', builder: (_, s) => StaffDriverScreen(driverId: s.pathParameters['id']!)),
+          GoRoute(path: '/staff/clients', builder: (_, _) => const StaffClientsScreen()),
+          GoRoute(path: '/staff/monitoring', builder: (_, _) => const StaffMonitoringScreen()),
+          GoRoute(path: '/staff/disputes', builder: (_, _) => const StaffDisputesScreen()),
+          GoRoute(path: '/staff/finance', builder: (_, _) => const StaffFinanceScreen()),
+          GoRoute(path: '/staff/admin', builder: (_, _) => const StaffAdminScreen()),
+          GoRoute(path: '/staff/audit', builder: (_, _) => const StaffAuditScreen()),
+        ],
+      ),
+    ],
+  );
+});
+
+/// Where a notification should lead (deep link by role and params).
+String? notificationTarget(String role, Map<String, dynamic> p) {
+  String? s(String k) => p[k]?.toString();
+  switch (role) {
+    case 'driver':
+      if (s('trip_id') != null) return '/driver/trip/${s('trip_id')}';
+      if (s('booking_id') != null) return '/driver/booking/${s('booking_id')}';
+      if (s('order_id') != null) return '/driver/order/${s('order_id')}';
+      return '/driver';
+    case 'client':
+      if (s('trip_id') != null) return '/client/trip/${s('trip_id')}';
+      if (s('order_id') != null) return '/client/order/${s('order_id')}';
+      return '/client';
+    default:
+      if (s('trip_id') != null) return '/staff/trips/${s('trip_id')}';
+      if (s('driver_id') != null) return '/staff/drivers/${s('driver_id')}';
+      if (s('order_id') != null) return '/staff/orders/${s('order_id')}';
+      return '/staff';
+  }
+}

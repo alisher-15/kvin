@@ -1,0 +1,1259 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for English (`en`).
+class LEn extends L {
+  LEn([String locale = 'en']) : super(locale);
+
+  @override
+  String get appTitle => 'Avtovoz';
+
+  @override
+  String get save => 'Save';
+
+  @override
+  String get cancel => 'Cancel';
+
+  @override
+  String get close => 'Close';
+
+  @override
+  String get confirm => 'Confirm';
+
+  @override
+  String get retry => 'Retry';
+
+  @override
+  String get next => 'Next';
+
+  @override
+  String get done => 'Done';
+
+  @override
+  String get edit => 'Edit';
+
+  @override
+  String get delete => 'Delete';
+
+  @override
+  String get add => 'Add';
+
+  @override
+  String get search => 'Search';
+
+  @override
+  String get refresh => 'Refresh';
+
+  @override
+  String get yes => 'Yes';
+
+  @override
+  String get no => 'No';
+
+  @override
+  String get loading => 'Loading…';
+
+  @override
+  String get errorGeneric => 'Something went wrong';
+
+  @override
+  String get noData => 'Nothing here yet';
+
+  @override
+  String get required => 'Required';
+
+  @override
+  String get language => 'Language';
+
+  @override
+  String get logout => 'Log out';
+
+  @override
+  String get notifications => 'Notifications';
+
+  @override
+  String get markAllRead => 'Mark all as read';
+
+  @override
+  String get call => 'Call';
+
+  @override
+  String get open => 'Open';
+
+  @override
+  String get details => 'Details';
+
+  @override
+  String get comment => 'Comment';
+
+  @override
+  String get reason => 'Reason';
+
+  @override
+  String get status => 'Status';
+
+  @override
+  String get total => 'Total';
+
+  @override
+  String get phone => 'Phone';
+
+  @override
+  String get settings => 'Settings';
+
+  @override
+  String get copy => 'Copy';
+
+  @override
+  String get copied => 'Copied';
+
+  @override
+  String get saved => 'Saved';
+
+  @override
+  String get filterAll => 'All';
+
+  @override
+  String get profile => 'Profile';
+
+  @override
+  String get download => 'Download';
+
+  @override
+  String get loginTitle => 'Sign in';
+
+  @override
+  String get loginSubtitle => 'Car transport by car carriers';
+
+  @override
+  String get phoneLabel => 'Phone number';
+
+  @override
+  String get sendCode => 'Get code';
+
+  @override
+  String codeSentTo(String phone) {
+    return 'Code sent to $phone';
+  }
+
+  @override
+  String get codeLabel => 'SMS code';
+
+  @override
+  String get signIn => 'Sign in';
+
+  @override
+  String get changePhone => 'Change number';
+
+  @override
+  String get resendCode => 'Resend code';
+
+  @override
+  String get invalidCode => 'Invalid or expired code';
+
+  @override
+  String get blockedTitle => 'Access blocked';
+
+  @override
+  String get blockedText =>
+      'Your account is blocked. Please contact the dispatcher.';
+
+  @override
+  String get roleDriver => 'Driver';
+
+  @override
+  String get roleClient => 'Client';
+
+  @override
+  String get roleDispatcher => 'Dispatcher';
+
+  @override
+  String get roleAdmin => 'Administrator';
+
+  @override
+  String get onboardingTitle => 'Driver registration';
+
+  @override
+  String get stepProfile => 'Profile';
+
+  @override
+  String get stepTruck => 'Car carrier';
+
+  @override
+  String get stepDocuments => 'Documents';
+
+  @override
+  String get fullName => 'Full name';
+
+  @override
+  String get citizenship => 'Citizenship';
+
+  @override
+  String get extraContact => 'Extra contact (WhatsApp / Telegram)';
+
+  @override
+  String get acceptTerms =>
+      'I accept the public offer (including deposit rules) and consent to processing of my personal data';
+
+  @override
+  String get tractorPlate => 'Tractor plate number';
+
+  @override
+  String get trailerPlate => 'Trailer plate number';
+
+  @override
+  String get truckModel => 'Make / model';
+
+  @override
+  String get capacity => 'Capacity, cars';
+
+  @override
+  String get documentsHint =>
+      'Take a photo of each document. The dispatcher usually checks them within a day.';
+
+  @override
+  String get takePhoto => 'Camera';
+
+  @override
+  String get fromGallery => 'Gallery / file';
+
+  @override
+  String get expiresAt => 'Valid until';
+
+  @override
+  String docPages(String n) {
+    return 'Photos: $n';
+  }
+
+  @override
+  String get submit => 'Submit';
+
+  @override
+  String get verifIncomplete =>
+      'Fill in profile, car carrier and all documents';
+
+  @override
+  String get verifPending => 'Documents under review';
+
+  @override
+  String get verifRejected => 'Some documents were rejected';
+
+  @override
+  String get verifExpired => 'A document has expired';
+
+  @override
+  String get verifVerified => 'Verified';
+
+  @override
+  String get docPending => 'Under review';
+
+  @override
+  String get docApproved => 'Approved';
+
+  @override
+  String get docRejected => 'Rejected';
+
+  @override
+  String get docMissing => 'Not uploaded';
+
+  @override
+  String rejectReasonText(String reason) {
+    return 'Reason: $reason';
+  }
+
+  @override
+  String get tabOrders => 'Orders';
+
+  @override
+  String get tabMyTrips => 'My trips';
+
+  @override
+  String get noOrders => 'No open orders right now';
+
+  @override
+  String get loadingAt => 'Loading';
+
+  @override
+  String carsCount(String n) {
+    return 'Cars: $n';
+  }
+
+  @override
+  String freePlaces(String n) {
+    return 'Free places: $n';
+  }
+
+  @override
+  String get onlyReserve => 'Full — reserve only';
+
+  @override
+  String get ratePerCar => 'Rate per car';
+
+  @override
+  String get deposit => 'Deposit';
+
+  @override
+  String reserveCount(String n) {
+    return 'In reserve: $n';
+  }
+
+  @override
+  String get transit => 'Transit';
+
+  @override
+  String get bookAction => 'Book';
+
+  @override
+  String get joinReserve => 'Join reserve';
+
+  @override
+  String get completeVerification =>
+      'Get your documents verified to book orders';
+
+  @override
+  String bookingTitle(String number) {
+    return 'Booking for order #$number';
+  }
+
+  @override
+  String holdTimer(String time) {
+    return 'Place held for $time';
+  }
+
+  @override
+  String payDeposit(String amount) {
+    return 'Transfer the $amount deposit and upload the receipt';
+  }
+
+  @override
+  String get paymentDetails => 'Payment details';
+
+  @override
+  String get uploadReceipt => 'Upload receipt';
+
+  @override
+  String get replaceReceipt => 'Replace receipt';
+
+  @override
+  String get receiptOnReview => 'Receipt is being checked by the dispatcher';
+
+  @override
+  String queueNo(String n) {
+    return 'You are #$n in the queue';
+  }
+
+  @override
+  String reserveNo(String n) {
+    return 'You are #$n in reserve';
+  }
+
+  @override
+  String get reserveOfferTitle => 'A place is offered to you!';
+
+  @override
+  String offerTimer(String time) {
+    return 'Pay the deposit within $time';
+  }
+
+  @override
+  String get cancelBooking => 'Cancel booking';
+
+  @override
+  String get leaveReserve => 'Leave reserve';
+
+  @override
+  String get cancelConfirmTitle => 'Cancel the booking?';
+
+  @override
+  String cancelRefundYes(String deadline) {
+    return 'The deposit will be refunded: free cancellation until $deadline.';
+  }
+
+  @override
+  String cancelRefundNo(String deadline) {
+    return 'The deposit will NOT be refunded: free cancellation was possible until $deadline.';
+  }
+
+  @override
+  String get cancelNoDeposit =>
+      'No deposit yet — cancelling has no consequences.';
+
+  @override
+  String freeCancelUntil(String deadline) {
+    return 'Free cancellation until $deadline';
+  }
+
+  @override
+  String get bkHold => 'Hold';
+
+  @override
+  String get bkOnReview => 'Receipt under review';
+
+  @override
+  String get bkConfirmed => 'In queue';
+
+  @override
+  String get bkCompleted => 'Completed';
+
+  @override
+  String get bkRejected => 'Receipt rejected';
+
+  @override
+  String get bkExpired => 'Hold expired';
+
+  @override
+  String get bkCancelledByDriver => 'Cancelled by you';
+
+  @override
+  String get bkCancelledByCompany => 'Cancelled by company';
+
+  @override
+  String get bkNoShow => 'No-show';
+
+  @override
+  String get bkReserve => 'Reserve';
+
+  @override
+  String get bkReserveOffered => 'Place offered';
+
+  @override
+  String get bkOfferExpired => 'Offer expired';
+
+  @override
+  String get bkReserveLeft => 'Left reserve';
+
+  @override
+  String get depPending => 'Under review';
+
+  @override
+  String get depConfirmed => 'Paid';
+
+  @override
+  String get depToRefund => 'To refund';
+
+  @override
+  String get depRefunded => 'Refunded';
+
+  @override
+  String get depForfeited => 'Forfeited';
+
+  @override
+  String get depSettled => 'Added to payout';
+
+  @override
+  String get depRejected => 'Rejected';
+
+  @override
+  String tripTitle(String number) {
+    return 'Trip · order #$number';
+  }
+
+  @override
+  String get cars => 'Cars';
+
+  @override
+  String get carDocuments => 'Car documents';
+
+  @override
+  String get noCarsYet => 'Cars are not assigned yet';
+
+  @override
+  String get actToLoading => 'Heading to loading';
+
+  @override
+  String get actAtLoading => 'I\'m at loading';
+
+  @override
+  String get actLoaded => 'Loaded — record video';
+
+  @override
+  String get actArrived => 'Arrived for unloading';
+
+  @override
+  String get actUnloaded => 'Unloaded — record video';
+
+  @override
+  String get actBorder => 'Border crossed';
+
+  @override
+  String get chooseCountry => 'Which country did you enter?';
+
+  @override
+  String get trackingOn => 'Location sharing is on';
+
+  @override
+  String get trackingOff => 'Location sharing is off';
+
+  @override
+  String pendingSync(String n) {
+    return 'Waiting to be sent: $n';
+  }
+
+  @override
+  String get allSynced => 'Everything is sent';
+
+  @override
+  String get locationPermissionNeeded =>
+      'Allow location access “Always” — otherwise the client won\'t see the truck on the map';
+
+  @override
+  String get batteryHint =>
+      'Disable battery optimization for the app (Xiaomi, Huawei, Samsung), otherwise the phone may stop tracking';
+
+  @override
+  String get openSettings => 'Open settings';
+
+  @override
+  String get recordVideo => 'Video record';
+
+  @override
+  String recording(String s) {
+    return 'Recording: $s s';
+  }
+
+  @override
+  String get videoHint =>
+      'Film the whole car carrier with the cars — up to 15 seconds';
+
+  @override
+  String get startRecording => 'Start recording';
+
+  @override
+  String get stopRecording => 'Stop';
+
+  @override
+  String get retake => 'Retake';
+
+  @override
+  String get useVideo => 'Send video';
+
+  @override
+  String get mobileOnly => 'This feature is available in the mobile app';
+
+  @override
+  String get callDispatcher => 'Call the dispatcher';
+
+  @override
+  String get tsFormed => 'Formed';
+
+  @override
+  String get tsToLoading => 'Heading to loading';
+
+  @override
+  String get tsAtLoading => 'At loading';
+
+  @override
+  String get tsInTransit => 'In transit';
+
+  @override
+  String get tsArrived => 'Arrived';
+
+  @override
+  String get tsUnloaded => 'Unloaded';
+
+  @override
+  String get tsDisputed => 'Dispute';
+
+  @override
+  String get tsClosed => 'Closed';
+
+  @override
+  String get tsCancelled => 'Cancelled';
+
+  @override
+  String get finance => 'Finance';
+
+  @override
+  String get rate => 'Rate';
+
+  @override
+  String get toPay => 'To pay';
+
+  @override
+  String get payoutToPay => 'Awaiting payout';
+
+  @override
+  String get payoutPaid => 'Paid';
+
+  @override
+  String get myOrders => 'My orders';
+
+  @override
+  String orderTitle(String number) {
+    return 'Order #$number';
+  }
+
+  @override
+  String get delivered => 'Delivered';
+
+  @override
+  String get inTransitCount => 'In transit';
+
+  @override
+  String get trucks => 'Car carriers';
+
+  @override
+  String updatedAgo(String ago) {
+    return 'Updated $ago';
+  }
+
+  @override
+  String get noPosition => 'No location data';
+
+  @override
+  String get timeline => 'Timeline';
+
+  @override
+  String get videos => 'Videos';
+
+  @override
+  String get loadingVideo => 'Loading video';
+
+  @override
+  String get unloadingVideo => 'Unloading video';
+
+  @override
+  String get disputePhoto => 'Claim photo';
+
+  @override
+  String get acceptTrip => 'Accept trip';
+
+  @override
+  String get rejectTrip => 'Reject';
+
+  @override
+  String get rejectHint => 'Describe the problem';
+
+  @override
+  String get addPhotos => 'Add photos';
+
+  @override
+  String get acceptConfirm =>
+      'Confirm that all cars were received without claims';
+
+  @override
+  String get waitingAcceptance => 'Waiting for your acceptance';
+
+  @override
+  String get decisionAccepted => 'Accepted';
+
+  @override
+  String get decisionRejected => 'Rejected';
+
+  @override
+  String get driver => 'Driver';
+
+  @override
+  String get truck => 'Car carrier';
+
+  @override
+  String minutesAgo(String n) {
+    return '$n min ago';
+  }
+
+  @override
+  String hoursAgo(String n) {
+    return '$n h ago';
+  }
+
+  @override
+  String daysAgo(String n) {
+    return '$n d ago';
+  }
+
+  @override
+  String get justNow => 'just now';
+
+  @override
+  String borderEvent(String country) {
+    return 'Border: $country';
+  }
+
+  @override
+  String get osDraft => 'Draft';
+
+  @override
+  String get osPublished => 'Booking open';
+
+  @override
+  String get osStaffed => 'Fully staffed';
+
+  @override
+  String get osInProgress => 'In progress';
+
+  @override
+  String get osCompleted => 'Completed';
+
+  @override
+  String get osCancelled => 'Cancelled';
+
+  @override
+  String get dashboard => 'Dashboard';
+
+  @override
+  String get drivers => 'Drivers';
+
+  @override
+  String get clients => 'Clients';
+
+  @override
+  String get orders => 'Orders';
+
+  @override
+  String get monitoring => 'Monitoring';
+
+  @override
+  String get disputes => 'Disputes';
+
+  @override
+  String get deposits => 'Deposits';
+
+  @override
+  String get payouts => 'Payouts';
+
+  @override
+  String get admin => 'Administration';
+
+  @override
+  String get audit => 'Audit log';
+
+  @override
+  String get dashDriversPending => 'Drivers to verify';
+
+  @override
+  String get dashReceipts => 'Receipts to check';
+
+  @override
+  String get dashDisputes => 'Open disputes';
+
+  @override
+  String get dashAwaiting => 'Awaiting client acceptance';
+
+  @override
+  String get dashRefunds => 'Deposits to refund';
+
+  @override
+  String get dashPayouts => 'Payouts to make';
+
+  @override
+  String get dashActiveTrips => 'Active trips';
+
+  @override
+  String get dashStale => 'No data for over 2 h';
+
+  @override
+  String get dashOpenOrders => 'Open orders';
+
+  @override
+  String get approve => 'Approve';
+
+  @override
+  String get reject => 'Reject';
+
+  @override
+  String get block => 'Block';
+
+  @override
+  String get unblock => 'Unblock';
+
+  @override
+  String get blocked => 'Blocked';
+
+  @override
+  String get enterReason => 'Enter a reason';
+
+  @override
+  String get newClient => 'New client';
+
+  @override
+  String get companyName => 'Company';
+
+  @override
+  String get contactName => 'Contact person';
+
+  @override
+  String get addClientUser => 'Add client user';
+
+  @override
+  String get newOrder => 'New order';
+
+  @override
+  String get client => 'Client';
+
+  @override
+  String get origin => 'Loading point';
+
+  @override
+  String get destination => 'Unloading point';
+
+  @override
+  String get transitCountries =>
+      'Transit countries (codes, comma separated: UZ, TM)';
+
+  @override
+  String get loadingDate => 'Loading date and time';
+
+  @override
+  String get notes => 'Notes';
+
+  @override
+  String get publish => 'Publish';
+
+  @override
+  String get unpublish => 'Unpublish';
+
+  @override
+  String get cancelOrder => 'Cancel order';
+
+  @override
+  String get reschedule => 'Reschedule';
+
+  @override
+  String get importExcel => 'Import from Excel';
+
+  @override
+  String get downloadTemplate => 'Excel template';
+
+  @override
+  String get addCar => 'Add car';
+
+  @override
+  String get vin => 'VIN';
+
+  @override
+  String get make => 'Make';
+
+  @override
+  String get model => 'Model';
+
+  @override
+  String get year => 'Year';
+
+  @override
+  String get color => 'Color';
+
+  @override
+  String importPreview(String bad, String ok) {
+    return 'Rows: $ok, with errors: $bad';
+  }
+
+  @override
+  String importDone(String n) {
+    return 'Cars imported: $n';
+  }
+
+  @override
+  String get uploadDocs => 'Upload documents';
+
+  @override
+  String get bulkDocsHint =>
+      'You can pick many files at once: if a file name starts with the VIN it is attached to that car automatically';
+
+  @override
+  String unmatchedFiles(String files) {
+    return 'Not matched: $files';
+  }
+
+  @override
+  String get tabCars => 'Cars';
+
+  @override
+  String get tabQueue => 'Queue';
+
+  @override
+  String get tabTrips => 'Trips';
+
+  @override
+  String get reserve => 'Reserve';
+
+  @override
+  String get receipt => 'Receipt';
+
+  @override
+  String get confirmReceipt => 'Confirm deposit';
+
+  @override
+  String get rejectReceipt => 'Reject receipt';
+
+  @override
+  String get removeBooking => 'Remove from order';
+
+  @override
+  String get moveUp => 'Up';
+
+  @override
+  String get moveDown => 'Down';
+
+  @override
+  String get moveCar => 'Move to trip';
+
+  @override
+  String get manualMode => 'Manual distribution';
+
+  @override
+  String get resetDistribution => 'Back to automatic distribution';
+
+  @override
+  String unassignedCars(String n) {
+    return 'Unassigned cars: $n';
+  }
+
+  @override
+  String get markNoShow => 'No-show';
+
+  @override
+  String get manualStatus => 'Change status manually';
+
+  @override
+  String get closeTrip => 'Close trip';
+
+  @override
+  String get resolution => 'Dispute resolution';
+
+  @override
+  String get tripRate => 'Trip rate';
+
+  @override
+  String get markRefunded => 'Mark refunded';
+
+  @override
+  String get markPaid => 'Mark paid';
+
+  @override
+  String get exportPdf => 'PDF report';
+
+  @override
+  String get exportExcel => 'Export to Excel';
+
+  @override
+  String get documentTypes => 'Document types';
+
+  @override
+  String get locations => 'Locations';
+
+  @override
+  String get staffUsers => 'Staff';
+
+  @override
+  String get inviteStaff => 'Invite staff member';
+
+  @override
+  String get settingDeposit => 'Default deposit, ₸';
+
+  @override
+  String get settingFreeCancel => 'Free cancellation, hours before loading';
+
+  @override
+  String get settingHold => 'Place hold, minutes';
+
+  @override
+  String get settingReserve => 'Reserve reply window, hours';
+
+  @override
+  String get settingPayment => 'Deposit payment details';
+
+  @override
+  String get settingRetention => 'Video retention, months';
+
+  @override
+  String get settingDispatcherPhone => 'Dispatcher phone for drivers';
+
+  @override
+  String get nameRu => 'Name (RU)';
+
+  @override
+  String get nameKk => 'Name (KZ)';
+
+  @override
+  String get nameEn => 'Name (EN)';
+
+  @override
+  String get nameFa => 'Name (FA)';
+
+  @override
+  String get countryCode => 'Country (ISO code)';
+
+  @override
+  String get latitude => 'Latitude';
+
+  @override
+  String get longitude => 'Longitude';
+
+  @override
+  String get hasExpiry => 'Has expiry date';
+
+  @override
+  String get requiredDoc => 'Required';
+
+  @override
+  String get appliesTo => 'Applies to';
+
+  @override
+  String get pages => 'Photos / pages';
+
+  @override
+  String get reportTrip => 'Trip report';
+
+  @override
+  String get reportOrder => 'Order report';
+
+  @override
+  String generatedAt(String date) {
+    return 'Generated $date';
+  }
+
+  @override
+  String get route => 'Route';
+
+  @override
+  String get all => 'All';
+
+  @override
+  String get action => 'Action';
+
+  @override
+  String get user => 'User';
+
+  @override
+  String get when => 'When';
+
+  @override
+  String get closedByDispatcher => 'Closed by dispatcher';
+
+  @override
+  String get track => 'Track';
+
+  @override
+  String countPoints(String n) {
+    return 'Points: $n';
+  }
+
+  @override
+  String get queueEmpty => 'Nobody has booked yet';
+
+  @override
+  String get driverDocs => 'Driver documents';
+
+  @override
+  String get sum => 'Amount';
+
+  @override
+  String get noTrip => 'Trip not formed yet';
+
+  @override
+  String get pickFile => 'Choose file';
+
+  @override
+  String get staleBadge => 'No data';
+
+  @override
+  String get battery => 'Battery';
+
+  @override
+  String get selectRole => 'Role';
+
+  @override
+  String get errNotAllowed => 'Not allowed';
+
+  @override
+  String get errNotEligible => 'Get your documents verified first';
+
+  @override
+  String get errNoCapacity => 'No places left — you can join the reserve';
+
+  @override
+  String get errAlreadyEngaged => 'You already have an active booking or trip';
+
+  @override
+  String get errOrderNotOpen => 'Booking for this order is closed';
+
+  @override
+  String get errLoadingPassed => 'Loading time has passed';
+
+  @override
+  String get errHasCapacity => 'There are free places — book directly';
+
+  @override
+  String get errBookingExpired => 'The hold has expired';
+
+  @override
+  String get errInvalidPath => 'File upload error';
+
+  @override
+  String get errInvalidState => 'Action not available in the current status';
+
+  @override
+  String get errInvalidTransition => 'Steps cannot be skipped';
+
+  @override
+  String get errVideoRequired => 'Record the video first';
+
+  @override
+  String get errVideoTooLong => 'Video is longer than 15 seconds';
+
+  @override
+  String get errNoCars => 'No cars in this trip';
+
+  @override
+  String get errTripInProgress =>
+      'Trip already started — contact the dispatcher';
+
+  @override
+  String get errTripCancelled => 'Trip cancelled';
+
+  @override
+  String get errCommentRequired => 'A comment is required';
+
+  @override
+  String get errReasonRequired => 'Please give a reason';
+
+  @override
+  String get errPhoneTaken => 'This number is already registered';
+
+  @override
+  String get errInvalidPhone => 'Invalid phone number';
+
+  @override
+  String get errCapacityExceeded => 'No free space on this car carrier';
+
+  @override
+  String get errCarLocked => 'Car already loaded — cannot change';
+
+  @override
+  String get errInvalidTrip => 'Invalid trip';
+
+  @override
+  String get errHasBookings => 'The order has active bookings';
+
+  @override
+  String get errOrderClosed => 'Order is closed';
+
+  @override
+  String get errOrderLockedFields =>
+      'These fields can only be changed via Reschedule / Cancel';
+
+  @override
+  String get errTermsRequired => 'You need to accept the offer';
+
+  @override
+  String get errDocExpired => 'The document has already expired';
+
+  @override
+  String get errValidation => 'Please check the fields';
+
+  @override
+  String get errNotFound => 'Not found';
+
+  @override
+  String get errNetwork =>
+      'No connection. Try later — trip data will be sent automatically';
+
+  @override
+  String get errTrackingInactive => 'Tracking is not active for this trip';
+
+  @override
+  String get errInvalidList => 'The list has changed, refresh the page';
+
+  @override
+  String get errUseRpc => 'Use the dedicated button for this action';
+
+  @override
+  String get history => 'History';
+
+  @override
+  String get bkCancelledByDriverStaff => 'Cancelled by driver';
+
+  @override
+  String holdUntil(String time) {
+    return 'Hold until $time';
+  }
+
+  @override
+  String offerUntil(String time) {
+    return 'Offer valid until $time';
+  }
+
+  @override
+  String get tabStaffLogin => 'Client / staff';
+
+  @override
+  String get emailLabel => 'Email';
+
+  @override
+  String get passwordLabel => 'Password';
+
+  @override
+  String get passwordRepeat => 'Repeat password';
+
+  @override
+  String get firstLoginOrForgot => 'First login or forgot password';
+
+  @override
+  String get sendCodeEmail => 'Send code by email';
+
+  @override
+  String codeSentEmail(String email) {
+    return 'Code sent to $email. If you don\'t see it, check the Spam folder.';
+  }
+
+  @override
+  String get codeFromEmail => 'Code from the email';
+
+  @override
+  String get newPassword => 'New password (at least 8 characters)';
+
+  @override
+  String get setPasswordAndLogin => 'Save password and sign in';
+
+  @override
+  String get passwordsMismatch => 'Passwords do not match';
+
+  @override
+  String get passwordTooShort => 'At least 8 characters';
+
+  @override
+  String get invalidCredentials => 'Wrong email or password';
+
+  @override
+  String inviteSent(String email) {
+    return 'Login code sent to $email';
+  }
+
+  @override
+  String get staffLoginHint =>
+      'Your account is created by the dispatcher. The first-login code will arrive by email.';
+
+  @override
+  String get sendLoginCode => 'Send login code';
+
+  @override
+  String get contactPhoneOptional => 'Contact phone (optional)';
+
+  @override
+  String get errInvalidEmail => 'Invalid email';
+
+  @override
+  String get errEmailTaken => 'This email is already in use';
+
+  @override
+  String get dashEmptyTrips => 'Car carriers without cars';
+
+  @override
+  String get noCarsWarning => 'No cars — remove the driver with a full refund';
+
+  @override
+  String get freePlacesLabel => 'Free places';
+
+  @override
+  String get queueNoLabel => 'Queue number';
+
+  @override
+  String get unassignedLabel => 'Unassigned';
+
+  @override
+  String get verificationStatus => 'Document check';
+}

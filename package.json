@@ -1,0 +1,20 @@
+{
+  "name": "avtovoz",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "directories": {
+    "doc": "docs"
+  },
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "@supabase/supabase-js": "^2.119.2",
+    "deno": "^2.9.6",
+    "supabase": "^3.4.0"
+  }
+}

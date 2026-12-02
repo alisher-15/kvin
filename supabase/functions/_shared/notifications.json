@@ -1,0 +1,506 @@
+{
+  "driver_verified": {
+    "ru": [
+      "Документы проверены",
+      "Теперь вы можете записываться на заказы"
+    ],
+    "kk": [
+      "Құжаттар тексерілді",
+      "Енді тапсырыстарға жазыла аласыз"
+    ],
+    "en": [
+      "Documents verified",
+      "You can now book orders"
+    ],
+    "fa": [
+      "مدارک تأیید شد",
+      "اکنون می‌توانید برای سفارش‌ها ثبت‌نام کنید"
+    ]
+  },
+  "doc_rejected": {
+    "ru": [
+      "Документ отклонён",
+      "{doc_name}: {reason}"
+    ],
+    "kk": [
+      "Құжат қабылданбады",
+      "{doc_name}: {reason}"
+    ],
+    "en": [
+      "Document rejected",
+      "{doc_name}: {reason}"
+    ],
+    "fa": [
+      "مدرک رد شد",
+      "{doc_name}: {reason}"
+    ]
+  },
+  "doc_expiring": {
+    "ru": [
+      "Истекает срок документа",
+      "{doc_name} — до {expires_at}"
+    ],
+    "kk": [
+      "Құжаттың мерзімі бітіп барады",
+      "{doc_name} — {expires_at} дейін"
+    ],
+    "en": [
+      "Document is expiring",
+      "{doc_name} — valid until {expires_at}"
+    ],
+    "fa": [
+      "اعتبار مدرک رو به پایان است",
+      "{doc_name} — تا {expires_at}"
+    ]
+  },
+  "order_published": {
+    "ru": [
+      "Новый заказ №{order_number}",
+      "{origin} → {destination}, погрузка {loading_at}"
+    ],
+    "kk": [
+      "Жаңа тапсырыс №{order_number}",
+      "{origin} → {destination}, тиеу {loading_at}"
+    ],
+    "en": [
+      "New order #{order_number}",
+      "{origin} → {destination}, loading {loading_at}"
+    ],
+    "fa": [
+      "سفارش جدید شماره {order_number}",
+      "{origin} ← {destination}، بارگیری {loading_at}"
+    ]
+  },
+  "booking_confirmed": {
+    "ru": [
+      "Залог подтверждён",
+      "Заказ №{order_number}: вы №{queue_no} в очереди"
+    ],
+    "kk": [
+      "Кепіл расталды",
+      "Тапсырыс №{order_number}: кезектегі нөміріңіз {queue_no}"
+    ],
+    "en": [
+      "Deposit confirmed",
+      "Order #{order_number}: you are #{queue_no} in the queue"
+    ],
+    "fa": [
+      "ودیعه تأیید شد",
+      "سفارش {order_number}: شما نفر {queue_no} در صف هستید"
+    ]
+  },
+  "booking_rejected": {
+    "ru": [
+      "Чек отклонён",
+      "Заказ №{order_number}: {reason}"
+    ],
+    "kk": [
+      "Чек қабылданбады",
+      "Тапсырыс №{order_number}: {reason}"
+    ],
+    "en": [
+      "Receipt rejected",
+      "Order #{order_number}: {reason}"
+    ],
+    "fa": [
+      "رسید رد شد",
+      "سفارش {order_number}: {reason}"
+    ]
+  },
+  "hold_expired": {
+    "ru": [
+      "Бронь истекла",
+      "Заказ №{order_number}: чек не загружен вовремя"
+    ],
+    "kk": [
+      "Бронь мерзімі өтті",
+      "Тапсырыс №{order_number}: чек уақытында жүктелмеді"
+    ],
+    "en": [
+      "Booking expired",
+      "Order #{order_number}: the receipt was not uploaded in time"
+    ],
+    "fa": [
+      "رزرو منقضی شد",
+      "سفارش {order_number}: رسید به‌موقع بارگذاری نشد"
+    ]
+  },
+  "reserve_offer": {
+    "ru": [
+      "Освободилось место!",
+      "Заказ №{order_number}: оплатите залог до {expires_at}"
+    ],
+    "kk": [
+      "Орын босады!",
+      "Тапсырыс №{order_number}: кепілді {expires_at} дейін төлеңіз"
+    ],
+    "en": [
+      "A place is free!",
+      "Order #{order_number}: pay the deposit before {expires_at}"
+    ],
+    "fa": [
+      "جای خالی پیدا شد!",
+      "سفارش {order_number}: ودیعه را تا {expires_at} پرداخت کنید"
+    ]
+  },
+  "reserve_offer_expired": {
+    "ru": [
+      "Предложение истекло",
+      "Заказ №{order_number}"
+    ],
+    "kk": [
+      "Ұсыныс мерзімі өтті",
+      "Тапсырыс №{order_number}"
+    ],
+    "en": [
+      "Offer expired",
+      "Order #{order_number}"
+    ],
+    "fa": [
+      "پیشنهاد منقضی شد",
+      "سفارش {order_number}"
+    ]
+  },
+  "order_cancelled": {
+    "ru": [
+      "Заказ отменён",
+      "Заказ №{order_number}: {reason}"
+    ],
+    "kk": [
+      "Тапсырыс тоқтатылды",
+      "Тапсырыс №{order_number}: {reason}"
+    ],
+    "en": [
+      "Order cancelled",
+      "Order #{order_number}: {reason}"
+    ],
+    "fa": [
+      "سفارش لغو شد",
+      "سفارش {order_number}: {reason}"
+    ]
+  },
+  "order_rescheduled": {
+    "ru": [
+      "Дата погрузки изменена",
+      "Заказ №{order_number}: {loading_at}"
+    ],
+    "kk": [
+      "Тиеу күні өзгерді",
+      "Тапсырыс №{order_number}: {loading_at}"
+    ],
+    "en": [
+      "Loading date changed",
+      "Order #{order_number}: {loading_at}"
+    ],
+    "fa": [
+      "تاریخ بارگیری تغییر کرد",
+      "سفارش {order_number}: {loading_at}"
+    ]
+  },
+  "booking_removed": {
+    "ru": [
+      "Запись снята диспетчером",
+      "Заказ №{order_number}: {reason}"
+    ],
+    "kk": [
+      "Диспетчер жазылуды алып тастады",
+      "Тапсырыс №{order_number}: {reason}"
+    ],
+    "en": [
+      "Booking removed by dispatcher",
+      "Order #{order_number}: {reason}"
+    ],
+    "fa": [
+      "ثبت‌نام شما توسط اپراتور حذف شد",
+      "سفارش {order_number}: {reason}"
+    ]
+  },
+  "no_show": {
+    "ru": [
+      "Неявка на погрузку",
+      "Заказ №{order_number}: залог удержан"
+    ],
+    "kk": [
+      "Тиеуге келмедіңіз",
+      "Тапсырыс №{order_number}: кепіл ұсталды"
+    ],
+    "en": [
+      "No-show at loading",
+      "Order #{order_number}: the deposit is kept"
+    ],
+    "fa": [
+      "عدم حضور در بارگیری",
+      "سفارش {order_number}: ودیعه ضبط شد"
+    ]
+  },
+  "deposit_refunded": {
+    "ru": [
+      "Залог возвращён",
+      "Заказ №{order_number}: {amount} ₸"
+    ],
+    "kk": [
+      "Кепіл қайтарылды",
+      "Тапсырыс №{order_number}: {amount} ₸"
+    ],
+    "en": [
+      "Deposit refunded",
+      "Order #{order_number}: {amount} ₸"
+    ],
+    "fa": [
+      "ودیعه بازگردانده شد",
+      "سفارش {order_number}: {amount} ₸"
+    ]
+  },
+  "payout_paid": {
+    "ru": [
+      "Выплата отправлена",
+      "Заказ №{order_number}: {amount} ₸"
+    ],
+    "kk": [
+      "Төлем жіберілді",
+      "Тапсырыс №{order_number}: {amount} ₸"
+    ],
+    "en": [
+      "Payout sent",
+      "Order #{order_number}: {amount} ₸"
+    ],
+    "fa": [
+      "پرداخت ارسال شد",
+      "سفارش {order_number}: {amount} ₸"
+    ]
+  },
+  "trip_closed": {
+    "ru": [
+      "Рейс закрыт",
+      "Заказ №{order_number}"
+    ],
+    "kk": [
+      "Рейс жабылды",
+      "Тапсырыс №{order_number}"
+    ],
+    "en": [
+      "Trip closed",
+      "Order #{order_number}"
+    ],
+    "fa": [
+      "سفر بسته شد",
+      "سفارش {order_number}"
+    ]
+  },
+  "trip_disputed": {
+    "ru": [
+      "Клиент отклонил рейс",
+      "Заказ №{order_number}: диспетчер разбирается"
+    ],
+    "kk": [
+      "Клиент рейсті қабылдамады",
+      "Тапсырыс №{order_number}: диспетчер қарап жатыр"
+    ],
+    "en": [
+      "Client rejected the trip",
+      "Order #{order_number}: the dispatcher is reviewing"
+    ],
+    "fa": [
+      "مشتری سفر را نپذیرفت",
+      "سفارش {order_number}: اپراتور در حال بررسی است"
+    ]
+  },
+  "trip_loaded": {
+    "ru": [
+      "Автовоз загружен",
+      "{plate}, заказ №{order_number}: доступно видео погрузки"
+    ],
+    "kk": [
+      "Автовоз тиелді",
+      "{plate}, тапсырыс №{order_number}: тиеу видеосы қолжетімді"
+    ],
+    "en": [
+      "Car carrier loaded",
+      "{plate}, order #{order_number}: loading video available"
+    ],
+    "fa": [
+      "خودروبر بارگیری شد",
+      "{plate}، سفارش {order_number}: ویدئوی بارگیری در دسترس است"
+    ]
+  },
+  "trip_border": {
+    "ru": [
+      "Пересечение границы",
+      "{plate}: {country}"
+    ],
+    "kk": [
+      "Шекарадан өтті",
+      "{plate}: {country}"
+    ],
+    "en": [
+      "Border crossed",
+      "{plate}: {country}"
+    ],
+    "fa": [
+      "عبور از مرز",
+      "{plate}: {country}"
+    ]
+  },
+  "trip_arrived": {
+    "ru": [
+      "Автовоз прибыл",
+      "{plate}, заказ №{order_number}"
+    ],
+    "kk": [
+      "Автовоз келді",
+      "{plate}, тапсырыс №{order_number}"
+    ],
+    "en": [
+      "Car carrier arrived",
+      "{plate}, order #{order_number}"
+    ],
+    "fa": [
+      "خودروبر رسید",
+      "{plate}، سفارش {order_number}"
+    ]
+  },
+  "trip_unloaded": {
+    "ru": [
+      "Подтвердите приёмку",
+      "{plate}, заказ №{order_number}: авто выгружены"
+    ],
+    "kk": [
+      "Қабылдауды растаңыз",
+      "{plate}, тапсырыс №{order_number}: көліктер түсірілді"
+    ],
+    "en": [
+      "Please confirm delivery",
+      "{plate}, order #{order_number}: cars unloaded"
+    ],
+    "fa": [
+      "تحویل را تأیید کنید",
+      "{plate}، سفارش {order_number}: خودروها تخلیه شدند"
+    ]
+  },
+  "dispute_resolved": {
+    "ru": [
+      "Спор решён",
+      "Заказ №{order_number}: {resolution}"
+    ],
+    "kk": [
+      "Дау шешілді",
+      "Тапсырыс №{order_number}: {resolution}"
+    ],
+    "en": [
+      "Dispute resolved",
+      "Order #{order_number}: {resolution}"
+    ],
+    "fa": [
+      "اختلاف حل شد",
+      "سفارش {order_number}: {resolution}"
+    ]
+  },
+  "driver_review": {
+    "ru": [
+      "Документы на проверку",
+      "{driver_name}"
+    ],
+    "kk": [
+      "Тексеруге құжаттар",
+      "{driver_name}"
+    ],
+    "en": [
+      "Documents to review",
+      "{driver_name}"
+    ],
+    "fa": [
+      "مدارک برای بررسی",
+      "{driver_name}"
+    ]
+  },
+  "receipt_review": {
+    "ru": [
+      "Новый чек",
+      "Заказ №{order_number}: {driver_name}"
+    ],
+    "kk": [
+      "Жаңа чек",
+      "Тапсырыс №{order_number}: {driver_name}"
+    ],
+    "en": [
+      "New receipt",
+      "Order #{order_number}: {driver_name}"
+    ],
+    "fa": [
+      "رسید جدید",
+      "سفارش {order_number}: {driver_name}"
+    ]
+  },
+  "booking_cancelled": {
+    "ru": [
+      "Водитель отменил запись",
+      "Заказ №{order_number}: {driver_name}"
+    ],
+    "kk": [
+      "Жүргізуші жазылудан бас тартты",
+      "Тапсырыс №{order_number}: {driver_name}"
+    ],
+    "en": [
+      "Driver cancelled a booking",
+      "Order #{order_number}: {driver_name}"
+    ],
+    "fa": [
+      "راننده ثبت‌نام را لغو کرد",
+      "سفارش {order_number}: {driver_name}"
+    ]
+  },
+  "dispute_opened": {
+    "ru": [
+      "Открыт спор",
+      "Заказ №{order_number}, {plate}"
+    ],
+    "kk": [
+      "Дау ашылды",
+      "Тапсырыс №{order_number}, {plate}"
+    ],
+    "en": [
+      "Dispute opened",
+      "Order #{order_number}, {plate}"
+    ],
+    "fa": [
+      "اختلاف ثبت شد",
+      "سفارش {order_number}، {plate}"
+    ]
+  },
+  "slot_free": {
+    "ru": [
+      "Свободное место без резерва",
+      "Заказ №{order_number}: свободно мест — {free}"
+    ],
+    "kk": [
+      "Резервсіз бос орын",
+      "Тапсырыс №{order_number}: бос орын — {free}"
+    ],
+    "en": [
+      "Free place, reserve is empty",
+      "Order #{order_number}: {free} free"
+    ],
+    "fa": [
+      "جای خالی بدون رزرو",
+      "سفارش {order_number}: {free} جای خالی"
+    ]
+  },
+  "trip_without_cars": {
+    "ru": [
+      "Автовоз без авто",
+      "Заказ №{order_number}, {plate}: авто не осталось — снимите водителя с возвратом залога"
+    ],
+    "kk": [
+      "Көліксіз автовоз",
+      "Тапсырыс №{order_number}, {plate}: көлік қалмады — жүргізушіні кепілді қайтарып алып тастаңыз"
+    ],
+    "en": [
+      "Car carrier without cars",
+      "Order #{order_number}, {plate}: no cars left — remove the driver with a full refund"
+    ],
+    "fa": [
+      "خودروبر بدون خودرو",
+      "سفارش {order_number}، {plate}: خودرویی باقی نمانده — راننده را با بازگشت ودیعه حذف کنید"
+    ]
+  }
+}
