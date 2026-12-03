@@ -1507,4 +1507,73 @@ class LEn extends L {
 
   @override
   String get optionalField => 'Optional';
+
+  @override
+  String get deleteAccount => 'Delete account';
+
+  @override
+  String get deleteAccountConfirm =>
+      'Login will be blocked right away. Once the dispatcher closes your trips and settlements, your personal data and documents are deleted; financial records stay without your name. The request cannot be undone.';
+
+  @override
+  String get deleteAccountDone => 'Request accepted, login blocked';
+
+  @override
+  String get deletionRequests => 'Account deletion';
+
+  @override
+  String get anonymize => 'Anonymise';
+
+  @override
+  String get anonymizeConfirm =>
+      'Personal data and document files will be deleted permanently. Continue?';
+
+  @override
+  String get anonymized => 'Anonymised';
+
+  @override
+  String get deletionReady => 'Ready to anonymise';
+
+  @override
+  String get blockerActiveBooking => 'Active booking';
+
+  @override
+  String get blockerActiveTrip => 'Unfinished trip';
+
+  @override
+  String get blockerDepositOpen => 'Deposit not settled';
+
+  @override
+  String get blockerPayoutOpen => 'Payout not made';
+
+  @override
+  String get deletionRequestedText =>
+      'Your account is being deleted at your request.';
+
+  @override
+  String get deduction => 'Deduction';
+
+  @override
+  String get deductionReason => 'Deduction reason';
+
+  @override
+  String deductionMax(String amount) {
+    return 'At most $amount';
+  }
+
+  @override
+  String get errDeductionTooLarge => 'Deduction exceeds the payout';
+
+  @override
+  String get errDeductionOnlyDispute =>
+      'A deduction is only possible when closing a dispute';
+
+  @override
+  String get errDeletionBlocked => 'Close the trips and settlements first';
+
+  @override
+  String get errNoDeletionRequest => 'No deletion request';
+
+  @override
+  String get errOtherTripActive => 'Unload the current trip first';
 }

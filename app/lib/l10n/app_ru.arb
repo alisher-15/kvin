@@ -770,5 +770,33 @@
   "cameraDenied": "Нет доступа к камере. Разрешите его в настройках телефона",
   "debugTestFile": "Тестовый файл (только отладка)",
   "loadedTitle": "Погружен",
-  "optionalField": "Необязательно"
+  "optionalField": "Необязательно",
+  "deleteAccount": "Удалить аккаунт",
+  "deleteAccountConfirm": "Вход будет заблокирован сразу. Когда диспетчер закроет рейсы и расчёты, ваши личные данные и документы будут удалены, а финансовые записи останутся без имени. Отменить заявку нельзя.",
+  "deleteAccountDone": "Заявка принята, вход заблокирован",
+  "deletionRequests": "Удаление аккаунтов",
+  "anonymize": "Обезличить",
+  "anonymizeConfirm": "Личные данные и файлы документов будут удалены без возможности восстановления. Продолжить?",
+  "anonymized": "Обезличен",
+  "deletionReady": "Можно обезличить",
+  "blockerActiveBooking": "Активная запись",
+  "blockerActiveTrip": "Незавершённый рейс",
+  "blockerDepositOpen": "Залог не закрыт",
+  "blockerPayoutOpen": "Выплата не проведена",
+  "deletionRequestedText": "Аккаунт удаляется по вашей заявке.",
+  "deduction": "Удержание",
+  "deductionReason": "Причина удержания",
+  "deductionMax": "Не больше {amount}",
+  "@deductionMax": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "errDeductionTooLarge": "Удержание больше суммы выплаты",
+  "errDeductionOnlyDispute": "Удержание возможно только при закрытии спора",
+  "errDeletionBlocked": "Сначала закройте рейсы и расчёты",
+  "errNoDeletionRequest": "Нет заявки на удаление",
+  "errOtherTripActive": "Сначала выгрузите текущий рейс"
 }

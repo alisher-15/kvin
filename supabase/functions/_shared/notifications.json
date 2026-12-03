@@ -520,5 +520,41 @@
       "تسویه سفر انجام شد",
       "سفارش {order_number}: تسویه انجام شد"
     ]
+  },
+  "payout_deduction": {
+    "ru": [
+      "Удержание из выплаты",
+      "Заказ №{order_number}: −{amount}. {reason}"
+    ],
+    "kk": [
+      "Төлемнен ұстап қалу",
+      "Тапсырыс №{order_number}: −{amount}. {reason}"
+    ],
+    "en": [
+      "Deduction from payout",
+      "Order #{order_number}: −{amount}. {reason}"
+    ],
+    "fa": [
+      "کسر از پرداخت",
+      "سفارش {order_number}#: −{amount}. {reason}"
+    ]
+  },
+  "account_deletion_requested": {
+    "ru": [
+      "Заявка на удаление аккаунта",
+      "{name}: вход заблокирован, закройте расчёты и обезличьте"
+    ],
+    "kk": [
+      "Аккаунтты жою туралы өтінім",
+      "{name}: кіру бұғатталды, есеп айырысуды жауып, иесіздендіріңіз"
+    ],
+    "en": [
+      "Account deletion request",
+      "{name}: login blocked; settle and anonymise"
+    ],
+    "fa": [
+      "درخواست حذف حساب",
+      "{name}: ورود مسدود شد؛ تسویه کنید و ناشناس‌سازی کنید"
+    ]
   }
 }

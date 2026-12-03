@@ -131,6 +131,16 @@ String codeText(L l, String code) {
       return l.errNotCarsOrder;
     case 'NOT_GENERAL_ORDER':
       return l.errNotGeneralOrder;
+    case 'DEDUCTION_TOO_LARGE':
+      return l.errDeductionTooLarge;
+    case 'DEDUCTION_ONLY_DISPUTE':
+      return l.errDeductionOnlyDispute;
+    case 'DELETION_BLOCKED':
+      return l.errDeletionBlocked;
+    case 'NO_DELETION_REQUEST':
+      return l.errNoDeletionRequest;
+    case 'OTHER_TRIP_ACTIVE':
+      return l.errOtherTripActive;
   }
   return l.errorGeneric;
 }
