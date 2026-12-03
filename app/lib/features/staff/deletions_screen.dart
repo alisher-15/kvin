@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/format.dart';
 import '../../core/labels.dart';
 import '../../core/supa.dart';
+import '../../core/theme.dart';
 import '../../core/widgets.dart';
 import '../../l10n/gen/app_localizations.dart';
 import 'staff_shell.dart';
@@ -39,12 +40,15 @@ class StaffDeletionsScreen extends ConsumerWidget {
               ? ListView(children: [EmptyState(l.noData, icon: Icons.person_remove_outlined)])
               : ListView.separated(
                   itemCount: list.length,
-                  separatorBuilder: (_, _) => const Divider(height: 1),
+                  separatorBuilder: (_, _) => const Divider(height: 1, indent: 16, endIndent: 16),
                   itemBuilder: (c, i) {
                     final r = list[i];
                     final blockers = ((r['blockers'] as List?) ?? const []).cast<String>();
                     final deleted = r['deleted_at'] != null;
-                    return ListTile(
+                    return RowTile(
+                      leading: Monogram(initials(r['full_name'] as String?),
+                          color: deleted ? Kvin.textSecondary : (blockers.isEmpty ? Kvin.gold : Kvin.silver),
+                          icon: deleted ? Icons.person_off_outlined : null),
                       title: Text([
                         r['full_name'] ?? '—',
                         if (r['phone'] != null) fmtPhone(r['phone'] as String?),
