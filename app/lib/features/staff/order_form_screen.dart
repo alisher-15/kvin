@@ -6,6 +6,7 @@ import '../../core/cargo.dart';
 import '../../core/format.dart';
 import '../../core/session.dart';
 import '../../core/supa.dart';
+import '../../core/theme.dart';
 import '../../core/widgets.dart';
 import 'staff_shell.dart';
 
@@ -160,8 +161,8 @@ class _StaffOrderFormScreenState extends ConsumerState<StaffOrderFormScreen> {
           validator: validator ?? (v) => (v ?? '').trim().isNotEmpty && n(v) == null ? l.errValidation : null,
         );
     return [
-      Text(l.cargoKind, style: Theme.of(context).textTheme.titleSmall),
-      const SizedBox(height: 6),
+      Text(l.cargoKind, style: Theme.of(context).textTheme.labelLarge?.copyWith(color: Kvin.textSecondary)),
+      const SizedBox(height: 8),
       SegmentedButton<String>(
         segments: [
           ButtonSegment(value: 'cars', icon: const Icon(Icons.directions_car), label: Text(l.cargoKindCars)),
@@ -216,7 +217,7 @@ class _StaffOrderFormScreenState extends ConsumerState<StaffOrderFormScreen> {
         value: _dangerous,
         onChanged: (v) => setState(() => _dangerous = v),
       ),
-      Text(l.allowedBodies, style: Theme.of(context).textTheme.titleSmall),
+      Text(l.allowedBodies, style: Theme.of(context).textTheme.labelLarge?.copyWith(color: Kvin.textSecondary)),
       const SizedBox(height: 6),
       Wrap(spacing: 6, runSpacing: 6, children: [
         for (final b in bodies.where((b) => b['active'] == true))
@@ -228,9 +229,9 @@ class _StaffOrderFormScreenState extends ConsumerState<StaffOrderFormScreen> {
       ]),
       Padding(
         padding: const EdgeInsets.only(top: 4),
-        child: Text(bodyNames(bodies, _bodies.toList(), lang, l), style: Theme.of(context).textTheme.bodySmall),
+        child: Text(bodyNames(bodies, _bodies.toList(), lang, l),
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Kvin.textMuted)),
       ),
-      const SizedBox(height: 12),
     ];
   }
 
@@ -255,9 +256,13 @@ class _StaffOrderFormScreenState extends ConsumerState<StaffOrderFormScreen> {
           maxWidth: 720,
           child: Form(
             key: _form,
-            child: ListView(padding: const EdgeInsets.all(16), children: [
-              Text(widget.orderId == null ? l.newOrder : l.edit, style: Theme.of(context).textTheme.titleLarge),
-              const SizedBox(height: 16),
+            child: Column(children: [
+              Expanded(
+                child: ListView(padding: const EdgeInsets.fromLTRB(16, 20, 16, 24), children: [
+              Text(widget.orderId == null ? l.newOrder : l.edit,
+                  style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w700)),
+              const SizedBox(height: 20),
+              _FormSection(no: 1, title: l.route, children: [
               DropdownButtonFormField<String>(
                 initialValue: _client,
                 decoration: InputDecoration(labelText: l.client),
@@ -287,13 +292,22 @@ class _StaffOrderFormScreenState extends ConsumerState<StaffOrderFormScreen> {
               const SizedBox(height: 12),
               TextFormField(controller: _transit, decoration: InputDecoration(labelText: l.transitCountries)),
               const SizedBox(height: 12),
-              OutlinedButton.icon(
-                icon: const Icon(Icons.event),
-                label: Text('${l.loadingDate}: ${fmtDateTime(_loading, lang)}'),
-                onPressed: locked ? null : _pickDate,
+              InkWell(
+                borderRadius: BorderRadius.circular(Kvin.radius),
+                onTap: locked ? null : _pickDate,
+                child: InputDecorator(
+                  decoration: InputDecoration(
+                    labelText: l.loadingDate,
+                    prefixIcon: const Icon(Icons.event),
+                    enabled: !locked,
+                  ),
+                  child: Text(_loading == null ? '—' : fmtDateTime(_loading, lang),
+                      style: const TextStyle(fontFeatures: Kvin.tabular)),
+                ),
               ),
-              const SizedBox(height: 12),
-              ..._cargoFields(context),
+              ]),
+              _FormSection(no: 2, title: l.cargo, children: _cargoFields(context)),
+              _FormSection(no: 3, title: l.finance, children: [
               if (prices) ...[
                 TextFormField(
                   controller: _rate,
@@ -312,19 +326,63 @@ class _StaffOrderFormScreenState extends ConsumerState<StaffOrderFormScreen> {
                 keyboardType: TextInputType.number,
                 decoration: InputDecoration(labelText: '${l.deposit}, ₸'),
               ),
-              const SizedBox(height: 12),
-              TextFormField(controller: _notes, maxLines: 3, decoration: InputDecoration(labelText: l.notes)),
-              if (locked) Padding(padding: const EdgeInsets.only(top: 8), child: Text(l.errOrderLockedFields)),
-              const SizedBox(height: 20),
-              Row(mainAxisAlignment: MainAxisAlignment.end, children: [
-                TextButton(onPressed: () => context.pop(), child: Text(l.cancel)),
-                const SizedBox(width: 8),
-                FilledButton(onPressed: _save, child: Text(l.save)),
               ]),
+              _FormSection(no: 4, title: l.notes, last: true, children: [
+                TextFormField(controller: _notes, maxLines: 3, decoration: InputDecoration(labelText: l.notes)),
+              ]),
+              if (locked)
+                Padding(
+                  padding: const EdgeInsets.only(top: 8),
+                  child: Text(l.errOrderLockedFields, style: const TextStyle(color: Kvin.warning)),
+                ),
+                ]),
+              ),
+              // Actions stay on screen while the long form scrolls.
+              Container(
+                decoration: const BoxDecoration(border: Border(top: BorderSide(color: Kvin.hairline))),
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+                child: Row(mainAxisAlignment: MainAxisAlignment.end, children: [
+                  TextButton(onPressed: () => context.pop(), child: Text(l.cancel)),
+                  const SizedBox(width: 12),
+                  FilledButton.icon(onPressed: _save, icon: const Icon(Icons.check), label: Text(l.save)),
+                ]),
+              ),
             ]),
           ),
         );
       },
     );
   }
+}
+
+
+/// Numbered form block: gold "01" + overline title on a hairline rail.
+class _FormSection extends StatelessWidget {
+  const _FormSection({required this.no, required this.title, required this.children, this.last = false});
+  final int no;
+  final String title;
+  final List<Widget> children;
+  final bool last;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: EdgeInsets.only(bottom: last ? 0 : 28),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Row(children: [
+            Text(no.toString().padLeft(2, '0'),
+                style: const TextStyle(
+                    color: Kvin.gold, fontWeight: FontWeight.w700, fontSize: 13, fontFeatures: Kvin.tabular)),
+            const SizedBox(width: 10),
+            Overline(title),
+            const SizedBox(width: 12),
+            const Expanded(child: Divider()),
+          ]),
+          const SizedBox(height: 14),
+          for (var i = 0; i < children.length; i++) ...[
+            children[i],
+            if (i < children.length - 1 && children[i] is! SizedBox && children[i + 1] is! SizedBox)
+              const SizedBox(height: 12),
+          ],
+        ]),
+      );
 }

@@ -344,7 +344,10 @@ class InfoRow extends StatelessWidget {
         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           SizedBox(
             width: 140,
-            child: Text(label, style: const TextStyle(color: Kvin.textSecondary)),
+            child: Padding(
+              padding: const EdgeInsetsDirectional.only(end: 12),
+              child: Text(label, style: const TextStyle(color: Kvin.textSecondary)),
+            ),
           ),
           Expanded(
             child: child == null
@@ -609,4 +612,74 @@ String initials(String? name) {
       .toList();
   if (words.isEmpty) return '?';
   return words.take(2).map((w) => w.characters.first.toUpperCase()).join();
+}
+
+/// Sticky primary action at the bottom of a screen (thumb zone), one per screen.
+class BottomActionBar extends StatelessWidget {
+  const BottomActionBar({super.key, required this.label, required this.onPressed, this.busy = false, this.icon = Icons.arrow_forward_rounded, this.tonal = false});
+  final String label;
+  final bool busy, tonal;
+  final IconData icon;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) => DecoratedBox(
+        decoration: const BoxDecoration(
+          color: Kvin.black,
+          border: Border(top: BorderSide(color: Kvin.hairline)),
+        ),
+        child: SafeArea(
+          minimum: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+          child: Pressable(
+            onTap: busy ? null : onPressed,
+            child: FilledButton(
+              style: FilledButton.styleFrom(
+                backgroundColor: tonal ? Kvin.surfaceHighest : null,
+                foregroundColor: tonal ? Kvin.goldLight : null,
+                minimumSize: const Size.fromHeight(58),
+                textStyle: Theme.of(context).textTheme.titleMedium,
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Kvin.radiusL)),
+              ),
+              onPressed: busy ? null : onPressed,
+              child: AnimatedSwitcher(
+                duration: Kvin.fast,
+                child: busy
+                    ? const SizedBox(
+                        key: ValueKey('busy'),
+                        width: 22,
+                        height: 22,
+                        child: CircularProgressIndicator(strokeWidth: 2.5, color: Kvin.textSecondary),
+                      )
+                    : Row(key: ValueKey(label), mainAxisSize: MainAxisSize.min, children: [
+                        Text(label),
+                        const SizedBox(width: 10),
+                        Icon(icon, size: 22),
+                      ]),
+              ),
+            ),
+          ),
+        ),
+      );
+}
+
+/// Big tabular money figure with a muted label; gold when it is the driver's income.
+class MoneyFact extends StatelessWidget {
+  const MoneyFact({super.key, required this.label, required this.value, this.accent = false});
+  final String label;
+  final String value;
+  final bool accent;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Theme.of(context).textTheme;
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Text(label, style: t.labelMedium?.copyWith(color: Kvin.textMuted)),
+      const SizedBox(height: 2),
+      Text(value,
+          style: t.titleLarge?.copyWith(
+            color: accent ? Kvin.goldLight : Kvin.text,
+            fontFeatures: Kvin.tabular,
+          )),
+    ]);
+  }
 }

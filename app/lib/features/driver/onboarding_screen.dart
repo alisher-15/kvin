@@ -9,6 +9,7 @@ import '../../core/labels.dart';
 import '../../core/session.dart';
 import '../../core/storage.dart';
 import '../../core/supa.dart';
+import '../../core/theme.dart';
 import '../../core/widgets.dart';
 import 'driver_data.dart';
 
@@ -25,11 +26,8 @@ class DriverOnboardingScreen extends ConsumerWidget {
       body: AsyncBody(
         value: state,
         onRetry: () => ref.invalidate(driverStateProvider),
-        data: (s) => ListView(padding: const EdgeInsets.only(bottom: 32), children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-            child: StatusChip(verificationLabel(l, s.verification), statusColor(s.verification)),
-          ),
+        data: (s) => ListView(padding: const EdgeInsets.only(top: 8, bottom: 32), children: [
+          _OnboardingHeader(state: s),
           _ProfileForm(state: s),
           _TruckForm(state: s),
           SectionCard(
@@ -252,20 +250,36 @@ class _DocTile extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l;
     final status = doc?['status'] as String?;
-    return Card(
-      color: Theme.of(context).colorScheme.surfaceContainerLow,
-      child: ListTile(
+    final color = statusColor(status ?? 'missing');
+    return Container(
+      margin: const EdgeInsets.only(top: 8),
+      decoration: BoxDecoration(
+        color: Kvin.surfaceHigh,
+        borderRadius: BorderRadius.circular(Kvin.radius),
+        border: Border.all(color: status == 'rejected' ? Kvin.danger.withValues(alpha: 0.5) : Kvin.hairline),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: RowTile(
+        leading: Monogram('',
+            color: color,
+            icon: switch (status) {
+              'approved' => Icons.verified_outlined,
+              'pending' => Icons.hourglass_top,
+              'rejected' => Icons.error_outline,
+              _ => Icons.upload_file,
+            }),
         title: Text(locName(type['name'], context.lang)),
         subtitle: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          if (type['required'] != true) Text(l.optionalDoc, style: Theme.of(context).textTheme.bodySmall),
-          const SizedBox(height: 4),
-          StatusChip(docStatusLabel(l, status), statusColor(status ?? 'missing')),
+          if (type['required'] != true) Text(l.optionalDoc),
+          const SizedBox(height: 6),
+          StatusChip(docStatusLabel(l, status), color),
           if (doc?['expires_at'] != null) Text('${l.expiresAt}: ${fmtDate(parseTs(doc!['expires_at']), context.lang)}'),
           if (status == 'rejected' && doc?['reject_reason'] != null)
             Text(l.rejectReasonText(doc!['reject_reason'] as String),
                 style: TextStyle(color: Theme.of(context).colorScheme.error)),
         ]),
-        trailing: Icon(status == null || status == 'rejected' ? Icons.upload_file : Icons.edit),
+        trailing: Icon(status == null || status == 'rejected' ? Icons.chevron_right : Icons.edit_outlined,
+            color: Kvin.textMuted),
         onTap: () async {
           final saved = await showModalBottomSheet<bool>(
             context: context,
@@ -405,4 +419,92 @@ class _DocUploadSheetState extends State<_DocUploadSheet> {
       ]),
     );
   }
+}
+
+
+/// Where the driver is in registration: three steps + verification status.
+class _OnboardingHeader extends StatelessWidget {
+  const _OnboardingHeader({required this.state});
+  final DriverState state;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l;
+    final s = state;
+    final docTypes = s.types
+        .where((t) => t['required'] == true && docAppliesTo(t, s.truck?['body_type_id'] as String?))
+        .toList();
+    final uploaded = docTypes.where((t) {
+      final st = s.docFor(t['id'] as String)?['status'];
+      return st == 'pending' || st == 'approved';
+    }).length;
+    final steps = [
+      (l.stepProfile, s.termsAccepted),
+      (l.stepTruck, s.truck != null),
+      (l.stepDocuments, docTypes.isNotEmpty && uploaded == docTypes.length),
+    ];
+    return SectionCard(
+      highlight: s.verification != 'verified',
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Row(children: [
+          Expanded(child: Overline(l.verificationStatus)),
+          StatusChip(verificationLabel(l, s.verification), statusColor(s.verification)),
+        ]),
+        const SizedBox(height: 16),
+        Row(children: [
+          for (var i = 0; i < steps.length; i++) ...[
+            if (i > 0) const SizedBox(width: 8),
+            Expanded(child: _Step(no: i + 1, label: steps[i].$1, done: steps[i].$2)),
+          ],
+        ]),
+        if (docTypes.isNotEmpty) ...[
+          const SizedBox(height: 14),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(2),
+            child: TweenAnimationBuilder<double>(
+              tween: Tween(end: uploaded / docTypes.length),
+              duration: Kvin.medium,
+              curve: Kvin.easeOut,
+              builder: (_, v, _) => LinearProgressIndicator(value: v, minHeight: 4, backgroundColor: Kvin.hairline),
+            ),
+          ),
+          const SizedBox(height: 6),
+          Text('${l.stepDocuments}: $uploaded / ${docTypes.length}',
+              style: const TextStyle(color: Kvin.textMuted, fontSize: 12, fontFeatures: Kvin.tabular)),
+        ],
+      ]),
+    );
+  }
+}
+
+class _Step extends StatelessWidget {
+  const _Step({required this.no, required this.label, required this.done});
+  final int no;
+  final String label;
+  final bool done;
+
+  @override
+  Widget build(BuildContext context) => Column(children: [
+        AnimatedContainer(
+          duration: Kvin.medium,
+          curve: Kvin.easeOut,
+          width: 28,
+          height: 28,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: done ? Kvin.gold : Colors.transparent,
+            border: Border.all(color: done ? Kvin.gold : Kvin.hairlineStrong, width: 1.5),
+          ),
+          child: done
+              ? const Icon(Icons.check, size: 16, color: Kvin.onGold)
+              : Text('$no', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: Kvin.textMuted)),
+        ),
+        const SizedBox(height: 6),
+        Text(label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            textAlign: TextAlign.center,
+            style: TextStyle(fontSize: 12, color: done ? Kvin.text : Kvin.textMuted, fontWeight: FontWeight.w700)),
+      ]);
 }

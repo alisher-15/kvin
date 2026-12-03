@@ -4,6 +4,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../core/errors.dart';
 import '../../core/supa.dart';
+import '../../core/theme.dart';
 import '../../core/widgets.dart';
 
 /// First login of an invited client / staff member, and "forgot password":
@@ -80,13 +81,29 @@ class _CodeLoginScreenState extends State<CodeLoginScreen> {
     final l = context.l;
     final theme = Theme.of(context);
     return Scaffold(
-      appBar: AppBar(title: Text(l.firstLoginOrForgot), actions: const [LanguageButton()]),
+      appBar: AppBar(actions: const [LanguageButton()]),
       body: Center(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(24),
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 420),
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              const Center(child: KvinLogo(size: 96)),
+              const SizedBox(height: 24),
+              Container(
+                padding: const EdgeInsets.all(20),
+                decoration: BoxDecoration(
+                  color: Kvin.surface,
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(color: Kvin.hairline),
+                ),
+                child: AnimatedSize(
+                  duration: Kvin.medium,
+                  curve: Kvin.easeOut,
+                  alignment: Alignment.topCenter,
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              Text(l.firstLoginOrForgot, style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700)),
+              const SizedBox(height: 16),
               TextField(
                 controller: _email,
                 enabled: !_sent && !_busy,
@@ -131,16 +148,17 @@ class _CodeLoginScreenState extends State<CodeLoginScreen> {
               ],
               const SizedBox(height: 16),
               FilledButton(
+                style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
                 onPressed: _busy ? null : (_sent ? _confirm : _sendCode),
-                child: Padding(
-                  padding: const EdgeInsets.all(12),
-                  child: _busy
-                      ? const SizedBox(height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2))
-                      : Text(_sent ? l.setPasswordAndLogin : l.sendCodeEmail),
-                ),
+                child: _busy
+                    ? const SizedBox(height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Kvin.onGold))
+                    : Text(_sent ? l.setPasswordAndLogin : l.sendCodeEmail),
               ),
               if (_sent)
                 TextButton(onPressed: _busy ? null : _sendCode, child: Text(l.resendCode)),
+                  ]),
+                ),
+              ),
             ]),
           ),
         ),

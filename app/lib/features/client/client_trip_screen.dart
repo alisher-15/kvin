@@ -7,6 +7,7 @@ import '../../core/cargo.dart';
 import '../../core/format.dart';
 import '../../core/storage.dart';
 import '../../core/supa.dart';
+import '../../core/theme.dart';
 import '../../core/widgets.dart';
 import '../common/trip_data.dart';
 import '../common/trip_widgets.dart';
@@ -64,21 +65,36 @@ class _ClientTripScreenState extends ConsumerState<ClientTripScreen> {
               SectionCard(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                   Row(children: [
-                    Expanded(
-                      child: Text('${locName(t['origin_name'], lang)} ${context.arrow} ${locName(t['destination_name'], lang)}',
-                          style: Theme.of(context).textTheme.titleMedium),
-                    ),
                     TripStatusChip(t['status'] as String?),
+                    const Spacer(),
+                    if (updatedLine(l, parseTs(t['last_point_at'])) case final u?)
+                      Text(u, style: const TextStyle(color: Kvin.textMuted, fontSize: 12)),
                   ]),
-                  InfoRow(l.updatedAgo(''), ago(l, parseTs(t['last_point_at']))),
+                  const SizedBox(height: 10),
+                  Text('${locName(t['origin_name'], lang)} ${context.arrow} ${locName(t['destination_name'], lang)}',
+                      style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w700, height: 1.15)),
+                  if (t['tractor_plate'] != null) ...[
+                    const SizedBox(height: 12),
+                    Wrap(spacing: 8, runSpacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
+                      PlateBadge(t['tractor_plate'] as String),
+                      if (t['trailer_plate'] != null) ...[
+                        const Icon(Icons.link, size: 16, color: Kvin.textMuted),
+                        PlateBadge(t['trailer_plate'] as String),
+                      ],
+                    ]),
+                  ],
+                  const SizedBox(height: 12),
+                  const Divider(),
+                  const SizedBox(height: 8),
                   InfoRow(l.driver, t['driver_name'] as String? ?? '—',
                       trailing: t['driver_phone'] == null
                           ? null
                           : IconButton(
+                              tooltip: l.driver,
+                              color: Kvin.goldLight,
                               icon: const Icon(Icons.call),
                               onPressed: () => callPhone(t['driver_phone'] as String),
                             )),
-                  InfoRow(l.truck, '${t['tractor_plate'] ?? ''} / ${t['trailer_plate'] ?? ''}'),
                   if (isGeneral(t)) ...[
                     InfoRow(l.cargo, '${t['cargo_name'] ?? ''}'),
                     InfoRow(t['loaded_qty'] != null ? l.fact : l.plan,

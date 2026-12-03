@@ -213,7 +213,7 @@ class _DriverTripScreenState extends ConsumerState<DriverTripScreen> {
 
     return Scaffold(
       bottomNavigationBar: showAction
-          ? _NextStepBar(
+          ? BottomActionBar(
               label: _actionLabel(l, curStatus!),
               busy: _busy,
               onPressed: () => _advance(current, curStatus),
@@ -391,46 +391,3 @@ class _TripProgress extends StatelessWidget {
 
 /// Pinned next-step button with press feedback (scale 0.97) and a spinner
 /// that keeps the button's size while the status is being queued.
-class _NextStepBar extends StatelessWidget {
-  const _NextStepBar({required this.label, required this.busy, required this.onPressed});
-  final String label;
-  final bool busy;
-  final VoidCallback onPressed;
-
-  @override
-  Widget build(BuildContext context) => DecoratedBox(
-        decoration: const BoxDecoration(
-          color: Kvin.black,
-          border: Border(top: BorderSide(color: Kvin.hairline)),
-        ),
-        child: SafeArea(
-          minimum: const EdgeInsets.fromLTRB(16, 12, 16, 12),
-          child: Pressable(
-            onTap: busy ? null : onPressed,
-            child: FilledButton(
-              style: FilledButton.styleFrom(
-                minimumSize: const Size.fromHeight(58),
-                textStyle: Theme.of(context).textTheme.titleMedium,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Kvin.radiusL)),
-              ),
-              onPressed: busy ? null : onPressed,
-              child: AnimatedSwitcher(
-                duration: Kvin.fast,
-                child: busy
-                    ? const SizedBox(
-                        key: ValueKey('busy'),
-                        width: 22,
-                        height: 22,
-                        child: CircularProgressIndicator(strokeWidth: 2.5, color: Kvin.textSecondary),
-                      )
-                    : Row(key: ValueKey(label), mainAxisSize: MainAxisSize.min, children: [
-                        Text(label),
-                        const SizedBox(width: 10),
-                        const Icon(Icons.arrow_forward_rounded, size: 22),
-                      ]),
-              ),
-            ),
-          ),
-        ),
-      );
-}

@@ -166,14 +166,14 @@ class OrderFeedCard extends StatelessWidget {
                 Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
                   if (o['rate_per_unit'] != null)
                     Expanded(
-                      child: _Money(
+                      child: MoneyFact(
                         label: general ? l.ratePerUnitOf(unitLabel(l, unit)) : l.ratePerCar,
                         value: fmtMoney(asNum(o['rate_per_unit']), lang, o['currency'] as String),
                         accent: true,
                       ),
                     ),
                   Expanded(
-                    child: _Money(label: l.deposit, value: fmtMoney(asNum(o['deposit_amount']), lang)),
+                    child: MoneyFact(label: l.deposit, value: fmtMoney(asNum(o['deposit_amount']), lang)),
                   ),
                 ]),
               ]),
@@ -185,26 +185,6 @@ class OrderFeedCard extends StatelessWidget {
   }
 }
 
-class _Money extends StatelessWidget {
-  const _Money({required this.label, required this.value, this.accent = false});
-  final String label;
-  final String value;
-  final bool accent;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = Theme.of(context).textTheme;
-    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Text(label, style: t.labelMedium?.copyWith(color: Kvin.textMuted)),
-      const SizedBox(height: 2),
-      Text(value,
-          style: t.titleLarge?.copyWith(
-            color: accent ? Kvin.goldLight : Kvin.text,
-            fontFeatures: Kvin.tabular,
-          )),
-    ]);
-  }
-}
 
 class _MyTripsTab extends ConsumerWidget {
   const _MyTripsTab();
