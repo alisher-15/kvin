@@ -279,10 +279,18 @@ class _ProfileTab extends ConsumerWidget {
             TextButton(onPressed: () => context.push('/driver/onboarding'), child: Text(l.edit)),
           ],
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            InfoRow(l.verificationStatus, verificationLabel(l, s.verification)),
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: StatusChip(verificationLabel(l, s.verification), statusColor(s.verification)),
+            ),
             if (s.truck != null) ...[
-              InfoRow(l.tractorPlate, s.truck!['tractor_plate'] as String),
-              InfoRow(l.trailerPlate, s.truck!['trailer_plate'] as String),
+              const SizedBox(height: 14),
+              Wrap(spacing: 8, runSpacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
+                PlateBadge(s.truck!['tractor_plate'] as String),
+                const Icon(Icons.link, size: 16, color: Kvin.textMuted),
+                PlateBadge(s.truck!['trailer_plate'] as String),
+              ]),
+              const SizedBox(height: 14),
               InfoRow(l.bodyType, bodyName(ref.watch(bodyTypesProvider).value ?? const [],
                   s.truck!['body_type_id'] as String?, context.lang)),
               InfoRow(l.capacityGeneric, truckCapacityLine(l, s.truck!, context.lang)),

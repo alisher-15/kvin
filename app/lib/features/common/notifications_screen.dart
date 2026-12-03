@@ -7,6 +7,7 @@ import '../../core/notification_text.dart';
 import '../../core/router.dart';
 import '../../core/session.dart';
 import '../../core/supa.dart';
+import '../../core/theme.dart';
 import '../../core/widgets.dart';
 
 class NotificationsScreen extends ConsumerWidget {
@@ -39,12 +40,24 @@ class NotificationsScreen extends ConsumerWidget {
                   final params = (n['params'] as Map?)?.cast<String, dynamic>() ?? {};
                   final (title, body) = NotificationTexts.render(n['type'] as String, params, context.lang);
                   final unread = n['read_at'] == null;
-                  return ListTile(
-                    leading: Icon(unread ? Icons.circle : Icons.circle_outlined,
-                        size: 12, color: unread ? Theme.of(c).colorScheme.primary : null),
-                    title: Text(title, style: TextStyle(fontWeight: unread ? FontWeight.bold : null)),
-                    subtitle: Text('$body\n${fmtDateTime(parseTs(n['created_at']), context.lang)}'),
-                    isThreeLine: true,
+                  return RowTile(
+                    leading: AnimatedContainer(
+                      duration: Kvin.fast,
+                      width: 8,
+                      height: 8,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: unread ? Kvin.gold : Colors.transparent,
+                        boxShadow: unread ? [BoxShadow(color: Kvin.gold.withValues(alpha: 0.5), blurRadius: 8)] : null,
+                      ),
+                    ),
+                    title: Text(title, style: TextStyle(color: unread ? Kvin.text : Kvin.textSecondary)),
+                    subtitle: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Text(body),
+                      const SizedBox(height: 4),
+                      Text(fmtDateTime(parseTs(n['created_at']), context.lang),
+                          style: const TextStyle(color: Kvin.textMuted, fontSize: 12)),
+                    ]),
                     onTap: () {
                       if (unread) {
                         rpc('mark_notifications_read', {'p_ids': [n['id']]});

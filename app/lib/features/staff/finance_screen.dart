@@ -86,7 +86,7 @@ class _DepositsState extends ConsumerState<_Deposits> {
                   itemBuilder: (c, i) {
                     final d = list[i];
                     final s = d['status'] as String?;
-                    return ListTile(
+                    return RowTile(
                       title: Text('№${d['order_number']} · ${d['driver_name'] ?? ''} · ${fmtPhone(d['driver_phone'] as String?)}'),
                       subtitle: Text('${fmtMoney(asNum(d['amount']), lang)} · ${bookingStatusLabel(l, d['booking_status'] as String?, staff: true)}'
                           '${d['cancel_reason'] != null ? ' · ${d['cancel_reason']}' : ''}'
@@ -161,7 +161,7 @@ class _PayoutsState extends ConsumerState<_Payouts> {
                   separatorBuilder: (_, _) => const Divider(height: 1),
                   itemBuilder: (c, i) {
                     final p = list[i];
-                    return ListTile(
+                    return RowTile(
                       title: Text('№${p['order_number']} · ${p['driver_name'] ?? ''} · ${p['tractor_plate'] ?? ''}'),
                       subtitle: Text((prices && p['rate_amount'] != null
                               ? '${l.rate} ${fmtMoney(asNum(p['rate_amount']), lang)} + ${l.deposit} '

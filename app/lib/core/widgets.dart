@@ -510,3 +510,103 @@ class NotificationsButton extends ConsumerWidget {
 
 /// Standard app bar actions for every role.
 List<Widget> commonActions() => const [NotificationsButton(), LanguageButton()];
+
+/// KVIN list row for staff tables: hairline rows, hover lifts the row and
+/// shows a gold edge (desktop affordance), press nudges it. Drop-in for the
+/// subset of ListTile we use.
+class RowTile extends StatefulWidget {
+  const RowTile({super.key, this.leading, this.title, this.subtitle, this.trailing, this.onTap, this.onLongPress, this.dense = false});
+  final Widget? leading, title, subtitle, trailing;
+  final VoidCallback? onTap, onLongPress;
+  final bool dense;
+
+  @override
+  State<RowTile> createState() => _RowTileState();
+}
+
+class _RowTileState extends State<RowTile> {
+  bool _hover = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Theme.of(context).textTheme;
+    final active = _hover && widget.onTap != null;
+    final row = AnimatedContainer(
+      duration: Kvin.fast,
+      curve: Kvin.easeOut,
+      color: active ? Kvin.surfaceHigh : Colors.transparent,
+      child: IntrinsicHeight(
+        child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          AnimatedContainer(duration: Kvin.fast, curve: Kvin.easeOut, width: 2, color: active ? Kvin.gold : Colors.transparent),
+          Expanded(
+            child: Padding(
+              padding: EdgeInsetsDirectional.fromSTEB(14, widget.dense ? 8 : 12, 16, widget.dense ? 8 : 12),
+              child: Row(children: [
+                if (widget.leading != null) ...[widget.leading!, const SizedBox(width: 14)],
+                Expanded(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+                    if (widget.title != null)
+                      DefaultTextStyle.merge(
+                          style: t.titleSmall?.copyWith(color: Kvin.text, fontWeight: FontWeight.w700), child: widget.title!),
+                    if (widget.subtitle != null) ...[
+                      const SizedBox(height: 3),
+                      DefaultTextStyle.merge(
+                          style: t.bodySmall?.copyWith(color: Kvin.textSecondary, fontFeatures: Kvin.tabular, height: 1.35),
+                          child: widget.subtitle!),
+                    ],
+                  ]),
+                ),
+                if (widget.trailing != null) ...[const SizedBox(width: 12), widget.trailing!],
+              ]),
+            ),
+          ),
+        ]),
+      ),
+    );
+    if (widget.onTap == null) return row;
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      onEnter: (_) => setState(() => _hover = true),
+      onExit: (_) => setState(() => _hover = false),
+      child: Pressable(onTap: widget.onTap, scale: 0.99, child: GestureDetector(
+          behavior: HitTestBehavior.opaque, onTap: widget.onTap, onLongPress: widget.onLongPress, child: row)),
+    );
+  }
+}
+
+/// Rounded-square initials/number mark used as a list leading (instead of stock CircleAvatar).
+class Monogram extends StatelessWidget {
+  const Monogram(this.text, {super.key, this.color = Kvin.silver, this.icon});
+  final String text;
+  final Color color;
+  final IconData? icon;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        width: 40,
+        height: 40,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: Kvin.surfaceHighest,
+          borderRadius: BorderRadius.circular(Kvin.radius),
+          border: Border.all(color: Kvin.hairlineStrong),
+        ),
+        child: icon != null
+            ? Icon(icon, size: 20, color: color)
+            : Text(text,
+                maxLines: 1,
+                style: TextStyle(color: color, fontWeight: FontWeight.w700, fontSize: 13, fontFeatures: Kvin.tabular)),
+      );
+}
+
+/// "ТОО «Демо Импорт»" → "ДИ", "Ким Виктор" → "КВ".
+String initials(String? name) {
+  final words = (name ?? '')
+      .replaceAll(RegExp(r'^(ТОО|ИП|АО|LLP|LLC)\s+', caseSensitive: false), '')
+      .replaceAll(RegExp(r'[«»"()]'), ' ')
+      .split(RegExp(r'\s+'))
+      .where((w) => w.isNotEmpty)
+      .toList();
+  if (words.isEmpty) return '?';
+  return words.take(2).map((w) => w.characters.first.toUpperCase()).join();
+}

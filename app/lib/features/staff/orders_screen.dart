@@ -6,6 +6,7 @@ import '../../core/cargo.dart';
 import '../../core/format.dart';
 import '../../core/labels.dart';
 import '../../core/supa.dart';
+import '../../core/theme.dart';
 import '../../core/widgets.dart';
 import 'staff_shell.dart';
 
@@ -99,15 +100,15 @@ class _StaffOrdersScreenState extends ConsumerState<StaffOrdersScreen> {
                     : ListView.separated(
                         padding: const EdgeInsets.only(bottom: 96),
                         itemCount: list.length,
-                        separatorBuilder: (_, _) => const Divider(height: 1),
+                        separatorBuilder: (_, _) => const Divider(height: 1, indent: 16),
                         itemBuilder: (c, i) {
                           final o = list[i];
                           final s = o['status'] as String?;
                           final receipts = (o['receipts_pending'] as num?)?.toInt() ?? 0;
-                          return ListTile(
-                            leading: CircleAvatar(child: Text('${o['number']}'.substring('${o['number']}'.length - 2))),
-                            title: Text('№${o['number']} · ${locName(o['origin_name'], lang)} ${context.arrow} '
-                                '${locName(o['destination_name'], lang)} · ${o['client_name'] ?? ''}'),
+                          return RowTile(
+                            leading: Monogram('${o['number']}', color: Kvin.goldLight),
+                            title: Text('${locName(o['origin_name'], lang)} ${context.arrow} '
+                                '${locName(o['destination_name'], lang)}  ·  ${o['client_name'] ?? ''}'),
                             subtitle: Text([
                               fmtDateTime(parseTs(o['loading_at']), lang),
                               cargoLine(l, o, lang),
@@ -115,8 +116,8 @@ class _StaffOrdersScreenState extends ConsumerState<StaffOrdersScreen> {
                                   ? l.freeQty(fmtQty(l, asNum(o['free_capacity']), o['unit'] as String?, lang))
                                   : l.freePlaces('${o['free_capacity']}'),
                               '${l.trucks}: ${o['trips_count']}',
-                              if (o['dangerous'] == true) '⚠ ${l.dangerous}',
-                              if (tempLine(l, o) != null) '❄ ${tempLine(l, o)}',
+                              if (o['dangerous'] == true) l.dangerous,
+                              ?tempLine(l, o),
                             ].join(' · ')),
                             trailing: Wrap(spacing: 6, children: [
                               if (receipts > 0)

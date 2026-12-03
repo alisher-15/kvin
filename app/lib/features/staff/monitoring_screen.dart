@@ -101,7 +101,7 @@ class _StaffMonitoringScreenState extends ConsumerState<StaffMonitoringScreen> {
           itemBuilder: (c, i) {
             final t = trips[i];
             final stale = isStale(t);
-            return ListTile(
+            return RowTile(
               dense: true,
               leading: Icon(stale ? Icons.gps_off : Icons.local_shipping,
                   color: stale ? Kvin.danger : statusColor(t['status'] as String?)),

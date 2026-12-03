@@ -34,8 +34,9 @@ class StaffDisputesScreen extends ConsumerWidget {
                   separatorBuilder: (_, _) => const Divider(height: 1),
                   itemBuilder: (c, i) {
                     final t = list[i];
-                    return ListTile(
-                      leading: Icon(t['status'] == 'disputed' ? Icons.report_problem : Icons.hourglass_bottom,
+                    return RowTile(
+                      leading: Monogram('',
+                          icon: t['status'] == 'disputed' ? Icons.report_problem_outlined : Icons.hourglass_bottom,
                           color: t['status'] == 'disputed' ? Kvin.danger : Kvin.warning),
                       title: Text('№${t['order_number']} · ${t['tractor_plate'] ?? ''} · ${t['driver_name'] ?? ''}'),
                       subtitle: Text([

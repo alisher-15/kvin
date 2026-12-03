@@ -129,6 +129,11 @@ ThemeData kvinTheme(String lang) {
     splashFactory: InkSparkle.splashFactory,
     visualDensity: VisualDensity.standard,
     materialTapTargetSize: MaterialTapTargetSize.padded,
+    // iOS keeps the platform builder (edge swipe-back); elsewhere a short KVIN fade-rise.
+    pageTransitionsTheme: PageTransitionsTheme(builders: {
+      for (final p in [TargetPlatform.android, TargetPlatform.macOS, TargetPlatform.windows, TargetPlatform.linux])
+        p: const KvinPageTransitionsBuilder(),
+    }),
     dividerTheme: const DividerThemeData(color: Kvin.hairline, thickness: 1, space: 1),
     appBarTheme: AppBarTheme(
       backgroundColor: Kvin.black,
@@ -350,4 +355,33 @@ ThemeData kvinTheme(String lang) {
       fillColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.selected) ? Kvin.gold : null),
     ),
   );
+}
+
+
+/// Fade + 12px rise, 220ms strong ease-out; the page underneath dims slightly.
+/// Short and directional, so frequent navigation in the dispatcher cabinet
+/// never feels slow (emil: "under 300ms, ease-out for entering").
+class KvinPageTransitionsBuilder extends PageTransitionsBuilder {
+  const KvinPageTransitionsBuilder();
+
+  @override
+  Duration get transitionDuration => Kvin.medium;
+
+  @override
+  Widget buildTransitions<T>(PageRoute<T> route, BuildContext context, Animation<double> animation,
+      Animation<double> secondaryAnimation, Widget child) {
+    if (MediaQuery.maybeDisableAnimationsOf(context) ?? false) return child;
+    final enter = CurvedAnimation(parent: animation, curve: Kvin.easeOut, reverseCurve: Curves.easeIn);
+    return FadeTransition(
+      opacity: Tween<double>(begin: 1, end: 0.6).animate(secondaryAnimation),
+      child: FadeTransition(
+        opacity: enter,
+        child: AnimatedBuilder(
+          animation: enter,
+          builder: (_, c) => Transform.translate(offset: Offset(0, 12 * (1 - enter.value)), child: c),
+          child: child,
+        ),
+      ),
+    );
+  }
 }

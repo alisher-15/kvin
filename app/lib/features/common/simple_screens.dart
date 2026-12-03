@@ -69,12 +69,34 @@ class AccountCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l;
     final p = ref.watch(profileProvider).value;
+    final t = Theme.of(context).textTheme;
     return SectionCard(
-      title: l.profile,
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        InfoRow(l.fullName, p?.fullName ?? '—'),
-        if (p?.phone != null) InfoRow(l.phone, fmtPhone(p?.phone)),
-        if (p?.email != null) InfoRow(l.emailLabel, p!.email!),
+        Row(children: [
+          Container(
+            width: 56,
+            height: 56,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              gradient: Kvin.metalGradient,
+              border: Border.all(color: Kvin.gold, width: 1.5),
+            ),
+            child: Text(initials(p?.fullName),
+                style: const TextStyle(color: Kvin.onGold, fontWeight: FontWeight.w700, fontSize: 20)),
+          ),
+          const SizedBox(width: 16),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(p?.fullName ?? '—', style: t.titleLarge?.copyWith(fontWeight: FontWeight.w700)),
+              const SizedBox(height: 2),
+              Text([if (p?.phone != null) fmtPhone(p?.phone), if (p?.email != null) p!.email!].join(' · '),
+                  style: t.bodyMedium?.copyWith(color: Kvin.textSecondary, fontFeatures: Kvin.tabular)),
+            ]),
+          ),
+        ]),
+        const SizedBox(height: 16),
+        const Divider(),
         const SizedBox(height: 8),
         Row(children: [
           const LanguageButton(),

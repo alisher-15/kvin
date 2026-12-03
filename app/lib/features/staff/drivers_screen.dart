@@ -109,8 +109,8 @@ class _StaffDriversScreenState extends ConsumerState<StaffDriversScreen> {
                 itemBuilder: (c, i) {
                   final d = items[i];
                   final v = d['verification_status'] as String?;
-                  return ListTile(
-                    leading: CircleAvatar(child: Text(((d['full_name'] as String?) ?? '?').characters.first)),
+                  return RowTile(
+                    leading: Monogram(initials(d['full_name'] as String?)),
                     title: Text(d['full_name'] as String? ?? fmtPhone(d['phone'] as String?)),
                     subtitle: Text('${fmtPhone(d['phone'] as String?)} · ${d['tractor_plate'] ?? '—'} · '
                         '${d['body_name'] == null ? '—' : locName(d['body_name'], context.lang)} · '

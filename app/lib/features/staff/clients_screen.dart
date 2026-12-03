@@ -45,8 +45,8 @@ class StaffClientsScreen extends ConsumerWidget {
                   separatorBuilder: (_, _) => const Divider(height: 1),
                   itemBuilder: (c, i) {
                     final cl = list[i];
-                    return ListTile(
-                      leading: const CircleAvatar(child: Icon(Icons.business)),
+                    return RowTile(
+                      leading: Monogram(initials(cl['company_name'] as String?)),
                       title: Text(cl['company_name'] as String),
                       subtitle: Text([
                         if (cl['contact_name'] != null) cl['contact_name'],
