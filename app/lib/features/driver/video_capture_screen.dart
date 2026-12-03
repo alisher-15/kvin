@@ -42,7 +42,7 @@ class _VideoCaptureScreenState extends State<VideoCaptureScreen> {
   Future<void> _initCamera() async {
     final (c, issue) = await openBackCamera(audio: true);
     if (!mounted) {
-      await c?.dispose();
+      await releaseCamera(c);
       return;
     }
     setState(() {
@@ -89,7 +89,7 @@ class _VideoCaptureScreenState extends State<VideoCaptureScreen> {
   @override
   void dispose() {
     _ticker?.cancel();
-    _camera?.dispose();
+    releaseCamera(_camera);
     _player?.dispose();
     super.dispose();
   }
@@ -154,7 +154,14 @@ class _VideoCaptureScreenState extends State<VideoCaptureScreen> {
                             const SizedBox(width: 12),
                             Expanded(
                               child: FilledButton(
-                                onPressed: () => Navigator.pop(context, RecordedVideo(_result!, _seconds)),
+                                onPressed: () {
+                                  // Free the capture session now: the waybill camera opens right after this pop.
+                                  final cam = _camera;
+                                  _camera = null;
+                                  unawaited(_player?.pause());
+                                  releaseCamera(cam);
+                                  Navigator.pop(context, RecordedVideo(_result!, _seconds));
+                                },
                                 child: Text(l.useVideo),
                               ),
                             ),

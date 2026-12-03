@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -14,15 +15,39 @@ import '../../core/widgets.dart';
 /// Why the in-app camera cannot be used.
 enum CameraIssue { unavailable, denied }
 
+/// Pending release of the previous screen's camera. On iOS opening a new capture session while the
+/// previous one is still being torn down (video screen -> waybill screen) hangs `initialize()` forever.
+Future<void> _released = Future.value();
+
+/// Releases [c]; the next [openBackCamera] waits for it.
+Future<void> releaseCamera(CameraController? c) {
+  if (c == null) return _released;
+  final prev = _released;
+  return _released = () async {
+    await prev;
+    try {
+      await c.dispose().timeout(const Duration(seconds: 5));
+    } catch (_) {}
+  }();
+}
+
 /// Opens the back camera or tells why it is impossible (no camera on a simulator / access denied).
 Future<(CameraController?, CameraIssue?)> openBackCamera({required bool audio}) async {
   try {
+    await _released.timeout(const Duration(seconds: 6), onTimeout: () {});
     final cams = await availableCameras();
     if (cams.isEmpty) return (null, CameraIssue.unavailable);
     final back = cams.firstWhere((c) => c.lensDirection == CameraLensDirection.back, orElse: () => cams.first);
-    final c = CameraController(back, ResolutionPreset.high, enableAudio: audio, imageFormatGroup: ImageFormatGroup.jpeg);
-    await c.initialize();
-    return (c, null);
+    for (var attempt = 0;; attempt++) {
+      final c = CameraController(back, ResolutionPreset.high, enableAudio: audio, imageFormatGroup: ImageFormatGroup.jpeg);
+      try {
+        await c.initialize().timeout(const Duration(seconds: 8));
+        return (c, null);
+      } on TimeoutException {
+        await releaseCamera(c);
+        if (attempt >= 1) return (null, CameraIssue.unavailable);
+      }
+    }
   } on CameraException catch (e) {
     final denied = e.code.contains('AccessDenied') || e.code.contains('Restricted');
     return (null, denied ? CameraIssue.denied : CameraIssue.unavailable);

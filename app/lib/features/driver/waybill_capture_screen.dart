@@ -32,7 +32,7 @@ class _WaybillCaptureScreenState extends State<WaybillCaptureScreen> {
   Future<void> _initCamera() async {
     final (c, issue) = await openBackCamera(audio: false);
     if (!mounted) {
-      await c?.dispose();
+      await releaseCamera(c);
       return;
     }
     setState(() {
@@ -54,7 +54,7 @@ class _WaybillCaptureScreenState extends State<WaybillCaptureScreen> {
 
   @override
   void dispose() {
-    _camera?.dispose();
+    releaseCamera(_camera);
     super.dispose();
   }
 
