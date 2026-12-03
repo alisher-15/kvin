@@ -140,12 +140,14 @@ class _PayoutsState extends ConsumerState<_Payouts> {
             : () => saveBytes(
                 'payouts.xlsx',
                 ExcelIo.export([
-                  l.orderTitle(''), l.driver, l.phone, l.truck, if (prices) l.rate, l.deposit, if (prices) l.total,
+                  l.orderTitle(''), l.driver, l.phone, l.truck, if (prices) l.rate, l.deposit, l.deduction,
+                  l.deductionReason, if (prices) l.total,
                   l.status, l.when
                 ], [
                   for (final p in data.value!)
                     [p['order_number'], p['driver_name'], fmtPhone(p['driver_phone'] as String?), p['tractor_plate'],
-                      if (prices) asNum(p['rate_amount']), asNum(p['deposit_amount']), if (prices) asNum(p['total']),
+                      if (prices) asNum(p['rate_amount']), asNum(p['deposit_amount']), asNum(p['deduction_amount']),
+                      p['deduction_reason'], if (prices) asNum(p['total']),
                       _payoutLabel(l, p, prices), fmtDateTime(parseTs(p['paid_at']), lang)],
                 ]),
                 _xlsx),
@@ -167,6 +169,9 @@ class _PayoutsState extends ConsumerState<_Payouts> {
                               ? '${l.rate} ${fmtMoney(asNum(p['rate_amount']), lang)} + ${l.deposit} '
                                   '${fmtMoney(asNum(p['deposit_amount']), lang)} = ${fmtMoney(asNum(p['total']), lang)}'
                               : '${l.deposit} ${fmtMoney(asNum(p['deposit_amount']), lang)}') +
+                          ((asNum(p['deduction_amount']) ?? 0) > 0
+                              ? ' · ${l.deduction} −${fmtMoney(asNum(p['deduction_amount']), lang)} (${p['deduction_reason']})'
+                              : '') +
                           (p['comment'] != null ? ' · ${p['comment']}' : '')),
                       trailing: p['status'] == 'to_pay'
                           ? FilledButton.tonal(

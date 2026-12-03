@@ -2914,6 +2914,132 @@ abstract class L {
   /// In ru, this message translates to:
   /// **'На главную'**
   String get goHome;
+
+  /// No description provided for @deleteAccount.
+  ///
+  /// In ru, this message translates to:
+  /// **'Удалить аккаунт'**
+  String get deleteAccount;
+
+  /// No description provided for @deleteAccountConfirm.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вход будет заблокирован сразу. Когда диспетчер закроет рейсы и расчёты, ваши личные данные и документы будут удалены, а финансовые записи останутся без имени. Отменить заявку нельзя.'**
+  String get deleteAccountConfirm;
+
+  /// No description provided for @deleteAccountDone.
+  ///
+  /// In ru, this message translates to:
+  /// **'Заявка принята, вход заблокирован'**
+  String get deleteAccountDone;
+
+  /// No description provided for @deletionRequests.
+  ///
+  /// In ru, this message translates to:
+  /// **'Удаление аккаунтов'**
+  String get deletionRequests;
+
+  /// No description provided for @anonymize.
+  ///
+  /// In ru, this message translates to:
+  /// **'Обезличить'**
+  String get anonymize;
+
+  /// No description provided for @anonymizeConfirm.
+  ///
+  /// In ru, this message translates to:
+  /// **'Личные данные и файлы документов будут удалены без возможности восстановления. Продолжить?'**
+  String get anonymizeConfirm;
+
+  /// No description provided for @anonymized.
+  ///
+  /// In ru, this message translates to:
+  /// **'Обезличен'**
+  String get anonymized;
+
+  /// No description provided for @deletionReady.
+  ///
+  /// In ru, this message translates to:
+  /// **'Можно обезличить'**
+  String get deletionReady;
+
+  /// No description provided for @blockerActiveBooking.
+  ///
+  /// In ru, this message translates to:
+  /// **'Активная запись'**
+  String get blockerActiveBooking;
+
+  /// No description provided for @blockerActiveTrip.
+  ///
+  /// In ru, this message translates to:
+  /// **'Незавершённый рейс'**
+  String get blockerActiveTrip;
+
+  /// No description provided for @blockerDepositOpen.
+  ///
+  /// In ru, this message translates to:
+  /// **'Залог не закрыт'**
+  String get blockerDepositOpen;
+
+  /// No description provided for @blockerPayoutOpen.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выплата не проведена'**
+  String get blockerPayoutOpen;
+
+  /// No description provided for @deletionRequestedText.
+  ///
+  /// In ru, this message translates to:
+  /// **'Аккаунт удаляется по вашей заявке.'**
+  String get deletionRequestedText;
+
+  /// No description provided for @deduction.
+  ///
+  /// In ru, this message translates to:
+  /// **'Удержание'**
+  String get deduction;
+
+  /// No description provided for @deductionReason.
+  ///
+  /// In ru, this message translates to:
+  /// **'Причина удержания'**
+  String get deductionReason;
+
+  /// No description provided for @deductionMax.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не больше {amount}'**
+  String deductionMax(String amount);
+
+  /// No description provided for @errDeductionTooLarge.
+  ///
+  /// In ru, this message translates to:
+  /// **'Удержание больше суммы выплаты'**
+  String get errDeductionTooLarge;
+
+  /// No description provided for @errDeductionOnlyDispute.
+  ///
+  /// In ru, this message translates to:
+  /// **'Удержание возможно только при закрытии спора'**
+  String get errDeductionOnlyDispute;
+
+  /// No description provided for @errDeletionBlocked.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сначала закройте рейсы и расчёты'**
+  String get errDeletionBlocked;
+
+  /// No description provided for @errNoDeletionRequest.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нет заявки на удаление'**
+  String get errNoDeletionRequest;
+
+  /// No description provided for @errOtherTripActive.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сначала выгрузите текущий рейс'**
+  String get errOtherTripActive;
 }
 
 class _LDelegate extends LocalizationsDelegate<L> {

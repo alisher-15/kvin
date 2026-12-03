@@ -144,6 +144,9 @@ class _BookingBody extends ConsumerWidget {
               InfoRow(l.plan, fmtQty(l, asNum(b['loaded_qty']) ?? asNum(b['planned_qty']), b['unit'] as String?, lang))
             else
               InfoRow(l.cars, '${b['cars_count'] ?? 0}'),
+            if (b['payout_deduction'] != null)
+              InfoRow(l.deduction,
+                  '−${fmtMoney(asNum(b['payout_deduction']), lang)} · ${b['payout_deduction_reason'] ?? ''}'),
             if (b['payout_total'] != null && b['rate'] != null && b['payout_settled_at'] == null)
               InfoRow(l.toPay,
                   '${fmtMoney(asNum(b['payout_total']), lang)} · ${payoutStatusLabel(l, b['payout_status'] as String?)}')

@@ -1515,4 +1515,72 @@ class LRu extends L {
 
   @override
   String get goHome => 'На главную';
+
+  @override
+  String get deleteAccount => 'Удалить аккаунт';
+
+  @override
+  String get deleteAccountConfirm =>
+      'Вход будет заблокирован сразу. Когда диспетчер закроет рейсы и расчёты, ваши личные данные и документы будут удалены, а финансовые записи останутся без имени. Отменить заявку нельзя.';
+
+  @override
+  String get deleteAccountDone => 'Заявка принята, вход заблокирован';
+
+  @override
+  String get deletionRequests => 'Удаление аккаунтов';
+
+  @override
+  String get anonymize => 'Обезличить';
+
+  @override
+  String get anonymizeConfirm =>
+      'Личные данные и файлы документов будут удалены без возможности восстановления. Продолжить?';
+
+  @override
+  String get anonymized => 'Обезличен';
+
+  @override
+  String get deletionReady => 'Можно обезличить';
+
+  @override
+  String get blockerActiveBooking => 'Активная запись';
+
+  @override
+  String get blockerActiveTrip => 'Незавершённый рейс';
+
+  @override
+  String get blockerDepositOpen => 'Залог не закрыт';
+
+  @override
+  String get blockerPayoutOpen => 'Выплата не проведена';
+
+  @override
+  String get deletionRequestedText => 'Аккаунт удаляется по вашей заявке.';
+
+  @override
+  String get deduction => 'Удержание';
+
+  @override
+  String get deductionReason => 'Причина удержания';
+
+  @override
+  String deductionMax(String amount) {
+    return 'Не больше $amount';
+  }
+
+  @override
+  String get errDeductionTooLarge => 'Удержание больше суммы выплаты';
+
+  @override
+  String get errDeductionOnlyDispute =>
+      'Удержание возможно только при закрытии спора';
+
+  @override
+  String get errDeletionBlocked => 'Сначала закройте рейсы и расчёты';
+
+  @override
+  String get errNoDeletionRequest => 'Нет заявки на удаление';
+
+  @override
+  String get errOtherTripActive => 'Сначала выгрузите текущий рейс';
 }

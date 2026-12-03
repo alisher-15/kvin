@@ -1514,4 +1514,72 @@ class LFa extends L {
 
   @override
   String get goHome => 'صفحه اصلی';
+
+  @override
+  String get deleteAccount => 'حذف حساب';
+
+  @override
+  String get deleteAccountConfirm =>
+      'ورود بلافاصله مسدود می‌شود. پس از بستن سفرها و تسویه‌ها توسط اپراتور، اطلاعات شخصی و مدارک شما حذف می‌شوند و سوابق مالی بدون نام باقی می‌مانند. این درخواست قابل لغو نیست.';
+
+  @override
+  String get deleteAccountDone => 'درخواست ثبت شد، ورود مسدود شد';
+
+  @override
+  String get deletionRequests => 'حذف حساب‌ها';
+
+  @override
+  String get anonymize => 'ناشناس‌سازی';
+
+  @override
+  String get anonymizeConfirm =>
+      'اطلاعات شخصی و فایل‌های مدارک برای همیشه حذف می‌شوند. ادامه می‌دهید؟';
+
+  @override
+  String get anonymized => 'ناشناس شد';
+
+  @override
+  String get deletionReady => 'آماده ناشناس‌سازی';
+
+  @override
+  String get blockerActiveBooking => 'ثبت‌نام فعال';
+
+  @override
+  String get blockerActiveTrip => 'سفر ناتمام';
+
+  @override
+  String get blockerDepositOpen => 'ودیعه تسویه نشده';
+
+  @override
+  String get blockerPayoutOpen => 'پرداخت انجام نشده';
+
+  @override
+  String get deletionRequestedText =>
+      'حساب شما طبق درخواست‌تان در حال حذف است.';
+
+  @override
+  String get deduction => 'کسر';
+
+  @override
+  String get deductionReason => 'دلیل کسر';
+
+  @override
+  String deductionMax(String amount) {
+    return 'حداکثر $amount';
+  }
+
+  @override
+  String get errDeductionTooLarge => 'کسر بیشتر از مبلغ پرداخت است';
+
+  @override
+  String get errDeductionOnlyDispute => 'کسر فقط هنگام بستن اختلاف ممکن است';
+
+  @override
+  String get errDeletionBlocked => 'ابتدا سفرها و تسویه‌ها را ببندید';
+
+  @override
+  String get errNoDeletionRequest => 'درخواست حذفی وجود ندارد';
+
+  @override
+  String get errOtherTripActive => 'ابتدا سفر فعلی را تخلیه کنید';
 }

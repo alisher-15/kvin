@@ -1517,4 +1517,72 @@ class LKk extends L {
 
   @override
   String get goHome => 'Басты бетке';
+
+  @override
+  String get deleteAccount => 'Аккаунтты жою';
+
+  @override
+  String get deleteAccountConfirm =>
+      'Кіру бірден бұғатталады. Диспетчер рейстер мен есеп айырысуды жапқан соң, жеке деректеріңіз бен құжаттарыңыз жойылады, ал қаржылық жазбалар атаусыз қалады. Өтінімді болдырмау мүмкін емес.';
+
+  @override
+  String get deleteAccountDone => 'Өтінім қабылданды, кіру бұғатталды';
+
+  @override
+  String get deletionRequests => 'Аккаунттарды жою';
+
+  @override
+  String get anonymize => 'Иесіздендіру';
+
+  @override
+  String get anonymizeConfirm =>
+      'Жеке деректер мен құжат файлдары қайтарылмастай жойылады. Жалғастыру керек пе?';
+
+  @override
+  String get anonymized => 'Иесіздендірілді';
+
+  @override
+  String get deletionReady => 'Иесіздендіруге болады';
+
+  @override
+  String get blockerActiveBooking => 'Белсенді жазылу';
+
+  @override
+  String get blockerActiveTrip => 'Аяқталмаған рейс';
+
+  @override
+  String get blockerDepositOpen => 'Кепіл жабылмаған';
+
+  @override
+  String get blockerPayoutOpen => 'Төлем жасалмаған';
+
+  @override
+  String get deletionRequestedText =>
+      'Аккаунт сіздің өтініміңіз бойынша жойылуда.';
+
+  @override
+  String get deduction => 'Ұстап қалу';
+
+  @override
+  String get deductionReason => 'Ұстап қалу себебі';
+
+  @override
+  String deductionMax(String amount) {
+    return '$amount аспауы керек';
+  }
+
+  @override
+  String get errDeductionTooLarge => 'Ұстап қалу төлем сомасынан көп';
+
+  @override
+  String get errDeductionOnlyDispute => 'Ұстап қалу тек дауды жапқанда мүмкін';
+
+  @override
+  String get errDeletionBlocked => 'Алдымен рейстер мен есеп айырысуды жабыңыз';
+
+  @override
+  String get errNoDeletionRequest => 'Жою туралы өтінім жоқ';
+
+  @override
+  String get errOtherTripActive => 'Алдымен ағымдағы рейсті түсіріңіз';
 }

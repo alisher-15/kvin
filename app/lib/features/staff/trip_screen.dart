@@ -10,6 +10,7 @@ import '../../core/supa.dart';
 import '../../core/widgets.dart';
 import '../common/trip_data.dart';
 import '../common/trip_widgets.dart';
+import 'close_dispute_dialog.dart';
 import 'reports.dart';
 import 'staff_shell.dart';
 
@@ -78,8 +79,15 @@ class StaffTripScreen extends ConsumerWidget {
                       icon: const Icon(Icons.task_alt),
                       label: Text(l.closeTrip),
                       onPressed: () async {
-                        final res = await promptText(context, status == 'disputed' ? l.resolution : l.closeTrip,
-                            required: status == 'disputed', hint: l.closedByDispatcher);
+                        if (status == 'disputed') {
+                          // R-2: resolution + optional deduction
+                          Map<String, dynamic>? params;
+                          await runAction(context, () async => params = await closeDisputeDialog(context, tripId));
+                          if (params == null) return;
+                          await act(() async => rpc('staff_close_trip', params));
+                          return;
+                        }
+                        final res = await promptText(context, l.closeTrip, required: false, hint: l.closedByDispatcher);
                         if (res == null) return;
                         await act(() async => rpc('staff_close_trip', {'p_trip': tripId, 'p_resolution': res}));
                       },

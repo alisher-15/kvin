@@ -47,8 +47,13 @@ class BlockedScreen extends ConsumerWidget {
             const SizedBox(height: 16),
             Text(l.blockedTitle, style: Theme.of(context).textTheme.headlineSmall),
             const SizedBox(height: 8),
-            Text(l.blockedText, textAlign: TextAlign.center),
-            if (profile?.json['blocked_reason'] != null) ...[
+            Text(
+                const {'deletion_requested', 'deleted'}.contains(profile?.json['blocked_reason'])
+                    ? l.deletionRequestedText
+                    : l.blockedText,
+                textAlign: TextAlign.center),
+            if (profile?.json['blocked_reason'] != null &&
+                !const {'deletion_requested', 'deleted'}.contains(profile?.json['blocked_reason'])) ...[
               const SizedBox(height: 8),
               Text(l.rejectReasonText(profile!.json['blocked_reason'] as String)),
             ],
@@ -107,6 +112,26 @@ class AccountCard extends ConsumerWidget {
             label: Text(l.logout),
           ),
         ]),
+        // R-5 (App Store 5.1.1(v)): account deletion on request
+        if (p?.role == 'driver' || p?.role == 'client')
+          Align(
+            alignment: AlignmentDirectional.centerEnd,
+            child: TextButton.icon(
+              style: TextButton.styleFrom(foregroundColor: Theme.of(context).colorScheme.error),
+              icon: const Icon(Icons.person_remove_outlined),
+              label: Text(l.deleteAccount),
+              onPressed: () async {
+                if (!await confirmDialog(context, l.deleteAccount,
+                    text: l.deleteAccountConfirm, okLabel: l.deleteAccount, danger: true)) {
+                  return;
+                }
+                if (!context.mounted) return;
+                final ok = await runAction(context, () async => rpc('request_account_deletion'),
+                    success: l.deleteAccountDone);
+                if (ok) await signOutDriverSafe(isDriver: p?.role == 'driver');
+              },
+            ),
+          ),
       ]),
     );
   }

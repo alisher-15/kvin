@@ -18,6 +18,7 @@ import '../features/staff/admin_screen.dart';
 import '../features/staff/audit_screen.dart';
 import '../features/staff/clients_screen.dart';
 import '../features/staff/dashboard_screen.dart';
+import '../features/staff/deletions_screen.dart';
 import '../features/staff/disputes_screen.dart';
 import '../features/staff/driver_screen.dart';
 import '../features/staff/drivers_screen.dart';
@@ -116,6 +117,7 @@ final routerProvider = Provider<GoRouter>((ref) {
           GoRoute(path: '/staff/finance', builder: (_, _) => const StaffFinanceScreen()),
           GoRoute(path: '/staff/admin', builder: (_, _) => const StaffAdminScreen()),
           GoRoute(path: '/staff/audit', builder: (_, _) => const StaffAuditScreen()),
+          GoRoute(path: '/staff/deletions', builder: (_, _) => const StaffDeletionsScreen()),
         ],
       ),
     ],
@@ -139,6 +141,7 @@ String? notificationTarget(String role, Map<String, dynamic> p) {
       if (s('trip_id') != null) return '/staff/trips/${s('trip_id')}';
       if (s('driver_id') != null) return '/staff/drivers/${s('driver_id')}';
       if (s('order_id') != null) return '/staff/orders/${s('order_id')}';
+      if (s('user_id') != null) return '/staff/deletions';
       return '/staff';
   }
 }

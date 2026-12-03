@@ -25,6 +25,7 @@ final _destinations = <_Dest>[
   _Dest('/staff/disputes', Icons.gavel_outlined, (l) => l.disputes),
   _Dest('/staff/finance', Icons.payments_outlined, (l) => l.finance),
   _Dest('/staff/audit', Icons.history, (l) => l.audit),
+  _Dest('/staff/deletions', Icons.person_remove_outlined, (l) => l.deletionRequests),
   _Dest('/staff/admin', Icons.admin_panel_settings_outlined, (l) => l.admin),
 ];
 

@@ -36,7 +36,9 @@ select is((select count(*)::int from orders), 1, 'client A sees exactly its orde
 select is((select count(*)::int from cars), 4, 'client A sees its cars');
 select is((select count(*)::int from v_trips), 1, 'client A sees its trip');
 select ok((select rate is null from v_trips limit 1), 'client does not see the driver pay');
-select is((select count(*)::int from profiles where id = pg_temp.fx('a')), 1, 'client sees driver name/phone of its trip');
+select is((select count(*)::int from profiles where id = pg_temp.fx('a')), 0, 'client cannot read driver profiles (R-3)');
+select ok((select driver_name is not null and driver_phone is null from v_trips limit 1),
+          'client sees the driver name, the phone only from "Arrived" (R-3)');
 select is((select count(*)::int from trucks), 1, 'client sees truck plates of its trip');
 select is((select count(*)::int from driver_documents), 0, 'client never sees driver documents');
 select is((select count(*)::int from bookings), 0, 'client does not see bookings');
