@@ -12,6 +12,7 @@ import '../common/trip_widgets.dart';
 import 'excel_io.dart';
 import 'orders_screen.dart';
 import 'reports.dart';
+import '../../core/theme.dart';
 
 final staffOrderProvider = FutureProvider.autoDispose.family<Json?, String>((ref, id) async {
   return await sb.from('v_orders').select().eq('id', id).maybeSingle();
@@ -130,7 +131,7 @@ class _Header extends ConsumerWidget {
             Text(l.reserveCount('${o['reserve_count']}')),
             if ((o['transit_countries'] as List?)?.isNotEmpty ?? false)
               Text('${l.transit}: ${(o['transit_countries'] as List).join(', ')}'),
-            if (o['manual_distribution'] == true) StatusChip(l.manualMode, const Color(0xFF6A1B9A)),
+            if (o['manual_distribution'] == true) StatusChip(l.manualMode, Kvin.money),
           ]),
           const SizedBox(height: 4),
           CargoBadges(o),
@@ -526,7 +527,8 @@ class _BookingTile extends ConsumerWidget {
               ],
             ]),
           ]),
-          Wrap(spacing: 4, children: [
+          Row(children: [
+          Expanded(child: Wrap(spacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
             if (b['receipt_path'] != null)
               TextButton.icon(
                 icon: const Icon(Icons.receipt),
@@ -561,16 +563,27 @@ class _BookingTile extends ConsumerWidget {
                 label: Text(tripStatusLabel(l, b['trip_status'] as String?)),
                 onPressed: () => context.go('/staff/trips/${b['trip_id']}'),
               ),
+          ])),
+            // Destructive action lives behind "⋯", away from the routine ones (Apple: Agency).
             if (active)
-              TextButton.icon(
-                style: TextButton.styleFrom(foregroundColor: Theme.of(context).colorScheme.error),
-                icon: const Icon(Icons.person_remove),
-                label: Text(l.removeBooking),
-                onPressed: () async {
+              PopupMenuButton<String>(
+                tooltip: l.removeBooking,
+                icon: const Icon(Icons.more_horiz),
+                onSelected: (_) async {
                   final reason = await promptText(context, l.removeBooking, hint: l.enterReason);
                   if (reason == null) return;
                   await act(() async => rpc('staff_remove_booking', {'p_booking': b['id'], 'p_reason': reason}));
                 },
+                itemBuilder: (_) => [
+                  PopupMenuItem(
+                    value: 'remove',
+                    child: Row(children: [
+                      const Icon(Icons.person_remove, color: Kvin.danger, size: 20),
+                      const SizedBox(width: 12),
+                      Text(l.removeBooking, style: const TextStyle(color: Kvin.danger)),
+                    ]),
+                  ),
+                ],
               ),
           ]),
         ]),

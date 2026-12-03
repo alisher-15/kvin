@@ -20,6 +20,7 @@ import 'driver_data.dart';
 import 'sync_service.dart';
 import 'video_capture_screen.dart';
 import 'waybill_capture_screen.dart';
+import '../../core/theme.dart';
 
 const _flow = ['formed', 'to_loading', 'at_loading', 'in_transit', 'arrived', 'unloaded'];
 
@@ -129,6 +130,8 @@ class _DriverTripScreenState extends ConsumerState<DriverTripScreen> {
       }
       if (sync.activeTripId != widget.tripId && next != 'unloaded') await sync.startTracking(widget.tripId);
       await sync.queueStatus(widget.tripId, next, loadedQty: loadedQty, sealNo: seal);
+      // apple-design §13: confirm the commit on the same frame as the visual change.
+      HapticFeedback.mediumImpact();
     } finally {
       await _refreshLocal();
       if (mounted) setState(() => _busy = false);
@@ -197,7 +200,25 @@ class _DriverTripScreenState extends ConsumerState<DriverTripScreen> {
     final settings = ref.watch(settingsProvider).value ?? const {};
     final dispatcherPhone = settings['dispatcher_phone']?.toString();
 
+    // The next step is the driver's main action: pinned to the bottom, always in
+    // reach of the thumb, never scrolled away by cards above it.
+    final current = tripAsync.value;
+    final curStatus = current == null ? null : _effective(current['status'] as String);
+    final curIdx = curStatus == null ? -1 : _flow.indexOf(curStatus);
+    final showAction = current != null &&
+        (!kIsWeb || Config.screenshotMode) &&
+        curIdx >= 0 &&
+        curIdx < _flow.length - 1 &&
+        current['status'] != 'cancelled';
+
     return Scaffold(
+      bottomNavigationBar: showAction
+          ? _NextStepBar(
+              label: _actionLabel(l, curStatus!),
+              busy: _busy,
+              onPressed: () => _advance(current, curStatus),
+            )
+          : null,
       appBar: AppBar(
         title: Text(l.tripTitle('${tripAsync.value?['order_number'] ?? ''}')),
         actions: [
@@ -222,20 +243,26 @@ class _DriverTripScreenState extends ConsumerState<DriverTripScreen> {
             final server = trip['status'] as String;
             final status = _effective(server);
             final idx = _flow.indexOf(status);
-            final canAdvance = idx >= 0 && idx < _flow.length - 1;
-            return ListView(padding: const EdgeInsets.only(bottom: 32), children: [
+            return ListView(padding: const EdgeInsets.only(top: 8, bottom: 24), children: [
               SectionCard(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                   Row(children: [
                     Expanded(
                       child: Text(
                         '${locName(trip['origin_name'], context.lang)} ${context.arrow} ${locName(trip['destination_name'], context.lang)}',
-                        style: Theme.of(context).textTheme.titleMedium,
+                        style: Theme.of(context).textTheme.titleLarge,
                       ),
                     ),
+                    const SizedBox(width: 8),
                     TripStatusChip(status),
                   ]),
-                  const SizedBox(height: 6),
+                  if (idx >= 0) ...[
+                    const SizedBox(height: 16),
+                    _TripProgress(step: idx, total: _flow.length),
+                  ],
+                  const SizedBox(height: 12),
+                  const Divider(),
+                  const SizedBox(height: 8),
                   InfoRow(l.loadingAt, fmtDateTime(parseTs(trip['loading_at']), context.lang)),
                   if (trip['queue_no'] != null) InfoRow(l.queueNoLabel, '${trip['queue_no']}'),
                   if (isGeneral(trip)) ...[
@@ -259,20 +286,9 @@ class _DriverTripScreenState extends ConsumerState<DriverTripScreen> {
                   await Geolocator.openAppSettings();
                   await _refreshLocal();
                 }),
-                if (canAdvance && server != 'cancelled')
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-                    child: FilledButton.icon(
-                      icon: _busy
-                          ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
-                          : const Icon(Icons.arrow_forward),
-                      label: Padding(padding: const EdgeInsets.all(14), child: Text(_actionLabel(l, status))),
-                      onPressed: _busy ? null : () => _advance(trip, status),
-                    ),
-                  ),
                 if (status == 'in_transit' || status == 'arrived')
                   Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                    padding: const EdgeInsets.fromLTRB(16, 6, 16, 6),
                     child: OutlinedButton.icon(
                       icon: const Icon(Icons.flag_outlined),
                       label: Text(l.actBorder),
@@ -314,7 +330,7 @@ class _TrackingCard extends StatelessWidget {
         ValueListenableBuilder<bool>(
           valueListenable: sync.tracking,
           builder: (_, on, _) => Row(children: [
-            Icon(on ? Icons.gps_fixed : Icons.gps_off, color: on ? Colors.green : Colors.grey),
+            Icon(on ? Icons.gps_fixed : Icons.gps_off, color: on ? Kvin.success : Kvin.neutral),
             const SizedBox(width: 8),
             Expanded(child: Text(on ? l.trackingOn : l.trackingOff)),
           ]),
@@ -345,4 +361,80 @@ class _TrackingCard extends StatelessWidget {
       ]),
     );
   }
+}
+
+
+/// Five gold segments: where the trip is in formed → unloaded. Fills with a
+/// short ease-out when a status is committed (state indication, not decoration).
+class _TripProgress extends StatelessWidget {
+  const _TripProgress({required this.step, required this.total});
+  final int step;
+  final int total;
+
+  @override
+  Widget build(BuildContext context) {
+    final reduce = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    return Row(children: [
+      for (var i = 1; i < total; i++) ...[
+        if (i > 1) const SizedBox(width: 4),
+        Expanded(
+          child: AnimatedContainer(
+            duration: reduce ? Duration.zero : Kvin.medium,
+            curve: Kvin.easeOut,
+            height: 4,
+            decoration: BoxDecoration(
+              color: i <= step ? Kvin.gold : Kvin.surfaceHighest,
+              borderRadius: BorderRadius.circular(2),
+            ),
+          ),
+        ),
+      ],
+    ]);
+  }
+}
+
+/// Pinned next-step button with press feedback (scale 0.97) and a spinner
+/// that keeps the button's size while the status is being queued.
+class _NextStepBar extends StatelessWidget {
+  const _NextStepBar({required this.label, required this.busy, required this.onPressed});
+  final String label;
+  final bool busy;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) => DecoratedBox(
+        decoration: const BoxDecoration(
+          color: Kvin.black,
+          border: Border(top: BorderSide(color: Kvin.hairline)),
+        ),
+        child: SafeArea(
+          minimum: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+          child: Pressable(
+            onTap: busy ? null : onPressed,
+            child: FilledButton(
+              style: FilledButton.styleFrom(
+                minimumSize: const Size.fromHeight(58),
+                textStyle: Theme.of(context).textTheme.titleMedium,
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Kvin.radiusL)),
+              ),
+              onPressed: busy ? null : onPressed,
+              child: AnimatedSwitcher(
+                duration: Kvin.fast,
+                child: busy
+                    ? const SizedBox(
+                        key: ValueKey('busy'),
+                        width: 22,
+                        height: 22,
+                        child: CircularProgressIndicator(strokeWidth: 2.5, color: Kvin.textSecondary),
+                      )
+                    : Row(key: ValueKey(label), mainAxisSize: MainAxisSize.min, children: [
+                        Text(label),
+                        const SizedBox(width: 10),
+                        const Icon(Icons.arrow_forward_rounded, size: 22),
+                      ]),
+              ),
+            ),
+          ),
+        ),
+      );
 }

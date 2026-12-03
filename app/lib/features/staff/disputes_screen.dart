@@ -7,6 +7,7 @@ import '../../core/supa.dart';
 import '../../core/widgets.dart';
 import '../common/trip_widgets.dart';
 import 'staff_shell.dart';
+import '../../core/theme.dart';
 
 final disputesProvider = FutureProvider.autoDispose<List<Json>>((ref) async {
   return rows(await sb.from('v_trips').select().inFilter('status', ['disputed', 'unloaded']).order('updated_at'));
@@ -35,7 +36,7 @@ class StaffDisputesScreen extends ConsumerWidget {
                     final t = list[i];
                     return ListTile(
                       leading: Icon(t['status'] == 'disputed' ? Icons.report_problem : Icons.hourglass_bottom,
-                          color: t['status'] == 'disputed' ? Colors.red : Colors.orange),
+                          color: t['status'] == 'disputed' ? Kvin.danger : Kvin.warning),
                       title: Text('№${t['order_number']} · ${t['tractor_plate'] ?? ''} · ${t['driver_name'] ?? ''}'),
                       subtitle: Text([
                         '${locName(t['origin_name'], lang)} ${context.arrow} ${locName(t['destination_name'], lang)}',

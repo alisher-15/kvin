@@ -1,6 +1,6 @@
 {
   "@@locale": "ru",
-  "appTitle": "Avtovoz",
+  "appTitle": "KVIN",
   "save": "Сохранить",
   "cancel": "Отмена",
   "close": "Закрыть",
@@ -386,6 +386,8 @@
   "payouts": "Выплаты",
   "admin": "Администрирование",
   "audit": "Журнал действий",
+  "dashAttention": "Требует внимания",
+  "dashNothingPending": "Без задач",
   "dashDriversPending": "Водители на проверке",
   "dashReceipts": "Чеки на проверке",
   "dashDisputes": "Открытые споры",

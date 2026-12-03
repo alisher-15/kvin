@@ -10,6 +10,7 @@ import 'config.dart';
 import 'errors.dart';
 import 'session.dart';
 import 'storage.dart';
+import 'theme.dart';
 
 extension L10nX on BuildContext {
   L get l => L.of(this);
@@ -108,7 +109,7 @@ class AsyncBody<T> extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.all(24),
           child: Column(mainAxisSize: MainAxisSize.min, children: [
-            const Icon(Icons.cloud_off, size: 48),
+            const Icon(Icons.cloud_off, size: 40, color: Kvin.textMuted),
             const SizedBox(height: 12),
             Text(errorText(context.l, value.error!), textAlign: TextAlign.center),
             if (onRetry != null) ...[
@@ -133,28 +134,198 @@ class EmptyState extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.all(32),
           child: Column(mainAxisSize: MainAxisSize.min, children: [
-            Icon(icon, size: 48, color: Theme.of(context).colorScheme.outline),
-            const SizedBox(height: 12),
-            Text(text, textAlign: TextAlign.center, style: Theme.of(context).textTheme.bodyLarge),
+            Container(
+              width: 72,
+              height: 72,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: Kvin.surface,
+                border: Border.all(color: Kvin.hairline),
+              ),
+              child: Icon(icon, size: 30, color: Kvin.gold),
+            ),
+            const SizedBox(height: 16),
+            Text(text,
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.bodyLarge?.copyWith(color: Kvin.textSecondary)),
           ]),
         ),
       );
 }
 
+/// Status pill: tinted fill, coloured dot, label in the status tone.
+/// Colour means "look here" — use it for one state per row, not decoration.
 class StatusChip extends StatelessWidget {
-  const StatusChip(this.label, this.color, {super.key});
+  const StatusChip(this.label, this.color, {super.key, this.dot = true});
   final String label;
   final Color color;
+  final bool dot;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        padding: const EdgeInsetsDirectional.fromSTEB(8, 4, 10, 4),
+        decoration: BoxDecoration(
+          color: color.withValues(alpha: 0.12),
+          borderRadius: BorderRadius.circular(Kvin.radiusS),
+          border: Border.all(color: color.withValues(alpha: 0.28)),
+        ),
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          if (dot) ...[
+            Container(width: 6, height: 6, decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
+            const SizedBox(width: 6),
+          ],
+          Flexible(
+            child: Text(label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                    color: color, fontSize: 12, fontWeight: FontWeight.w600, letterSpacing: 0.2, height: 1.2)),
+          ),
+        ]),
+      );
+}
+
+/// Quiet key–value fact for cards (rate, deposit, plan): no colour, number first.
+class Fact extends StatelessWidget {
+  const Fact(this.label, this.value, {super.key});
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) => Text.rich(
+        TextSpan(children: [
+          TextSpan(text: '$label ', style: const TextStyle(color: Kvin.textSecondary)),
+          TextSpan(
+            text: value,
+            style: const TextStyle(color: Kvin.text, fontWeight: FontWeight.w700, fontFeatures: Kvin.tabular),
+          ),
+        ]),
+        style: Theme.of(context).textTheme.bodyMedium,
+      );
+}
+
+/// Vehicle plate rendered like a plate: silver frame, wide tracking, tabular.
+class PlateBadge extends StatelessWidget {
+  const PlateBadge(this.plate, {super.key});
+  final String plate;
 
   @override
   Widget build(BuildContext context) => Container(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
         decoration: BoxDecoration(
-          color: color.withValues(alpha: 0.12),
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: color.withValues(alpha: 0.5)),
+          color: Kvin.surfaceHighest,
+          borderRadius: BorderRadius.circular(6),
+          border: Border.all(color: Kvin.silver.withValues(alpha: 0.35)),
         ),
-        child: Text(label, style: TextStyle(color: color, fontSize: 12, fontWeight: FontWeight.w600)),
+        child: Text(
+          plate.toUpperCase(),
+          textDirection: TextDirection.ltr,
+          style: const TextStyle(
+            color: Kvin.silver,
+            fontSize: 13,
+            fontWeight: FontWeight.w700,
+            letterSpacing: 1.2,
+            fontFeatures: Kvin.tabular,
+          ),
+        ),
+      );
+}
+
+/// Delivery progress of an order: delivered (green) · moving (gold) · rest.
+class DeliveryBar extends StatelessWidget {
+  const DeliveryBar({super.key, required this.closed, required this.moving, required this.total});
+  final int closed;
+  final int moving;
+  final int total;
+
+  @override
+  Widget build(BuildContext context) {
+    if (total <= 0) return const SizedBox.shrink();
+    final reduce = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(3),
+      child: SizedBox(
+        height: 6,
+        child: LayoutBuilder(builder: (context, c) {
+          final w = c.maxWidth;
+          final dc = w * closed.clamp(0, total) / total;
+          final dm = w * moving.clamp(0, total - closed.clamp(0, total)) / total;
+          Widget seg(double width, Color color) => AnimatedContainer(
+                duration: reduce ? Duration.zero : Kvin.medium,
+                curve: Kvin.easeOut,
+                width: width,
+                color: color,
+              );
+          return Container(
+            color: Kvin.surfaceHighest,
+            child: Row(children: [seg(dc, Kvin.success), seg(dm, Kvin.gold)]),
+          );
+        }),
+      ),
+    );
+  }
+}
+
+/// The round KVIN badge.
+class KvinLogo extends StatelessWidget {
+  const KvinLogo({super.key, this.size = 40});
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => Image.asset(
+        size > 120 ? 'assets/brand/kvin_logo.png' : 'assets/brand/kvin_logo_256.png',
+        width: size,
+        height: size,
+        filterQuality: FilterQuality.medium,
+        semanticLabel: 'KVIN',
+      );
+}
+
+/// Press feedback for custom tappable surfaces (emil-design-eng: scale 0.97 on
+/// press, 160 ms strong ease-out; responds on pointer-down, not on release).
+class Pressable extends StatefulWidget {
+  const Pressable({super.key, required this.child, this.onTap, this.scale = 0.97});
+  final Widget child;
+  final VoidCallback? onTap;
+  final double scale;
+
+  @override
+  State<Pressable> createState() => _PressableState();
+}
+
+class _PressableState extends State<Pressable> {
+  bool _down = false;
+
+  void _set(bool v) {
+    if (widget.onTap != null && v != _down) setState(() => _down = v);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final reduce = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    return Listener(
+      onPointerDown: (_) => _set(true),
+      onPointerUp: (_) => _set(false),
+      onPointerCancel: (_) => _set(false),
+      child: AnimatedScale(
+        scale: _down && !reduce ? widget.scale : 1,
+        duration: Kvin.fast,
+        curve: Kvin.easeOut,
+        child: widget.child,
+      ),
+    );
+  }
+}
+
+/// Small uppercase overline above a group ("ГРУЗ", "ХРОНОЛОГИЯ").
+class Overline extends StatelessWidget {
+  const Overline(this.text, {super.key});
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Text(
+        text.toUpperCase(),
+        style: Theme.of(context).textTheme.labelSmall?.copyWith(color: Kvin.textMuted, letterSpacing: 1.2),
       );
 }
 
@@ -172,12 +343,12 @@ class InfoRow extends StatelessWidget {
         padding: const EdgeInsets.symmetric(vertical: 4),
         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           SizedBox(
-            width: 150,
-            child: Text(label, style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant)),
+            width: 140,
+            child: Text(label, style: const TextStyle(color: Kvin.textSecondary)),
           ),
           Expanded(
             child: child == null
-                ? SelectableText(value)
+                ? SelectableText(value, style: const TextStyle(fontWeight: FontWeight.w600, fontFeatures: Kvin.tabular))
                 : Align(alignment: AlignmentDirectional.centerStart, child: child),
           ),
           ?trailing,
@@ -186,22 +357,30 @@ class InfoRow extends StatelessWidget {
 }
 
 class SectionCard extends StatelessWidget {
-  const SectionCard({super.key, this.title, required this.child, this.actions});
+  const SectionCard({super.key, this.title, required this.child, this.actions, this.highlight = false});
   final String? title;
   final Widget child;
   final List<Widget>? actions;
 
+  /// Gold hairline for the card that holds the next thing the user must do.
+  final bool highlight;
+
   @override
-  Widget build(BuildContext context) => Card(
-        margin: const EdgeInsets.fromLTRB(12, 6, 12, 6),
+  Widget build(BuildContext context) => Container(
+        margin: const EdgeInsets.fromLTRB(16, 6, 16, 6),
+        decoration: BoxDecoration(
+          color: Kvin.surface,
+          borderRadius: BorderRadius.circular(Kvin.radiusL),
+          border: Border.all(color: highlight ? Kvin.gold.withValues(alpha: 0.55) : Kvin.hairline),
+        ),
         child: Padding(
-          padding: const EdgeInsets.all(14),
+          padding: const EdgeInsets.all(16),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             if (title != null || actions != null)
               Padding(
-                padding: const EdgeInsets.only(bottom: 8),
+                padding: const EdgeInsets.only(bottom: 12),
                 child: Row(children: [
-                  if (title != null) Expanded(child: Text(title!, style: Theme.of(context).textTheme.titleMedium)),
+                  if (title != null) Expanded(child: Overline(title!)),
                   ...?actions,
                 ]),
               ),

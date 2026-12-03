@@ -10,7 +10,7 @@ class LKk extends L {
   LKk([String locale = 'kk']) : super(locale);
 
   @override
-  String get appTitle => 'Avtovoz';
+  String get appTitle => 'KVIN';
 
   @override
   String get save => 'Сақтау';
@@ -716,6 +716,12 @@ class LKk extends L {
 
   @override
   String get audit => 'Әрекеттер журналы';
+
+  @override
+  String get dashAttention => 'Назар аударуды қажет етеді';
+
+  @override
+  String get dashNothingPending => 'Тапсырма жоқ';
 
   @override
   String get dashDriversPending => 'Тексерудегі жүргізушілер';

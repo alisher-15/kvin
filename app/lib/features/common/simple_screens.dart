@@ -9,6 +9,7 @@ import '../../core/session.dart';
 import '../../core/supa.dart';
 import '../../core/widgets.dart';
 import '../driver/sync_service.dart';
+import '../../core/theme.dart';
 
 /// A driver's phone may be shared: before signing out, send the offline queue of the active trip
 /// and stop GPS tracking, so another account never inherits (and drops) the previous driver's data.
@@ -41,7 +42,7 @@ class BlockedScreen extends ConsumerWidget {
         child: Padding(
           padding: const EdgeInsets.all(24),
           child: Column(mainAxisSize: MainAxisSize.min, children: [
-            const Icon(Icons.block, size: 64, color: Colors.red),
+            const Icon(Icons.block, size: 64, color: Kvin.danger),
             const SizedBox(height: 16),
             Text(l.blockedTitle, style: Theme.of(context).textTheme.headlineSmall),
             const SizedBox(height: 8),

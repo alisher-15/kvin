@@ -1,6 +1,6 @@
 {
   "@@locale": "en",
-  "appTitle": "Avtovoz",
+  "appTitle": "KVIN",
   "save": "Save",
   "cancel": "Cancel",
   "close": "Close",
@@ -218,6 +218,8 @@
   "payouts": "Payouts",
   "admin": "Administration",
   "audit": "Audit log",
+  "dashAttention": "Needs attention",
+  "dashNothingPending": "Nothing pending",
   "dashDriversPending": "Drivers to verify",
   "dashReceipts": "Receipts to check",
   "dashDisputes": "Open disputes",

@@ -10,7 +10,7 @@ class LFa extends L {
   LFa([String locale = 'fa']) : super(locale);
 
   @override
-  String get appTitle => 'Avtovoz';
+  String get appTitle => 'KVIN';
 
   @override
   String get save => 'ذخیره';
@@ -717,6 +717,12 @@ class LFa extends L {
 
   @override
   String get audit => 'گزارش فعالیت‌ها';
+
+  @override
+  String get dashAttention => 'نیازمند توجه';
+
+  @override
+  String get dashNothingPending => 'بدون مورد';
 
   @override
   String get dashDriversPending => 'رانندگان در انتظار بررسی';

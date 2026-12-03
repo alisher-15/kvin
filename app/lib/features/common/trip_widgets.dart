@@ -11,6 +11,7 @@ import '../../core/storage.dart';
 import '../../core/supa.dart';
 import '../../core/widgets.dart';
 import 'trip_data.dart';
+import '../../core/theme.dart';
 
 
 /// Status chip for a trip.
@@ -120,18 +121,11 @@ class TripMediaList extends ConsumerWidget {
                   Tooltip(
                     message: '${m['kind'] == 'loading_waybill' ? l.loadingWaybill : l.unloadingWaybill} · '
                         '${fmtDateTime(parseTs(m['recorded_at']), context.lang)}',
-                    child: Stack(children: [
+                    child: Column(mainAxisSize: MainAxisSize.min, children: [
                       StorageThumb('trip-media', m['storage_path'] as String, size: 84),
-                      PositionedDirectional(
-                        start: 4,
-                        bottom: 4,
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
-                          decoration: BoxDecoration(color: Colors.black54, borderRadius: BorderRadius.circular(4)),
-                          child: Text(m['kind'] == 'loading_waybill' ? 'CMR ↑' : 'CMR ↓',
-                              style: const TextStyle(color: Colors.white, fontSize: 10)),
-                        ),
-                      ),
+                      const SizedBox(height: 4),
+                      Text(m['kind'] == 'loading_waybill' ? l.loadingWaybill : l.unloadingWaybill,
+                          style: Theme.of(context).textTheme.labelSmall?.copyWith(color: Kvin.textSecondary)),
                     ]),
                   )
                 else
@@ -209,8 +203,25 @@ class _VideoDialogState extends State<VideoDialog> {
       );
 }
 
-/// Map tiles (self-hosted OSM tiles in production).
-TileLayer tileLayer() => TileLayer(urlTemplate: Config.tileUrl, userAgentPackageName: 'kz.avtovoz.app');
+/// Map tiles (self-hosted OSM tiles in production), recoloured to the KVIN
+/// noir style: light OSM tiles become a dark graphite map with readable labels.
+/// (A native dark tile style on our tileserver would be sharper; see docs/design-audit.)
+Widget tileLayer() => ColorFiltered(
+      colorFilter: _noirTiles,
+      child: TileLayer(urlTemplate: Config.tileUrl, userAgentPackageName: 'kz.avtovoz.app'),
+    );
+
+// out = 171 − 0.6·luminance (+ a warm tint): white roads → near-black, dark labels → light grey.
+const _noirTiles = ColorFilter.matrix(<double>[
+  -0.1276, -0.4291, -0.0433, 0, 174, //
+  -0.1276, -0.4291, -0.0433, 0, 171, //
+  -0.1276, -0.4291, -0.0433, 0, 166, //
+  0, 0, 0, 1, 0, //
+]);
+
+/// Furthest a map may zoom in when it fits a set of points: when trucks stand
+/// next to each other the fit would otherwise end at street level.
+const mapFitMaxZoom = 13.0;
 
 class MapAttribution extends StatelessWidget {
   const MapAttribution({super.key});
@@ -219,9 +230,13 @@ class MapAttribution extends StatelessWidget {
   Widget build(BuildContext context) => Align(
         alignment: AlignmentDirectional.bottomEnd,
         child: Container(
-          color: Colors.white70,
-          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
-          child: const Text(Config.tileAttribution, style: TextStyle(fontSize: 10, color: Colors.black87)),
+          margin: const EdgeInsets.all(6),
+          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+          decoration: BoxDecoration(
+            color: Kvin.black.withValues(alpha: 0.72),
+            borderRadius: BorderRadius.circular(Kvin.radiusS),
+          ),
+          child: const Text(Config.tileAttribution, style: TextStyle(fontSize: 11, color: Kvin.textSecondary)),
         ),
       );
 }
@@ -229,11 +244,29 @@ class MapAttribution extends StatelessWidget {
 Widget truckMarker(Color color, {String? label}) => Column(mainAxisSize: MainAxisSize.min, children: [
       if (label != null)
         Container(
-          padding: const EdgeInsets.symmetric(horizontal: 4),
-          decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(4)),
-          child: Text(label, style: const TextStyle(fontSize: 10, color: Colors.black)),
+          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+          decoration: BoxDecoration(
+            color: Kvin.surfaceHighest,
+            borderRadius: BorderRadius.circular(6),
+            border: Border.all(color: color.withValues(alpha: 0.7)),
+          ),
+          child: Text(label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: Kvin.text)),
         ),
-      Icon(Icons.local_shipping, color: color, size: 30),
+      const SizedBox(height: 2),
+      Container(
+        width: 32,
+        height: 32,
+        decoration: BoxDecoration(
+          color: Kvin.black,
+          shape: BoxShape.circle,
+          border: Border.all(color: color, width: 2),
+          boxShadow: [BoxShadow(color: color.withValues(alpha: 0.45), blurRadius: 10)],
+        ),
+        child: Icon(Icons.local_shipping, color: color, size: 17),
+      ),
     ]);
 
 /// Track polyline + current position of one trip.
@@ -261,21 +294,21 @@ class TripTrackMap extends ConsumerWidget {
     return SizedBox(
       height: height,
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(Kvin.radius),
         child: FlutterMap(
           key: ValueKey('track-${pts.length}'),
           options: MapOptions(
             initialCenter: last,
             initialZoom: 7,
             initialCameraFit:
-                bounds == null ? null : CameraFit.bounds(bounds: bounds, padding: const EdgeInsets.all(32)),
+                bounds == null ? null : CameraFit.bounds(bounds: bounds, padding: const EdgeInsets.all(40), maxZoom: mapFitMaxZoom),
           ),
           children: [
             tileLayer(),
             if (pts.length > 1)
-              PolylineLayer(polylines: [Polyline(points: pts, strokeWidth: 4, color: const Color(0xFF0B5CAD))]),
+              PolylineLayer(polylines: [Polyline(points: pts, strokeWidth: 4, color: Kvin.gold, borderStrokeWidth: 2, borderColor: Kvin.black)]),
             MarkerLayer(markers: [
-              Marker(point: last, width: 90, height: 50, child: truckMarker(const Color(0xFFC62828))),
+              Marker(point: last, width: 40, height: 40, child: truckMarker(Kvin.goldLight)),
             ]),
             const MapAttribution(),
           ],

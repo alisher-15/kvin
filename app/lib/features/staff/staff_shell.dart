@@ -7,6 +7,7 @@ import '../../core/session.dart';
 import '../../core/supa.dart';
 import '../../core/widgets.dart';
 import '../../l10n/gen/app_localizations.dart';
+import '../../core/theme.dart';
 
 class _Dest {
   const _Dest(this.path, this.icon, this.label);
@@ -68,6 +69,22 @@ class StaffShell extends ConsumerWidget {
         body: Row(children: [
           NavigationRail(
             extended: MediaQuery.sizeOf(context).width >= 1300,
+            minExtendedWidth: 232,
+            leading: Padding(
+              padding: const EdgeInsets.fromLTRB(0, 16, 0, 20),
+              child: MediaQuery.sizeOf(context).width >= 1300
+                  ? Row(mainAxisSize: MainAxisSize.min, children: [
+                      const KvinLogo(size: 40),
+                      const SizedBox(width: 12),
+                      Text(l.appTitle,
+                          style: Theme.of(context)
+                              .textTheme
+                              .titleMedium
+                              ?.copyWith(color: Kvin.goldLight, letterSpacing: 4)),
+                      const SizedBox(width: 72),
+                    ])
+                  : const KvinLogo(size: 40),
+            ),
             selectedIndex: selected,
             labelType: MediaQuery.sizeOf(context).width >= 1300 ? null : NavigationRailLabelType.all,
             onDestinationSelected: (i) => context.go(dests[i].path),
@@ -75,7 +92,7 @@ class StaffShell extends ConsumerWidget {
               for (final d in dests) NavigationRailDestination(icon: Icon(d.icon), label: Text(d.label(l))),
             ],
           ),
-          const VerticalDivider(width: 1),
+          const VerticalDivider(width: 1, color: Kvin.hairline),
           Expanded(child: child),
         ]),
       );
@@ -90,8 +107,13 @@ class StaffShell extends ConsumerWidget {
         },
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(28, 16, 16, 10),
-            child: Text(l.appTitle, style: Theme.of(context).textTheme.titleSmall),
+            padding: const EdgeInsets.fromLTRB(24, 20, 16, 16),
+            child: Row(children: [
+              const KvinLogo(size: 40),
+              const SizedBox(width: 12),
+              Text(l.appTitle,
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(color: Kvin.goldLight, letterSpacing: 4)),
+            ]),
           ),
           for (final d in dests) NavigationDrawerDestination(icon: Icon(d.icon), label: Text(d.label(l))),
         ],

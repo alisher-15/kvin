@@ -9,6 +9,7 @@ import '../../core/supa.dart';
 import '../../core/widgets.dart';
 import '../common/simple_screens.dart';
 import 'driver_data.dart';
+import '../../core/theme.dart';
 
 class DriverHome extends ConsumerStatefulWidget {
   const DriverHome({super.key});
@@ -88,7 +89,7 @@ class _OrdersTab extends ConsumerWidget {
         data: (orders) => orders.isEmpty
             ? ListView(children: [const SizedBox(height: 80), EmptyState(l.noOrders)])
             : ListView.builder(
-                padding: const EdgeInsets.only(bottom: 24),
+                padding: const EdgeInsets.fromLTRB(0, 10, 0, 24),
                 itemCount: orders.length,
                 itemBuilder: (c, i) => OrderFeedCard(orders[i]),
               ),
@@ -109,54 +110,99 @@ class OrderFeedCard extends StatelessWidget {
     final myStatus = o['my_booking_status'] as String?;
     final general = isGeneral(o);
     final unit = o['unit'] as String?;
-    return Card(
-      margin: const EdgeInsets.fromLTRB(12, 8, 12, 0),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(12),
-        onTap: () => context.push('/driver/order/${o['id']}'),
-        child: Padding(
-          padding: const EdgeInsets.all(14),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Row(children: [
-              Expanded(
-                child: Text('${locName(o['origin_name'], lang)} ${context.arrow} ${locName(o['destination_name'], lang)}',
-                    style: Theme.of(context).textTheme.titleMedium),
-              ),
-              Text('№${o['number']}', style: Theme.of(context).textTheme.labelMedium),
-            ]),
-            const SizedBox(height: 6),
-            Text('${l.loadingAt}: ${fmtDateTime(parseTs(o['loading_at']), lang)}'),
-            if (general) ...[
-              const SizedBox(height: 4),
-              Text(cargoLine(l, o, lang), style: const TextStyle(fontWeight: FontWeight.w600)),
-            ],
-            if (o['my_capacity'] != null && asNum(o['my_capacity'])! > 0) ...[
-              const SizedBox(height: 4),
-              Text(l.truckTakes(fmtQty(l, asNum(o['my_capacity']), general ? unit : 'car', lang)),
-                  style: TextStyle(color: Theme.of(context).colorScheme.primary)),
-            ],
-            const SizedBox(height: 6),
-            Wrap(spacing: 8, runSpacing: 6, children: [
-              if (!general) StatusChip(l.carsCount('${o['cars_count']}'), const Color(0xFF455A64)),
-              free > 0
-                  ? StatusChip(general ? l.freeQty(fmtQty(l, free, unit, lang)) : l.freePlaces(fmtNum(free, lang)),
-                      const Color(0xFF2E7D32))
-                  : StatusChip(l.onlyReserve, const Color(0xFFEF6C00)),
-              if (o['rate_per_unit'] != null)
-                StatusChip(
-                    '${general ? l.ratePerUnitOf(unitLabel(l, unit)) : l.ratePerCar}: '
-                    '${fmtMoney(asNum(o['rate_per_unit']), lang, o['currency'] as String)}',
-                    const Color(0xFF1565C0)),
-              if (o['dangerous'] == true) StatusChip('⚠ ${l.dangerous}', const Color(0xFFC62828)),
-              if (tempLine(l, o) != null) StatusChip('❄ ${tempLine(l, o)}', const Color(0xFF1565C0)),
-              StatusChip('${l.deposit}: ${fmtMoney(asNum(o['deposit_amount']), lang)}', const Color(0xFF6A1B9A)),
-              if (myStatus != null && activeBookingStatuses.contains(myStatus))
-                StatusChip(bookingStatusLabel(l, myStatus), statusColor(myStatus)),
-            ]),
-          ]),
+    final t = Theme.of(context).textTheme;
+    final booked = myStatus != null && activeBookingStatuses.contains(myStatus);
+    void open() => context.push('/driver/order/${o['id']}');
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 6, 16, 6),
+      child: Pressable(
+        onTap: open,
+        child: Material(
+          color: Kvin.surface,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(Kvin.radiusL),
+            side: BorderSide(color: booked ? Kvin.gold.withValues(alpha: 0.5) : Kvin.hairline),
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: open,
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Row(children: [
+                  Expanded(
+                    child: Text('№${o['number']} · ${fmtDateTime(parseTs(o['loading_at']), lang)}',
+                        style: t.labelMedium?.copyWith(color: Kvin.textMuted, fontFeatures: Kvin.tabular)),
+                  ),
+                  booked
+                      ? StatusChip(bookingStatusLabel(l, myStatus), statusColor(myStatus))
+                      : free > 0
+                          ? StatusChip(
+                              general ? l.freeQty(fmtQty(l, free, unit, lang)) : l.freePlaces(fmtNum(free, lang)),
+                              Kvin.success)
+                          : StatusChip(l.onlyReserve, Kvin.warning),
+                ]),
+                const SizedBox(height: 8),
+                Text('${locName(o['origin_name'], lang)} ${context.arrow} ${locName(o['destination_name'], lang)}',
+                    style: t.titleLarge),
+                const SizedBox(height: 4),
+                Text(general ? cargoLine(l, o, lang) : l.carsCount('${o['cars_count']}'),
+                    style: t.bodyMedium?.copyWith(color: Kvin.textSecondary)),
+                if (o['my_capacity'] != null && asNum(o['my_capacity'])! > 0) ...[
+                  const SizedBox(height: 2),
+                  Text(l.truckTakes(fmtQty(l, asNum(o['my_capacity']), general ? unit : 'car', lang)),
+                      style: t.bodyMedium?.copyWith(color: Kvin.goldLight)),
+                ],
+                if (o['dangerous'] == true || tempLine(l, o) != null) ...[
+                  const SizedBox(height: 10),
+                  Wrap(spacing: 8, runSpacing: 6, children: [
+                    if (o['dangerous'] == true) StatusChip(l.dangerous, Kvin.danger),
+                    if (tempLine(l, o) != null) StatusChip(tempLine(l, o)!, Kvin.info),
+                  ]),
+                ],
+                const SizedBox(height: 14),
+                const Divider(),
+                const SizedBox(height: 12),
+                Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
+                  if (o['rate_per_unit'] != null)
+                    Expanded(
+                      child: _Money(
+                        label: general ? l.ratePerUnitOf(unitLabel(l, unit)) : l.ratePerCar,
+                        value: fmtMoney(asNum(o['rate_per_unit']), lang, o['currency'] as String),
+                        accent: true,
+                      ),
+                    ),
+                  Expanded(
+                    child: _Money(label: l.deposit, value: fmtMoney(asNum(o['deposit_amount']), lang)),
+                  ),
+                ]),
+              ]),
+            ),
+          ),
         ),
       ),
     );
+  }
+}
+
+class _Money extends StatelessWidget {
+  const _Money({required this.label, required this.value, this.accent = false});
+  final String label;
+  final String value;
+  final bool accent;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Theme.of(context).textTheme;
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Text(label, style: t.labelMedium?.copyWith(color: Kvin.textMuted)),
+      const SizedBox(height: 2),
+      Text(value,
+          style: t.titleLarge?.copyWith(
+            color: accent ? Kvin.goldLight : Kvin.text,
+            fontFeatures: Kvin.tabular,
+          )),
+    ]);
   }
 }
 
@@ -175,13 +221,15 @@ class _MyTripsTab extends ConsumerWidget {
         data: (list) => list.isEmpty
             ? ListView(children: [const SizedBox(height: 80), EmptyState(l.noData)])
             : ListView.builder(
+                padding: const EdgeInsets.symmetric(vertical: 10),
                 itemCount: list.length,
                 itemBuilder: (c, i) {
                   final b = list[i];
                   final tripStatus = b['trip_status'] as String?;
                   return Card(
-                    margin: const EdgeInsets.fromLTRB(12, 8, 12, 0),
+                    margin: const EdgeInsets.fromLTRB(16, 6, 16, 6),
                     child: ListTile(
+                      contentPadding: const EdgeInsets.fromLTRB(16, 8, 12, 8),
                       title: Text('№${b['order_number']} · ${locName(b['origin_name'], lang)} ${context.arrow} '
                           '${locName(b['destination_name'], lang)}'),
                       subtitle: Padding(

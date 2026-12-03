@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/gen/app_localizations.dart';
+import 'theme.dart';
 
 String roleLabel(L l, String? r) => switch (r) {
       'driver' => l.roleDriver,
@@ -83,14 +84,14 @@ String payoutStatusLabel(L l, String? s) => s == 'paid' ? l.payoutPaid : l.payou
 /// Semantic colour for any status string.
 Color statusColor(String? s) => switch (s) {
       'verified' || 'approved' || 'confirmed' || 'completed' || 'closed' || 'refunded' || 'settled' || 'paid' =>
-        const Color(0xFF2E7D32),
+        Kvin.success,
       'hold' || 'on_review' || 'pending' || 'reserve_offered' || 'to_refund' || 'to_pay' || 'unloaded' ||
       'staffed' =>
-        const Color(0xFFEF6C00),
+        Kvin.warning,
       'rejected' || 'expired' || 'forfeited' || 'no_show' || 'disputed' || 'cancelled' || 'cancelled_by_driver' ||
       'cancelled_by_company' || 'blocked' || 'offer_expired' =>
-        const Color(0xFFC62828),
+        Kvin.danger,
       'to_loading' || 'at_loading' || 'in_transit' || 'arrived' || 'in_progress' || 'published' =>
-        const Color(0xFF1565C0),
-      _ => const Color(0xFF616161),
+        Kvin.info,
+      _ => Kvin.neutral,
     };

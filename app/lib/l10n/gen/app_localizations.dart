@@ -104,7 +104,7 @@ abstract class L {
   /// No description provided for @appTitle.
   ///
   /// In ru, this message translates to:
-  /// **'Avtovoz'**
+  /// **'KVIN'**
   String get appTitle;
 
   /// No description provided for @save.
@@ -1408,6 +1408,18 @@ abstract class L {
   /// In ru, this message translates to:
   /// **'Журнал действий'**
   String get audit;
+
+  /// No description provided for @dashAttention.
+  ///
+  /// In ru, this message translates to:
+  /// **'Требует внимания'**
+  String get dashAttention;
+
+  /// No description provided for @dashNothingPending.
+  ///
+  /// In ru, this message translates to:
+  /// **'Без задач'**
+  String get dashNothingPending;
 
   /// No description provided for @dashDriversPending.
   ///

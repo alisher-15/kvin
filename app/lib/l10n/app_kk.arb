@@ -1,6 +1,6 @@
 {
   "@@locale": "kk",
-  "appTitle": "Avtovoz",
+  "appTitle": "KVIN",
   "save": "Сақтау",
   "cancel": "Бас тарту",
   "close": "Жабу",
@@ -218,6 +218,8 @@
   "payouts": "Төлемдер",
   "admin": "Әкімшілік",
   "audit": "Әрекеттер журналы",
+  "dashAttention": "Назар аударуды қажет етеді",
+  "dashNothingPending": "Тапсырма жоқ",
   "dashDriversPending": "Тексерудегі жүргізушілер",
   "dashReceipts": "Тексерудегі чектер",
   "dashDisputes": "Ашық даулар",

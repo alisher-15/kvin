@@ -10,6 +10,7 @@ import '../../core/labels.dart';
 import '../../core/supa.dart';
 import '../../core/widgets.dart';
 import '../common/trip_widgets.dart';
+import '../../core/theme.dart';
 
 final activeTripsProvider = FutureProvider.autoDispose<List<Json>>((ref) async {
   return rows(await sb
@@ -73,7 +74,7 @@ class _StaffMonitoringScreenState extends ConsumerState<StaffMonitoringScreen> {
             initialCenter: pts.isNotEmpty ? pts.first : const LatLng(41.0, 64.0),
             initialZoom: 5,
             initialCameraFit: pts.length > 1
-                ? CameraFit.bounds(bounds: LatLngBounds.fromPoints(pts), padding: const EdgeInsets.all(48))
+                ? CameraFit.bounds(bounds: LatLngBounds.fromPoints(pts), padding: const EdgeInsets.all(48), maxZoom: mapFitMaxZoom)
                 : null,
           ),
           children: [
@@ -82,11 +83,11 @@ class _StaffMonitoringScreenState extends ConsumerState<StaffMonitoringScreen> {
               for (final t in located)
                 Marker(
                   point: LatLng((t['last_lat'] as num).toDouble(), (t['last_lon'] as num).toDouble()),
-                  width: 110,
-                  height: 50,
+                  width: 140,
+                  height: 58,
                   child: GestureDetector(
                     onTap: () => context.go('/staff/trips/${t['id']}'),
-                    child: truckMarker(isStale(t) ? const Color(0xFFC62828) : statusColor(t['status'] as String?),
+                    child: truckMarker(isStale(t) ? Kvin.danger : statusColor(t['status'] as String?),
                         label: '${t['tractor_plate'] ?? ''} · №${t['order_number']}'),
                   ),
                 ),
@@ -103,10 +104,10 @@ class _StaffMonitoringScreenState extends ConsumerState<StaffMonitoringScreen> {
             return ListTile(
               dense: true,
               leading: Icon(stale ? Icons.gps_off : Icons.local_shipping,
-                  color: stale ? Colors.red : statusColor(t['status'] as String?)),
+                  color: stale ? Kvin.danger : statusColor(t['status'] as String?)),
               title: Text('${t['tractor_plate'] ?? ''} · №${t['order_number']} · ${t['driver_name'] ?? ''}'),
               subtitle: Text('${tripStatusLabel(l, t['status'] as String?)} · ${l.updatedAgo(ago(l, parseTs(t['last_point_at'])))}'),
-              trailing: stale ? StatusChip(l.staleBadge, Colors.red) : null,
+              trailing: stale ? StatusChip(l.staleBadge, Kvin.danger) : null,
               onTap: () {
                 if (t['last_lat'] != null) {
                   _map.move(LatLng((t['last_lat'] as num).toDouble(), (t['last_lon'] as num).toDouble()), 9);

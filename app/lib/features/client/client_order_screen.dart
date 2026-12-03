@@ -9,6 +9,7 @@ import '../../core/cargo.dart';
 import '../../core/format.dart';
 import '../../core/labels.dart';
 import '../../core/supa.dart';
+import '../../core/theme.dart';
 import '../../core/widgets.dart';
 import '../common/trip_widgets.dart';
 
@@ -81,7 +82,7 @@ class _ClientOrderScreenState extends ConsumerState<ClientOrderScreen> {
                         initialCenter: points.first,
                         initialZoom: 6,
                         initialCameraFit: points.length > 1
-                            ? CameraFit.bounds(bounds: LatLngBounds.fromPoints(points), padding: const EdgeInsets.all(48))
+                            ? CameraFit.bounds(bounds: LatLngBounds.fromPoints(points), padding: const EdgeInsets.all(48), maxZoom: mapFitMaxZoom)
                             : null,
                       ),
                       children: [
@@ -90,8 +91,8 @@ class _ClientOrderScreenState extends ConsumerState<ClientOrderScreen> {
                           for (final t in withPos)
                             Marker(
                               point: LatLng((t['last_lat'] as num).toDouble(), (t['last_lon'] as num).toDouble()),
-                              width: 100,
-                              height: 50,
+                              width: 120,
+                              height: 58,
                               child: GestureDetector(
                                 onTap: () => context.push('/client/trip/${t['id']}'),
                                 child: truckMarker(statusColor(t['status'] as String?),
@@ -113,12 +114,12 @@ class _ClientOrderScreenState extends ConsumerState<ClientOrderScreen> {
                       child: Text(
                         '${locName(order['origin_name'], lang)} ${context.arrow} ${locName(order['destination_name'], lang)} · '
                         '${fmtDateTime(parseTs(order['loading_at']), lang)}',
-                        style: Theme.of(context).textTheme.titleSmall,
+                        style: Theme.of(context).textTheme.titleMedium,
                       ),
                     ),
                   if (order != null)
                     Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
                       child: Text([
                         cargoLine(l, order, lang),
                         l.progressTrucks('${order['trips_moving'] ?? 0}', '${order['trips_count']}'),
@@ -130,10 +131,20 @@ class _ClientOrderScreenState extends ConsumerState<ClientOrderScreen> {
                   if (list.isEmpty) EmptyState(l.noData),
                   for (final t in list)
                     ListTile(
-                      leading: CircleAvatar(child: Text('${t['queue_no'] ?? ''}')),
-                      title: Text('${t['tractor_plate'] ?? ''} · ${t['driver_name'] ?? ''}'),
-                      subtitle: Text('${tripStatusLabel(l, t['status'] as String?)} · ${tripLoadLine(l, t, lang)}'
-                          ' · ${l.updatedAgo(ago(l, parseTs(t['last_point_at'])))}'),
+                      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+                      leading: CircleAvatar(
+                        backgroundColor: Kvin.surfaceHighest,
+                        foregroundColor: Kvin.goldLight,
+                        child: Text('${t['queue_no'] ?? ''}', style: const TextStyle(fontWeight: FontWeight.w700)),
+                      ),
+                      title: Wrap(spacing: 8, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
+                        if (t['tractor_plate'] != null) PlateBadge(t['tractor_plate'] as String),
+                        Text('${t['driver_name'] ?? ''}', style: const TextStyle(fontWeight: FontWeight.w600)),
+                      ]),
+                      subtitle: Padding(
+                        padding: const EdgeInsets.only(top: 4),
+                        child: Text('${tripLoadLine(l, t, lang)} · ${l.updatedAgo(ago(l, parseTs(t['last_point_at'])))}'),
+                      ),
                       trailing: t['status'] == 'unloaded'
                           ? StatusChip(l.waitingAcceptance, statusColor('unloaded'))
                           : TripStatusChip(t['status'] as String?),

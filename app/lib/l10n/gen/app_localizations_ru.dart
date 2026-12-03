@@ -10,7 +10,7 @@ class LRu extends L {
   LRu([String locale = 'ru']) : super(locale);
 
   @override
-  String get appTitle => 'Avtovoz';
+  String get appTitle => 'KVIN';
 
   @override
   String get save => 'Сохранить';
@@ -717,6 +717,12 @@ class LRu extends L {
 
   @override
   String get audit => 'Журнал действий';
+
+  @override
+  String get dashAttention => 'Требует внимания';
+
+  @override
+  String get dashNothingPending => 'Без задач';
 
   @override
   String get dashDriversPending => 'Водители на проверке';

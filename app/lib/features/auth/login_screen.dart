@@ -6,44 +6,90 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../core/errors.dart';
 import '../../core/supa.dart';
+import '../../core/theme.dart';
 import '../../core/widgets.dart';
 
 /// Sign-in by role (docs/GRILL_REVIEW.md):
 ///   Driver — phone + SMS code (self sign-up).
 ///   Client / staff — e-mail + password; accounts are created by the dispatcher,
 ///   the first password is set with a code from the e-mail ("First login").
-class LoginScreen extends StatelessWidget {
+class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
+
+  @override
+  State<LoginScreen> createState() => _LoginScreenState();
+}
+
+class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStateMixin {
+  // Drivers use the phone app; clients and dispatchers mostly the web.
+  late final _tabs = TabController(length: 2, vsync: this, initialIndex: kIsWeb ? 1 : 0)
+    ..addListener(() => setState(() {}));
+
+  @override
+  void dispose() {
+    _tabs.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     final l = context.l;
     final theme = Theme.of(context);
-    return DefaultTabController(
-      length: 2,
-      // Drivers use the phone app; clients and dispatchers mostly the web.
-      initialIndex: kIsWeb ? 1 : 0,
-      child: Scaffold(
-        appBar: AppBar(actions: const [LanguageButton()]),
-        body: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(24),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 420),
-              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                Icon(Icons.local_shipping_rounded, size: 72, color: theme.colorScheme.primary),
-                const SizedBox(height: 12),
-                Text(l.appTitle, textAlign: TextAlign.center, style: theme.textTheme.headlineMedium),
-                Text(l.loginSubtitle, textAlign: TextAlign.center, style: theme.textTheme.bodyMedium),
-                const SizedBox(height: 24),
-                TabBar(tabs: [Tab(text: l.roleDriver), Tab(text: l.tabStaffLogin)]),
-                const SizedBox(height: 20),
-                const SizedBox(
-                  height: 380,
-                  child: TabBarView(children: [_DriverLogin(), _EmailLogin()]),
+    return Scaffold(
+      appBar: AppBar(actions: const [LanguageButton()], shape: const Border()),
+      body: Center(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(24, 0, 24, 32),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 420),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              const Center(child: KvinLogo(size: 128)),
+              const SizedBox(height: 20),
+              Text(
+                l.appTitle,
+                textAlign: TextAlign.center,
+                style: theme.textTheme.headlineMedium?.copyWith(
+                  color: Kvin.goldLight,
+                  letterSpacing: 10,
+                  fontWeight: FontWeight.w700,
                 ),
-              ]),
-            ),
+              ),
+              const SizedBox(height: 4),
+              Text(l.loginSubtitle,
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.bodyMedium?.copyWith(color: Kvin.textSecondary)),
+              const SizedBox(height: 28),
+              Container(
+                decoration: BoxDecoration(
+                  color: Kvin.surface,
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(color: Kvin.hairline),
+                ),
+                padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                  TabBar(
+                    controller: _tabs,
+                    indicatorSize: TabBarIndicatorSize.tab,
+                    tabs: [Tab(text: l.roleDriver), Tab(text: l.tabStaffLogin)],
+                  ),
+                  const SizedBox(height: 20),
+                  // Height follows the form: no clipped errors, Persian or large text.
+                  AnimatedSize(
+                    duration: Kvin.medium,
+                    curve: Kvin.easeOut,
+                    alignment: Alignment.topCenter,
+                    child: AnimatedSwitcher(
+                      duration: Kvin.fast,
+                      switchInCurve: Kvin.easeOut,
+                      switchOutCurve: Kvin.easeOut,
+                      child: _tabs.index == 0
+                          ? const _DriverLogin(key: ValueKey('driver'))
+                          : const _EmailLogin(key: ValueKey('email')),
+                    ),
+                  ),
+                ]),
+              ),
+            ]),
           ),
         ),
       ),
@@ -52,7 +98,7 @@ class LoginScreen extends StatelessWidget {
 }
 
 class _DriverLogin extends StatefulWidget {
-  const _DriverLogin();
+  const _DriverLogin({super.key});
 
   @override
   State<_DriverLogin> createState() => _DriverLoginState();
@@ -106,7 +152,7 @@ class _DriverLoginState extends State<_DriverLogin> {
   Widget build(BuildContext context) {
     final l = context.l;
     final theme = Theme.of(context);
-    return ListView(children: [
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       TextField(
         controller: _phone,
         enabled: !_codeSent && !_busy,
@@ -139,10 +185,11 @@ class _DriverLoginState extends State<_DriverLogin> {
       const SizedBox(height: 16),
       FilledButton(
         onPressed: _busy ? null : (_codeSent ? _verify : _send),
+        style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
         child: Padding(
-          padding: const EdgeInsets.all(12),
+          padding: EdgeInsets.zero,
           child: _busy
-              ? const SizedBox(height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2))
+              ? const SizedBox(height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Kvin.onGold))
               : Text(_codeSent ? l.signIn : l.sendCode),
         ),
       ),
@@ -159,7 +206,7 @@ class _DriverLoginState extends State<_DriverLogin> {
 }
 
 class _EmailLogin extends StatefulWidget {
-  const _EmailLogin();
+  const _EmailLogin({super.key});
 
   @override
   State<_EmailLogin> createState() => _EmailLoginState();
@@ -190,7 +237,7 @@ class _EmailLoginState extends State<_EmailLogin> {
     final l = context.l;
     final theme = Theme.of(context);
     return AutofillGroup(
-      child: ListView(children: [
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         TextField(
           controller: _email,
           keyboardType: TextInputType.emailAddress,
@@ -214,10 +261,11 @@ class _EmailLoginState extends State<_EmailLogin> {
         const SizedBox(height: 16),
         FilledButton(
           onPressed: _busy ? null : _signIn,
+          style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
           child: Padding(
-            padding: const EdgeInsets.all(12),
+            padding: EdgeInsets.zero,
             child: _busy
-                ? const SizedBox(height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2))
+                ? const SizedBox(height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Kvin.onGold))
                 : Text(l.signIn),
           ),
         ),

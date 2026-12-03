@@ -10,7 +10,7 @@ class LEn extends L {
   LEn([String locale = 'en']) : super(locale);
 
   @override
-  String get appTitle => 'Avtovoz';
+  String get appTitle => 'KVIN';
 
   @override
   String get save => 'Save';
@@ -720,6 +720,12 @@ class LEn extends L {
 
   @override
   String get audit => 'Audit log';
+
+  @override
+  String get dashAttention => 'Needs attention';
+
+  @override
+  String get dashNothingPending => 'Nothing pending';
 
   @override
   String get dashDriversPending => 'Drivers to verify';

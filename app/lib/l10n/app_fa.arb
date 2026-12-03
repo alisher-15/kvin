@@ -1,6 +1,6 @@
 {
   "@@locale": "fa",
-  "appTitle": "Avtovoz",
+  "appTitle": "KVIN",
   "save": "ذخیره",
   "cancel": "انصراف",
   "close": "بستن",
@@ -218,6 +218,8 @@
   "payouts": "پرداخت‌ها",
   "admin": "مدیریت",
   "audit": "گزارش فعالیت‌ها",
+  "dashAttention": "نیازمند توجه",
+  "dashNothingPending": "بدون مورد",
   "dashDriversPending": "رانندگان در انتظار بررسی",
   "dashReceipts": "رسیدهای در انتظار",
   "dashDisputes": "اختلاف‌های باز",

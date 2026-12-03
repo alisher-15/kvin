@@ -96,7 +96,7 @@ class TripSync {
         accuracy: LocationAccuracy.high,
         intervalDuration: const Duration(seconds: 30),
         foregroundNotificationConfig: const ForegroundNotificationConfig(
-          notificationTitle: 'Avtovoz',
+          notificationTitle: 'KVIN',
           notificationText: 'GPS',
           notificationChannelName: 'Trip tracking',
           enableWakeLock: true,

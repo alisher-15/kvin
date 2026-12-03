@@ -6,6 +6,7 @@ import '../l10n/gen/app_localizations.dart';
 import 'format.dart';
 import 'session.dart';
 import 'supa.dart';
+import 'theme.dart';
 
 /// Any cargo (docs/MULTICARGO_DESIGN.md): units, body types, the "amounts in the system" switch.
 
@@ -119,13 +120,13 @@ class CargoBadges extends StatelessWidget {
       if (o['dangerous'] == true)
         Chip(
           visualDensity: VisualDensity.compact,
-          avatar: const Icon(Icons.warning_amber_rounded, size: 18, color: Color(0xFFC62828)),
+          avatar: const Icon(Icons.warning_amber_rounded, size: 18, color: Kvin.danger),
           label: Text(l.dangerous),
         ),
       if (temp != null)
         Chip(
           visualDensity: VisualDensity.compact,
-          avatar: const Icon(Icons.ac_unit, size: 18, color: Color(0xFF1565C0)),
+          avatar: const Icon(Icons.ac_unit, size: 18, color: Kvin.info),
           label: Directionality(textDirection: TextDirection.ltr, child: Text(temp)),
         ),
     ]);
