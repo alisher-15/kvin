@@ -1509,4 +1509,10 @@ class LRu extends L {
 
   @override
   String get optionalField => 'Необязательно';
+
+  @override
+  String get pageNotFound => 'Такой страницы нет';
+
+  @override
+  String get goHome => 'На главную';
 }

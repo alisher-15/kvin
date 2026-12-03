@@ -46,6 +46,7 @@ final routerProvider = Provider<GoRouter>((ref) {
   return GoRouter(
     initialLocation: '/splash',
     refreshListenable: refresh,
+    errorBuilder: (_, _) => const NotFoundScreen(),
     redirect: (context, state) {
       final loc = state.matchedLocation;
       final session = sb.auth.currentSession;

@@ -22,6 +22,9 @@ String fmtMoney(num? v, String locale, [String currency = 'KZT']) {
   return '${NumberFormat.decimalPattern(locale).format(v)} $sign';
 }
 
+/// "Updated N min ago", or null when there is no fix yet (so no orphan "—").
+String? updatedLine(L l, DateTime? t) => t == null ? null : l.updatedAgo(ago(l, t));
+
 String ago(L l, DateTime? t) {
   if (t == null) return '—';
   final d = DateTime.now().difference(t);

@@ -466,5 +466,7 @@
   "cameraDenied": "دسترسی به دوربین نیست. آن را در تنظیمات گوشی مجاز کنید",
   "debugTestFile": "فایل آزمایشی (فقط اشکال‌زدایی)",
   "loadedTitle": "بارگیری شد",
-  "optionalField": "اختیاری"
+  "optionalField": "اختیاری",
+  "pageNotFound": "این صفحه وجود ندارد",
+  "goHome": "صفحه اصلی"
 }

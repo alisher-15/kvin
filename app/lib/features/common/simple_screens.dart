@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/format.dart';
@@ -85,6 +86,35 @@ class AccountCard extends ConsumerWidget {
           ),
         ]),
       ]),
+    );
+  }
+}
+
+/// Branded 404 for unknown deep links (instead of the raw GoException page).
+class NotFoundScreen extends StatelessWidget {
+  const NotFoundScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l;
+    final t = Theme.of(context).textTheme;
+    return Scaffold(
+      body: SafeArea(
+        child: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(32),
+            child: Column(mainAxisSize: MainAxisSize.min, children: [
+              const Opacity(opacity: 0.5, child: KvinLogo(size: 96)),
+              const SizedBox(height: 24),
+              Text('404', style: t.displaySmall?.copyWith(color: Kvin.goldLight, fontWeight: FontWeight.w700, letterSpacing: 4)),
+              const SizedBox(height: 8),
+              Text(l.pageNotFound, textAlign: TextAlign.center, style: t.titleMedium?.copyWith(color: Kvin.textSecondary)),
+              const SizedBox(height: 24),
+              FilledButton(onPressed: () => GoRouter.of(context).go('/'), child: Text(l.goHome)),
+            ]),
+          ),
+        ),
+      ),
     );
   }
 }

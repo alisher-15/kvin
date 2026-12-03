@@ -36,27 +36,83 @@ class TripTimeline extends ConsumerWidget {
       data: (events) => events.isEmpty
           ? Text(l.noData)
           : Column(children: [
-              for (final e in events)
-                ListTile(
-                  dense: true,
-                  contentPadding: EdgeInsets.zero,
-                  leading: Icon(
-                    e['type'] == 'border'
-                        ? Icons.flag_outlined
-                        : e['type'] == 'manual'
-                            ? Icons.edit_note
-                            : Icons.radio_button_checked,
-                    color: statusColor(e['status'] as String?),
-                  ),
-                  title: Text(e['type'] == 'border'
-                      ? l.borderEvent(e['country_code'] as String? ?? '')
-                      : tripStatusLabel(l, e['status'] as String?)),
-                  subtitle: Text([
-                    fmtDateTime(parseTs(e['at']), context.lang),
-                    if (e['note'] != null && e['note'] != '') e['note'],
-                  ].join(' · ')),
+              for (var i = 0; i < events.length; i++)
+                _TimelineRow(
+                  icon: events[i]['type'] == 'border'
+                      ? Icons.flag_outlined
+                      : events[i]['type'] == 'manual'
+                          ? Icons.edit_note
+                          : null,
+                  color: statusColor(events[i]['status'] as String?),
+                  current: i == 0,
+                  last: i == events.length - 1,
+                  title: events[i]['type'] == 'border'
+                      ? l.borderEvent(events[i]['country_code'] as String? ?? '')
+                      : tripStatusLabel(l, events[i]['status'] as String?),
+                  subtitle: [
+                    fmtDateTime(parseTs(events[i]['at']), context.lang),
+                    if (events[i]['note'] != null && events[i]['note'] != '') events[i]['note'],
+                  ].join(' · '),
                 ),
             ]),
+    );
+  }
+}
+
+/// One step of the trip timeline: a dot on a hairline rail, newest on top.
+class _TimelineRow extends StatelessWidget {
+  const _TimelineRow({
+    required this.title,
+    required this.subtitle,
+    required this.color,
+    required this.current,
+    required this.last,
+    this.icon,
+  });
+  final String title, subtitle;
+  final Color color;
+  final bool current, last;
+  final IconData? icon;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Theme.of(context).textTheme;
+    final dot = icon != null
+        ? Icon(icon, size: 16, color: color)
+        : Container(
+            width: current ? 12 : 8,
+            height: current ? 12 : 8,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: current ? color : Kvin.hairlineStrong,
+              boxShadow: current ? [BoxShadow(color: color.withValues(alpha: 0.45), blurRadius: 10)] : null,
+            ),
+          );
+    return IntrinsicHeight(
+      child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        SizedBox(
+          width: 24,
+          child: Column(children: [
+            const SizedBox(height: 4),
+            SizedBox(height: 16, child: Center(child: dot)),
+            if (!last) const Expanded(child: VerticalDivider(width: 1, thickness: 1, color: Kvin.hairlineStrong)),
+          ]),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Padding(
+            padding: EdgeInsets.only(bottom: last ? 0 : 18),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(title,
+                  style: t.bodyLarge?.copyWith(
+                      fontWeight: current ? FontWeight.w700 : FontWeight.w400,
+                      color: current ? Kvin.text : Kvin.textSecondary)),
+              const SizedBox(height: 2),
+              Text(subtitle, style: t.bodySmall?.copyWith(color: Kvin.textMuted, fontFeatures: Kvin.tabular)),
+            ]),
+          ),
+        ),
+      ]),
     );
   }
 }

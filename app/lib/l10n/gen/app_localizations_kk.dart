@@ -1511,4 +1511,10 @@ class LKk extends L {
 
   @override
   String get optionalField => 'Міндетті емес';
+
+  @override
+  String get pageNotFound => 'Мұндай бет жоқ';
+
+  @override
+  String get goHome => 'Басты бетке';
 }

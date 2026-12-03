@@ -466,3 +466,5 @@ cameraDenied,Нет доступа к камере. Разрешите его в
 debugTestFile,Тестовый файл (только отладка),Тест файлы (тек жөндеу),Test file (debug only),فایل آزمایشی (فقط اشکال‌زدایی)
 loadedTitle,Погружен,Тиелді,Loaded,بارگیری شد
 optionalField,Необязательно,Міндетті емес,Optional,اختیاری
+pageNotFound,Такой страницы нет,Мұндай бет жоқ,This page doesn't exist,این صفحه وجود ندارد
+goHome,На главную,Басты бетке,Go home,صفحه اصلی

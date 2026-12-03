@@ -143,7 +143,7 @@ class _ClientOrderScreenState extends ConsumerState<ClientOrderScreen> {
                       ]),
                       subtitle: Padding(
                         padding: const EdgeInsets.only(top: 4),
-                        child: Text('${tripLoadLine(l, t, lang)} · ${l.updatedAgo(ago(l, parseTs(t['last_point_at'])))}'),
+                        child: Text([tripLoadLine(l, t, lang), ?updatedLine(l, parseTs(t['last_point_at']))].join(' · ')),
                       ),
                       trailing: t['status'] == 'unloaded'
                           ? StatusChip(l.waitingAcceptance, statusColor('unloaded'))

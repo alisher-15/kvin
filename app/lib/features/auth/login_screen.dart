@@ -70,7 +70,10 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
                   TabBar(
                     controller: _tabs,
                     indicatorSize: TabBarIndicatorSize.tab,
-                    tabs: [Tab(text: l.roleDriver), Tab(text: l.tabStaffLogin)],
+                    tabs: [
+                      for (final t in [l.roleDriver, l.tabStaffLogin])
+                        Tab(child: FittedBox(fit: BoxFit.scaleDown, child: Text(t, maxLines: 1))),
+                    ],
                   ),
                   const SizedBox(height: 20),
                   // Height follows the form: no clipped errors, Persian or large text.

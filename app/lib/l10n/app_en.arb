@@ -466,5 +466,7 @@
   "cameraDenied": "No access to the camera. Allow it in the phone settings",
   "debugTestFile": "Test file (debug only)",
   "loadedTitle": "Loaded",
-  "optionalField": "Optional"
+  "optionalField": "Optional",
+  "pageNotFound": "This page doesn't exist",
+  "goHome": "Go home"
 }

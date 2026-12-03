@@ -53,10 +53,11 @@ class _StaffDriversScreenState extends ConsumerState<StaffDriversScreen> {
             onChanged: (v) => setState(() => _q = v.trim().toLowerCase()),
           ),
         ),
-        SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-          child: Row(children: [
+          child: Wrap(runSpacing: 6, children: [
             for (final e in filters.entries)
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 4),
@@ -67,11 +68,13 @@ class _StaffDriversScreenState extends ConsumerState<StaffDriversScreen> {
                 ),
               ),
           ]),
+          ),
         ),
-        SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 12),
-          child: Row(children: [
+          child: Wrap(runSpacing: 6, children: [
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 4),
               child: ChoiceChip(
@@ -87,6 +90,7 @@ class _StaffDriversScreenState extends ConsumerState<StaffDriversScreen> {
                 ),
               ),
           ]),
+          ),
         ),
         Expanded(
           child: AsyncBody(

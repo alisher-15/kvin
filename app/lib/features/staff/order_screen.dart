@@ -616,7 +616,7 @@ class _TripsTab extends ConsumerWidget {
                   subtitle: Text([
                     tripLoadLine(l, t, lang),
                     if (prices) '${l.rate}: ${fmtMoney(asNum(t['rate']), lang)}',
-                    l.updatedAgo(ago(l, parseTs(t['last_point_at']))),
+                    ?updatedLine(l, parseTs(t['last_point_at'])),
                   ].join(' · ')),
                   trailing: !isGeneral(t) && (t['cars_count'] as num? ?? 0) == 0 && _modifiableTrip.contains(t['status'])
                       ? StatusChip(l.noCarsWarning, Theme.of(context).colorScheme.error)

@@ -1513,4 +1513,10 @@ class LEn extends L {
 
   @override
   String get optionalField => 'Optional';
+
+  @override
+  String get pageNotFound => 'This page doesn\'t exist';
+
+  @override
+  String get goHome => 'Go home';
 }

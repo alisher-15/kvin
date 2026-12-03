@@ -1508,4 +1508,10 @@ class LFa extends L {
 
   @override
   String get optionalField => 'اختیاری';
+
+  @override
+  String get pageNotFound => 'این صفحه وجود ندارد';
+
+  @override
+  String get goHome => 'صفحه اصلی';
 }

@@ -220,7 +220,7 @@ class _DriverTripScreenState extends ConsumerState<DriverTripScreen> {
             )
           : null,
       appBar: AppBar(
-        title: Text(l.tripTitle('${tripAsync.value?['order_number'] ?? ''}')),
+        title: tripAsync.value?['order_number'] == null ? null : Text(l.tripTitle('${tripAsync.value!['order_number']}')),
         actions: [
           if (dispatcherPhone != null)
             IconButton(
@@ -246,16 +246,12 @@ class _DriverTripScreenState extends ConsumerState<DriverTripScreen> {
             return ListView(padding: const EdgeInsets.only(top: 8, bottom: 24), children: [
               SectionCard(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                  Row(children: [
-                    Expanded(
-                      child: Text(
-                        '${locName(trip['origin_name'], context.lang)} ${context.arrow} ${locName(trip['destination_name'], context.lang)}',
-                        style: Theme.of(context).textTheme.titleLarge,
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    TripStatusChip(status),
-                  ]),
+                  Align(alignment: AlignmentDirectional.centerStart, child: TripStatusChip(status)),
+                  const SizedBox(height: 10),
+                  Text(
+                    '${locName(trip['origin_name'], context.lang)} ${context.arrow} ${locName(trip['destination_name'], context.lang)}',
+                    style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w700, height: 1.15),
+                  ),
                   if (idx >= 0) ...[
                     const SizedBox(height: 16),
                     _TripProgress(step: idx, total: _flow.length),

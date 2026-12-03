@@ -2902,6 +2902,18 @@ abstract class L {
   /// In ru, this message translates to:
   /// **'Необязательно'**
   String get optionalField;
+
+  /// No description provided for @pageNotFound.
+  ///
+  /// In ru, this message translates to:
+  /// **'Такой страницы нет'**
+  String get pageNotFound;
+
+  /// No description provided for @goHome.
+  ///
+  /// In ru, this message translates to:
+  /// **'На главную'**
+  String get goHome;
 }
 
 class _LDelegate extends LocalizationsDelegate<L> {

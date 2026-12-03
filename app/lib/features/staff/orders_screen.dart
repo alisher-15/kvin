@@ -52,10 +52,11 @@ class _StaffOrdersScreenState extends ConsumerState<StaffOrdersScreen> {
       ),
       body: StaffPage(
         child: Column(children: [
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-            child: Row(children: [
+            child: Wrap(runSpacing: 6, children: [
               for (final e in filters.entries)
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 4),
@@ -66,11 +67,13 @@ class _StaffOrdersScreenState extends ConsumerState<StaffOrdersScreen> {
                   ),
                 ),
             ]),
+            ),
           ),
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 12),
-            child: Row(children: [
+            child: Wrap(runSpacing: 6, children: [
               for (final e in {'all': l.all, 'cars': l.cargoKindCars, 'general': l.cargoKindGeneral}.entries)
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 4),
@@ -81,6 +84,7 @@ class _StaffOrdersScreenState extends ConsumerState<StaffOrdersScreen> {
                   ),
                 ),
             ]),
+            ),
           ),
           Expanded(
             child: RefreshIndicator(

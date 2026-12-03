@@ -106,7 +106,7 @@ class _StaffMonitoringScreenState extends ConsumerState<StaffMonitoringScreen> {
               leading: Icon(stale ? Icons.gps_off : Icons.local_shipping,
                   color: stale ? Kvin.danger : statusColor(t['status'] as String?)),
               title: Text('${t['tractor_plate'] ?? ''} · №${t['order_number']} · ${t['driver_name'] ?? ''}'),
-              subtitle: Text('${tripStatusLabel(l, t['status'] as String?)} · ${l.updatedAgo(ago(l, parseTs(t['last_point_at'])))}'),
+              subtitle: Text([tripStatusLabel(l, t['status'] as String?), ?updatedLine(l, parseTs(t['last_point_at']))].join(' · ')),
               trailing: stale ? StatusChip(l.staleBadge, Kvin.danger) : null,
               onTap: () {
                 if (t['last_lat'] != null) {

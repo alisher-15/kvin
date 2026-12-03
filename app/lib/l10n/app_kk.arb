@@ -466,5 +466,7 @@
   "cameraDenied": "Камераға рұқсат жоқ. Телефон баптауларында рұқсат беріңіз",
   "debugTestFile": "Тест файлы (тек жөндеу)",
   "loadedTitle": "Тиелді",
-  "optionalField": "Міндетті емес"
+  "optionalField": "Міндетті емес",
+  "pageNotFound": "Мұндай бет жоқ",
+  "goHome": "Басты бетке"
 }
