@@ -118,7 +118,8 @@ class _DriverLoginState extends State<_DriverLogin> {
 
   Future<void> _send() async {
     final digits = _normalized.substring(1);
-    if (digits.length < 10 || digits.length > 15) {
+    // +7 (KZ/RU): exactly 11 digits, otherwise a typo silently creates a new account
+    if (digits.length < 10 || digits.length > 15 || (digits.startsWith('7') && digits.length != 11)) {
       setState(() => _error = context.l.errInvalidPhone);
       return;
     }
