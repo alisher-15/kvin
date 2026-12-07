@@ -30,3 +30,4 @@ app/env/*.json
 !app/env/local.json
 e2e/out/
 test-results/
+demo-snapshots/
