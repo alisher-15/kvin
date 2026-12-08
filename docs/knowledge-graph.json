@@ -1,0 +1,437 @@
+{
+ "name": "KVIN knowledge graph",
+ "description": "Components, external systems and data flows of KVIN. Human-readable version: docs/ARCHITECTURE.md. No secrets: env var names only.",
+ "updated": "2026-12-08",
+ "nodes": [
+  {
+   "id": "app",
+   "type": "component",
+   "label": "Flutter app",
+   "description": "One code base for iOS, Android, Web; role decides the shell",
+   "paths": [
+    "app/"
+   ],
+   "stack": "Flutter 3.50, Dart 3.14, Riverpod 3, go_router 18, supabase_flutter 2"
+  },
+  {
+   "id": "driver",
+   "type": "component",
+   "label": "Driver screens",
+   "description": "Registration, feed, booking/check/reserve, trip, video + waybill photos, offline queue",
+   "paths": [
+    "app/lib/features/driver/"
+   ]
+  },
+  {
+   "id": "client",
+   "type": "component",
+   "label": "Client screens",
+   "description": "Orders, live map, trip, acceptance and dispute",
+   "paths": [
+    "app/lib/features/client/"
+   ]
+  },
+  {
+   "id": "staff",
+   "type": "component",
+   "label": "Dispatcher panel",
+   "description": "Dashboard, drivers, clients, orders, queue, cargo plan, monitoring, disputes, finance, PDF, admin, audit, deletions",
+   "paths": [
+    "app/lib/features/staff/"
+   ]
+  },
+  {
+   "id": "l10n",
+   "type": "component",
+   "label": "Translations",
+   "description": "RU/KZ/EN/FA in one CSV; gen_l10n + flutter gen-l10n",
+   "paths": [
+    "app/l10n/strings.csv",
+    "app/tool/gen_l10n.py",
+    "scripts/sync-i18n.sh"
+   ]
+  },
+  {
+   "id": "offline_queue",
+   "type": "component",
+   "label": "Driver offline queue",
+   "description": "SQLite queue of GPS, statuses, border marks and media; file before status",
+   "paths": [
+    "app/lib/features/driver/local_db.dart",
+    "app/lib/features/driver/sync_service.dart"
+   ]
+  },
+  {
+   "id": "postgres",
+   "type": "datastore",
+   "label": "PostgreSQL",
+   "description": "Schema, RLS, RPC, triggers, pg_cron timers, pg_net events",
+   "paths": [
+    "supabase/migrations/",
+    "supabase/seed.sql"
+   ]
+  },
+  {
+   "id": "pgtap",
+   "type": "component",
+   "label": "pgTAP tests",
+   "description": "Business rules BR-n and RLS isolation",
+   "paths": [
+    "supabase/tests/database/",
+    "supabase/test_helpers.sql",
+    "scripts/test-db.sh"
+   ]
+  },
+  {
+   "id": "auth",
+   "type": "component",
+   "label": "Supabase Auth",
+   "description": "Drivers: phone + SMS code; clients and staff: email + password by invitation",
+   "paths": [
+    "supabase/migrations/20261130000100_auth_by_role.sql",
+    "supabase/templates/login_code.html"
+   ]
+  },
+  {
+   "id": "postgrest",
+   "type": "component",
+   "label": "PostgREST",
+   "description": "RPC functions and role-shaped views v_orders, v_trips"
+  },
+  {
+   "id": "realtime",
+   "type": "component",
+   "label": "Supabase Realtime",
+   "description": "Live map and trip status for clients and dispatchers"
+  },
+  {
+   "id": "storage",
+   "type": "datastore",
+   "label": "Supabase Storage",
+   "description": "Trip videos, waybill/CMR photos, driver and truck documents, payment checks; 12 months",
+   "paths": [
+    "supabase/migrations/20261129000500_storage_realtime.sql"
+   ]
+  },
+  {
+   "id": "fn_send_sms",
+   "type": "component",
+   "label": "Edge Function send-sms",
+   "description": "Auth SMS hook → Mobizon or SMSC.kz",
+   "paths": [
+    "supabase/functions/send-sms/"
+   ],
+   "env": [
+    "SMS_PROVIDER",
+    "MOBIZON_API_KEY",
+    "MOBIZON_API_DOMAIN",
+    "MOBIZON_FROM",
+    "SMSC_LOGIN",
+    "SMSC_PASSWORD",
+    "SMSC_SENDER",
+    "SMS_TEMPLATE",
+    "SEND_SMS_HOOK_SECRET"
+   ]
+  },
+  {
+   "id": "fn_push",
+   "type": "component",
+   "label": "Edge Function push",
+   "description": "Database events → FCM v1, texts in 4 languages",
+   "paths": [
+    "supabase/functions/push/",
+    "supabase/functions/_shared/"
+   ],
+   "env": [
+    "FCM_SERVICE_ACCOUNT",
+    "PUSH_WEBHOOK_SECRET"
+   ]
+  },
+  {
+   "id": "fn_invite",
+   "type": "component",
+   "label": "Edge Function invite-user",
+   "description": "Invites clients and staff with a code letter",
+   "paths": [
+    "supabase/functions/invite-user/"
+   ]
+  },
+  {
+   "id": "fn_delete",
+   "type": "component",
+   "label": "Edge Function delete-account",
+   "description": "Account deletion (R-5)",
+   "paths": [
+    "supabase/functions/delete-account/"
+   ]
+  },
+  {
+   "id": "e2e",
+   "type": "component",
+   "label": "End-to-end tests",
+   "description": "API scenario (TZ section 5), Playwright UI smoke on the web build, demo data",
+   "paths": [
+    "e2e/"
+   ]
+  },
+  {
+   "id": "caddy",
+   "type": "component",
+   "label": "Caddy",
+   "description": "HTTPS for api., app., tiles.",
+   "paths": [
+    "infra/Caddyfile",
+    "infra/docker-compose.edge.yml"
+   ],
+   "env": [
+    "DOMAIN",
+    "ACME_EMAIL"
+   ]
+  },
+  {
+   "id": "tiles",
+   "type": "component",
+   "label": "tileserver-gl",
+   "description": "Self-hosted OpenStreetMap tiles",
+   "paths": [
+    "infra/docker-compose.edge.yml"
+   ]
+  },
+  {
+   "id": "backup",
+   "type": "component",
+   "label": "Backups and media purge",
+   "description": "backup.sh, purge_old_media.mjs (12 months)",
+   "paths": [
+    "infra/scripts/"
+   ]
+  },
+  {
+   "id": "vps",
+   "type": "infrastructure",
+   "label": "VPS in Kazakhstan",
+   "description": "Production per TZ 9.5: Ubuntu 24.04, 4 vCPU / 8 GB / 200 GB",
+   "paths": [
+    "infra/README.md"
+   ]
+  },
+  {
+   "id": "sms",
+   "type": "external",
+   "label": "Mobizon / SMSC.kz",
+   "description": "SMS login codes"
+  },
+  {
+   "id": "fcm",
+   "type": "external",
+   "label": "FCM v1 → APNs",
+   "description": "Push notifications"
+  },
+  {
+   "id": "smtp",
+   "type": "external",
+   "label": "SMTP",
+   "description": "Code letters for clients and staff"
+  },
+  {
+   "id": "github",
+   "type": "delivery",
+   "label": "GitHub alisher-15/kvin",
+   "description": "Private repository; branch → PR → main"
+  },
+  {
+   "id": "ci",
+   "type": "delivery",
+   "label": "GitHub Actions CI",
+   "description": "Backend · App · Web build · Browser tests",
+   "paths": [
+    ".github/workflows/ci.yml"
+   ]
+  },
+  {
+   "id": "dependabot",
+   "type": "delivery",
+   "label": "Dependabot",
+   "description": "Weekly grouped minor/patch PRs",
+   "paths": [
+    ".github/dependabot.yml"
+   ]
+  },
+  {
+   "id": "stores",
+   "type": "external",
+   "label": "App Store / Google Play",
+   "description": "Manual releases, TestFlight",
+   "paths": [
+    "docs/STORE_RELEASE.md"
+   ]
+  }
+ ],
+ "edges": [
+  {
+   "source": "driver",
+   "target": "app",
+   "label": "part of"
+  },
+  {
+   "source": "client",
+   "target": "app",
+   "label": "part of"
+  },
+  {
+   "source": "staff",
+   "target": "app",
+   "label": "part of"
+  },
+  {
+   "source": "l10n",
+   "target": "app",
+   "label": "texts"
+  },
+  {
+   "source": "driver",
+   "target": "offline_queue",
+   "label": "trip actions"
+  },
+  {
+   "source": "offline_queue",
+   "target": "storage",
+   "label": "files first"
+  },
+  {
+   "source": "offline_queue",
+   "target": "postgrest",
+   "label": "statuses, GPS"
+  },
+  {
+   "source": "app",
+   "target": "caddy",
+   "label": "HTTPS"
+  },
+  {
+   "source": "caddy",
+   "target": "postgrest",
+   "label": "api."
+  },
+  {
+   "source": "caddy",
+   "target": "tiles",
+   "label": "tiles."
+  },
+  {
+   "source": "app",
+   "target": "auth",
+   "label": "login"
+  },
+  {
+   "source": "app",
+   "target": "realtime",
+   "label": "live map"
+  },
+  {
+   "source": "postgrest",
+   "target": "postgres",
+   "label": "RPC, views"
+  },
+  {
+   "source": "realtime",
+   "target": "postgres",
+   "label": "changes"
+  },
+  {
+   "source": "auth",
+   "target": "fn_send_sms",
+   "label": "SMS hook"
+  },
+  {
+   "source": "fn_send_sms",
+   "target": "sms",
+   "label": "send"
+  },
+  {
+   "source": "auth",
+   "target": "smtp",
+   "label": "code letters"
+  },
+  {
+   "source": "fn_invite",
+   "target": "auth",
+   "label": "invite"
+  },
+  {
+   "source": "postgres",
+   "target": "fn_push",
+   "label": "pg_net events"
+  },
+  {
+   "source": "fn_push",
+   "target": "fcm",
+   "label": "send"
+  },
+  {
+   "source": "fcm",
+   "target": "app",
+   "label": "push"
+  },
+  {
+   "source": "fn_delete",
+   "target": "auth",
+   "label": "ban, revoke"
+  },
+  {
+   "source": "pgtap",
+   "target": "postgres",
+   "label": "tests"
+  },
+  {
+   "source": "e2e",
+   "target": "postgrest",
+   "label": "scenario"
+  },
+  {
+   "source": "e2e",
+   "target": "app",
+   "label": "UI smoke (web)"
+  },
+  {
+   "source": "backup",
+   "target": "postgres",
+   "label": "dump"
+  },
+  {
+   "source": "backup",
+   "target": "storage",
+   "label": "purge > 12 months"
+  },
+  {
+   "source": "vps",
+   "target": "caddy",
+   "label": "hosts"
+  },
+  {
+   "source": "vps",
+   "target": "postgres",
+   "label": "hosts"
+  },
+  {
+   "source": "github",
+   "target": "ci",
+   "label": "every PR and main"
+  },
+  {
+   "source": "dependabot",
+   "target": "github",
+   "label": "PRs"
+  },
+  {
+   "source": "ci",
+   "target": "vps",
+   "label": "green main → manual deploy"
+  },
+  {
+   "source": "github",
+   "target": "stores",
+   "label": "manual builds"
+  }
+ ]
+}

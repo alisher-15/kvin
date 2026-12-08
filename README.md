@@ -1,6 +1,7 @@
 # Avtovoz — MVP платформы перевозки автомобилей автовозами
 
 Три роли: **водитель** (iOS/Android), **клиент** (iOS/Android/Web), **диспетчер/администратор** (Web + мобильное).
+Как вести разработку (правила, команды, процесс веток и PR): [`CLAUDE.md`](CLAUDE.md) · карта проекта: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)
 ТЗ: [`docs/TZ.md`](docs/TZ.md) · статус и решения: [`docs/STATUS.md`](docs/STATUS.md) · деплой: [`infra/README.md`](infra/README.md) · сторы: [`docs/STORE_RELEASE.md`](docs/STORE_RELEASE.md)
 
 ## Архитектура
