@@ -5,16 +5,10 @@
 // Called with the staff member's JWT (verify_jwt = true). Re-calling it re-sends the code.
 // No external dependencies: plain fetch to Auth (GoTrue) and PostgREST.
 
+import { corsHeaders, jsonResponse } from "../_shared/cors.ts";
+
 const URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-
-const cors = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
-};
-const json = (status: number, body: unknown) =>
-  new Response(JSON.stringify(body), { status, headers: { ...cors, "Content-Type": "application/json" } });
 
 const service = { apikey: SERVICE, Authorization: `Bearer ${SERVICE}`, "Content-Type": "application/json" };
 
@@ -25,7 +19,9 @@ async function rest<T>(path: string): Promise<T[]> {
 }
 
 Deno.serve(async (req) => {
-  if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
+  // CORS: only the web app's origin when ALLOWED_ORIGINS is set (review S-9)
+  const json = (status: number, body: unknown) => jsonResponse(req, status, body);
+  if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders(req) });
   try {
     // 1. Who is calling? Must be an active dispatcher/admin.
     const authHeader = req.headers.get("Authorization") ?? "";
@@ -40,8 +36,10 @@ Deno.serve(async (req) => {
     // 2. Is this e-mail invited (or an existing client/staff account to re-send the code)?
     const { email: raw } = await req.json().catch(() => ({}));
     const email = String(raw ?? "").trim().toLowerCase();
-    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return json(400, { error: "INVALID_EMAIL" });
-    const enc = encodeURIComponent(email);
+    // no LIKE wildcards (* % \\) in the address; "_" is valid in e-mails and is escaped (review S-12):
+    // a crafted address must not match someone else's invitation
+    if (!/^[^@\s*%\\]+@[^@\s*%\\]+\.[^@\s*%\\]+$/.test(email)) return json(400, { error: "INVALID_EMAIL" });
+    const enc = encodeURIComponent(email.replace(/_/g, "\\_"));
     const [invitation] = await rest<{ role: string; client_id: string | null }>(
       `invitations?email=ilike.${enc}&accepted_at=is.null&select=role,client_id&limit=1`,
     );
