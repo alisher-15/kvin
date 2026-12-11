@@ -9,6 +9,7 @@
 import { createClient } from '@supabase/supabase-js';
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
+import { driverLogin } from './driver_login.mjs';
 
 const URL = process.env.SUPABASE_URL ?? 'http://127.0.0.1:54321';
 const KEY = process.env.SUPABASE_ANON_KEY ?? 'sb_publishable_ACJWlzQHlZjBrEguHvfOxg_3BJgxAaH';
@@ -32,12 +33,7 @@ async function loginEmail(email, password = 'Demo12345') {
   c.uid = must(await c.auth.signInWithPassword({ email, password }), `login ${email}`).user.id;
   return c;
 }
-async function loginPhone(phone) {
-  const c = createClient(URL, KEY, opts);
-  must(await c.auth.signInWithOtp({ phone: `+${phone}` }), `otp ${phone}`);
-  c.uid = must(await c.auth.verifyOtp({ phone: `+${phone}`, token: '123456', type: 'sms' }), `verify ${phone}`).user.id;
-  return c;
-}
+let loginPhone; // set in main: drivers get accounts from the dispatcher (e2e/driver_login.mjs)
 async function codeFromMail(to) {
   for (let i = 0; i < 30; i++) {
     const list = await (await fetch(`${MAILPIT}/api/v1/search?query=${encodeURIComponent('to:' + to)}`)).json();
@@ -89,6 +85,7 @@ async function main() {
   log('Staff and clients');
   const admin = await loginEmail('admin@avtovoz.demo');
   const disp = await loginEmail('dispatcher@avtovoz.demo');
+  loginPhone = driverLogin(URL, KEY, disp);
   const client = await loginEmail('client@avtovoz.demo');
   must(await disp.from('clients').update({ company_name: 'ТОО «Демо Импорт»', contact_name: 'Айгерим Касымова', phone: '77010000003' })
     .eq('email', 'client@avtovoz.demo'), 'client name');

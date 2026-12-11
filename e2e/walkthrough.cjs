@@ -133,8 +133,8 @@ async function loginDriver(page, phone, { first = true } = {}) {
   await tapRole(page, 'tab', /Водитель/, 900);
   // The field starts with "+7": type the remaining 10 digits like a real user.
   await typeSlow(page, page.getByRole('textbox', { name: /Номер телефона/ }), phone.slice(1));
-  await tapRole(page, 'button', /Получить код/, 1500);
-  await typeSlow(page, page.getByRole('textbox', { name: /Код из SMS/ }), '123456');
+  // Password from the dispatcher (demo: Demo12345, see e2e/driver_login.mjs).
+  await typeSlow(page, page.getByRole('textbox', { name: /Пароль/ }), 'Demo12345');
   await tapRole(page, 'button', /^Войти$/, 3500);
 }
 

@@ -6,12 +6,12 @@
 // Usage: npx supabase start && node e2e/scenario.mjs && node e2e/showcase.mjs   (local stack only)
 import { createClient } from '@supabase/supabase-js';
 import { readFileSync } from 'node:fs';
+import { driverLogin } from './driver_login.mjs';
 
 const URL = process.env.SUPABASE_URL ?? 'http://127.0.0.1:54321';
 const KEY = process.env.SUPABASE_ANON_KEY ?? 'sb_publishable_ACJWlzQHlZjBrEguHvfOxg_3BJgxAaH';
 const SERVICE = process.env.SUPABASE_SERVICE_ROLE_KEY ??
   'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImV4cCI6MTk4MzgxMjk5Nn0.EGIM96RAZx35lJzdJsyH-qQwv8Hdp7fsn3W0YpN81IU';
-const TEST_OTP = new Set(['77000000011', '77000000012', '77000000013']);
 const asset = (n) => readFileSync(new globalThis.URL(`./showcase-assets/${n}`, import.meta.url));
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const service = createClient(URL, SERVICE, { auth: { persistSession: false } });
@@ -28,20 +28,7 @@ async function loginEmail(email) {
   return c;
 }
 
-/** SMS login; for non-test numbers the dev hook stores the code in public.dev_sms_outbox. */
-async function loginPhone(phone) {
-  const c = fresh();
-  must(await c.auth.signInWithOtp({ phone: `+${phone}` }), `otp ${phone}`);
-  let code = '123456';
-  if (!TEST_OTP.has(phone)) {
-    await sleep(300);
-    const rows = must(await service.from('dev_sms_outbox').select('otp').eq('phone', phone).order('id', { ascending: false }).limit(1), 'outbox');
-    code = rows[0].otp;
-  }
-  const s = must(await c.auth.verifyOtp({ phone: `+${phone}`, token: code, type: 'sms' }), `verify ${phone}`);
-  c.uid = s.user.id;
-  return c;
-}
+let loginPhone; // set in main: drivers get accounts from the dispatcher (e2e/driver_login.mjs)
 
 const docFiles = { id_card: 'id_card.jpg', driving_license: 'license.jpg', tractor_registration: 'tractor.jpg',
   trailer_registration: 'trailer.jpg', owner_documents: 'owner.jpg', international_permit: 'permit.jpg' };
@@ -110,6 +97,7 @@ const KHORGOS_TASHKENT = [[44.21, 80.40], [43.90, 79.20], [43.62, 78.10], [43.24
 
 async function main() {
   const disp = await loginEmail('dispatcher@avtovoz.demo');
+  loginPhone = driverLogin(URL, KEY, disp);
   const client = must(await disp.from('clients').select('id').eq('email', 'client@avtovoz.demo').single(), 'client');
   const models = [['Chery', 'Tiggo 7 Pro'], ['Haval', 'Jolion'], ['Geely', 'Monjaro'], ['Changan', 'UNI-K'], ['JAC', 'JS4'], ['Exeed', 'TXL']];
 
