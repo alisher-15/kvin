@@ -17,6 +17,36 @@ final staffClientsProvider = FutureProvider.autoDispose<List<Json>>((ref) async 
   return rows(await sb.from('clients').select().order('company_name'));
 });
 
+/// Dispatchers and admins who can be a client's or an order's manager.
+final managersProvider = FutureProvider.autoDispose<List<Json>>((ref) async => rows(await rpc('staff_managers')));
+
+/// Picks the client's manager: new orders of this client get them by default,
+/// and the driver calls them once the deposit is confirmed.
+Future<void> pickClientManager(BuildContext context, WidgetRef ref, Json client) async {
+  final l = context.l;
+  final managers = await ref.read(managersProvider.future);
+  if (!context.mounted) return;
+  final picked = await showDialog<({String? id})>(
+    context: context,
+    builder: (c) => SimpleDialog(
+      title: Text('${l.manager} · ${client['company_name']}'),
+      children: [
+        SimpleDialogOption(onPressed: () => Navigator.pop(c, (id: null)), child: Text(l.managerNone)),
+        for (final m in managers)
+          SimpleDialogOption(
+            onPressed: () => Navigator.pop(c, (id: m['id'] as String)),
+            child: Text('${m['full_name'] ?? ''}${m['phone'] == null ? '' : ' · ${fmtPhone(m['phone'] as String?)}'}'),
+          ),
+      ],
+    ),
+  );
+  if (picked == null || !context.mounted) return;
+  await runAction(context, () async {
+    await sb.from('clients').update({'manager_id': picked.id}).eq('id', client['id'] as String);
+  }, success: l.saved);
+  ref.invalidate(staffClientsProvider);
+}
+
 /// A-3: clients are created by the dispatcher; the contact signs in by phone (SMS).
 class StaffClientsScreen extends ConsumerWidget {
   const StaffClientsScreen({super.key});
@@ -45,6 +75,9 @@ class StaffClientsScreen extends ConsumerWidget {
                   separatorBuilder: (_, _) => const Divider(height: 1),
                   itemBuilder: (c, i) {
                     final cl = list[i];
+                    final manager = (ref.watch(managersProvider).value ?? const <Json>[])
+                        .where((m) => m['id'] == cl['manager_id'])
+                        .firstOrNull;
                     return RowTile(
                       leading: Monogram(initials(cl['company_name'] as String?)),
                       title: Text(cl['company_name'] as String),
@@ -53,8 +86,14 @@ class StaffClientsScreen extends ConsumerWidget {
                         if (cl['email'] != null) cl['email'],
                         if (cl['phone'] != null) fmtPhone(cl['phone'] as String?),
                         (cl['language'] as String).toUpperCase(),
+                        '${l.manager}: ${manager?['full_name'] ?? l.managerNone}',
                       ].join(' · ')),
                       trailing: Wrap(children: [
+                        IconButton(
+                          tooltip: l.manager,
+                          icon: const Icon(Icons.support_agent),
+                          onPressed: () => pickClientManager(context, ref, cl),
+                        ),
                         if (cl['email'] != null)
                           IconButton(
                             tooltip: l.sendLoginCode,

@@ -56,6 +56,8 @@ class _SettingsTabState extends ConsumerState<_SettingsTab> {
   final _c = <String, TextEditingController>{};
   bool _init = false;
   bool _prices = true;
+  bool _firstCome = true;
+  bool _loadingLock = false;
 
   static const _numeric = ['deposit_default', 'free_cancel_hours', 'hold_minutes', 'reserve_offer_hours', 'video_retention_months',
     'waybill_photos_max'];
@@ -82,6 +84,8 @@ class _SettingsTabState extends ConsumerState<_SettingsTab> {
           }
           c('dispatcher_phone').text = '${s['dispatcher_phone'] ?? ''}';
           _prices = s['prices_enabled'] != false;
+          _firstCome = isFirstCome(s);
+          _loadingLock = s['loading_time_lock'] == true;
           final pay = (s['payment_details'] as Map?) ?? const {};
           for (final lang in ['ru', 'kk', 'en', 'fa']) {
             c('pay_$lang').text = '${pay[lang] ?? ''}';
@@ -99,6 +103,26 @@ class _SettingsTabState extends ConsumerState<_SettingsTab> {
                 subtitle: Text(l.pricesEnabledHint),
                 value: _prices,
                 onChanged: (v) => setState(() => _prices = v),
+              ),
+            ),
+            const SizedBox(height: 12),
+            // The customer's scenario (Dec 2026): the first driver to take an order carries it.
+            Card(
+              child: SwitchListTile(
+                secondary: const Icon(Icons.bolt),
+                title: Text(l.orderMode),
+                subtitle: Text(_firstCome ? l.orderModeFirstCome : l.orderModeQueue),
+                value: _firstCome,
+                onChanged: (v) => setState(() => _firstCome = v),
+              ),
+            ),
+            const SizedBox(height: 12),
+            Card(
+              child: SwitchListTile(
+                secondary: const Icon(Icons.schedule),
+                title: Text(l.loadingTimeLock),
+                value: _loadingLock,
+                onChanged: (v) => setState(() => _loadingLock = v),
               ),
             ),
             const SizedBox(height: 12),
@@ -129,6 +153,8 @@ class _SettingsTabState extends ConsumerState<_SettingsTab> {
                   await runAction(context, () async {
                     final upserts = <Json>[
                       {'key': 'prices_enabled', 'value': _prices},
+                      {'key': 'order_mode', 'value': _firstCome ? 'first_come' : 'queue'},
+                      {'key': 'loading_time_lock', 'value': _loadingLock},
                       for (final k in _numeric)
                         if (num.tryParse(c(k).text.trim()) != null) {'key': k, 'value': num.parse(c(k).text.trim())},
                       {'key': 'dispatcher_phone', 'value': c('dispatcher_phone').text.replaceAll(RegExp(r'\D'), '')},
@@ -573,7 +599,12 @@ class _StaffTab extends ConsumerWidget {
             ListTile(
               leading: Icon(u['invited'] == true ? Icons.mail_outline : Icons.person),
               title: Text(u['full_name'] as String? ?? (u['email'] as String? ?? '')),
-              subtitle: Text('${u['email'] ?? fmtPhone(u['phone'] as String?)} · ${roleLabel(l, u['role'] as String?)}'),
+              subtitle: Text(<String>[
+                (u['email'] as String?) ?? '',
+                if (u['email'] != null && u['phone'] != null) fmtPhone(u['phone'] as String?),
+                if (u['email'] == null) fmtPhone(u['phone'] as String?),
+                roleLabel(l, u['role'] as String?),
+              ].where((x) => x.isNotEmpty).join(' · ')),
               trailing: u['invited'] == true
                   ? IconButton(
                       tooltip: l.sendLoginCode,
@@ -581,7 +612,21 @@ class _StaffTab extends ConsumerWidget {
                       onPressed: () => runAction(context, () => sendLoginCode(u['email'] as String),
                           success: l.inviteSent(u['email'] as String)),
                     )
-                  : u['status'] == 'blocked'
+                  : Row(mainAxisSize: MainAxisSize.min, children: [
+                      // The manager's number that drivers call after the deposit (first come).
+                      IconButton(
+                        tooltip: l.staffPhone,
+                        icon: const Icon(Icons.phone_outlined),
+                        onPressed: () async {
+                          final phone = await promptText(context, l.staffPhone,
+                              initial: u['phone'] as String?, keyboard: TextInputType.phone, maxLines: 1);
+                          if (phone == null || !context.mounted) return;
+                          await runAction(context, () async => rpc('staff_set_phone', {'p_user': u['id'], 'p_phone': phone}),
+                              success: l.saved);
+                          ref.invalidate(staffUsersProvider);
+                        },
+                      ),
+                      u['status'] == 'blocked'
                       ? TextButton(
                           onPressed: () async {
                             await runAction(context,
@@ -600,6 +645,7 @@ class _StaffTab extends ConsumerWidget {
                             ref.invalidate(staffUsersProvider);
                           },
                         ),
+                    ]),
             ),
         ]),
       ),

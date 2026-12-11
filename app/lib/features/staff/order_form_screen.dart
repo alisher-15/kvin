@@ -12,10 +12,11 @@ import 'staff_shell.dart';
 
 final refDataProvider = FutureProvider.autoDispose<Json>((ref) async {
   final res = await Future.wait([
-    sb.from('clients').select('id, company_name').order('company_name'),
+    sb.from('clients').select('id, company_name, manager_id').order('company_name'),
     sb.from('locations').select().eq('active', true).order('country_code'),
+    rpc('staff_managers'),
   ]);
-  return {'clients': rows(res[0]), 'locations': rows(res[1])};
+  return {'clients': rows(res[0]), 'locations': rows(res[1]), 'managers': rows(res[2])};
 });
 
 /// A-4: create / edit an order (draft). Status changes go through RPC buttons on the order screen.
@@ -30,6 +31,10 @@ class StaffOrderFormScreen extends ConsumerStatefulWidget {
 class _StaffOrderFormScreenState extends ConsumerState<StaffOrderFormScreen> {
   final _form = GlobalKey<FormState>();
   String? _client, _origin, _destination;
+  // The order's manager: the driver calls them after the deposit (first come).
+  // Defaults to the client's manager until picked by hand.
+  String? _manager;
+  bool _managerPicked = false;
   DateTime? _loading;
   final _rate = TextEditingController();
   final _deposit = TextEditingController();
@@ -66,6 +71,8 @@ class _StaffOrderFormScreenState extends ConsumerState<StaffOrderFormScreen> {
     final o = await sb.from('v_orders').select().eq('id', widget.orderId!).single();
     setState(() {
       _client = o['client_id'] as String;
+      _manager = o['manager_id'] as String?;
+      _managerPicked = true;
       _origin = o['origin_id'] as String;
       _destination = o['destination_id'] as String;
       _loading = parseTs(o['loading_at']);
@@ -111,6 +118,7 @@ class _StaffOrderFormScreenState extends ConsumerState<StaffOrderFormScreen> {
     final general = _kind == 'general';
     final data = <String, dynamic>{
       'client_id': _client,
+      'manager_id': _manager,
       'origin_id': _origin,
       'destination_id': _destination,
       if (ref.read(pricesEnabledProvider)) 'rate_per_unit': n(_rate) ?? 0,
@@ -248,6 +256,7 @@ class _StaffOrderFormScreenState extends ConsumerState<StaffOrderFormScreen> {
       data: (d) {
         final clients = d['clients'] as List<Json>;
         final locations = d['locations'] as List<Json>;
+        final managers = d['managers'] as List<Json>;
         DropdownMenuItem<String> locItem(Json loc) => DropdownMenuItem(
               value: loc['id'] as String,
               child: Text('${locName(loc['name'], lang)} (${loc['country_code']})'),
@@ -270,8 +279,33 @@ class _StaffOrderFormScreenState extends ConsumerState<StaffOrderFormScreen> {
                   for (final c in clients)
                     DropdownMenuItem(value: c['id'] as String, child: Text(c['company_name'] as String)),
                 ],
-                onChanged: locked ? null : (v) => setState(() => _client = v),
+                onChanged: locked
+                    ? null
+                    : (v) => setState(() {
+                          _client = v;
+                          if (!_managerPicked) {
+                            _manager = clients.where((c) => c['id'] == v).firstOrNull?['manager_id'] as String?;
+                          }
+                        }),
                 validator: (v) => v == null ? l.required : null,
+              ),
+              const SizedBox(height: 12),
+              DropdownButtonFormField<String?>(
+                key: ValueKey('manager-$_manager'),
+                initialValue: _manager,
+                decoration: InputDecoration(labelText: l.manager),
+                items: [
+                  DropdownMenuItem<String?>(value: null, child: Text(l.managerNone)),
+                  for (final m in managers)
+                    DropdownMenuItem<String?>(
+                      value: m['id'] as String,
+                      child: Text('${m['full_name'] ?? ''}${m['phone'] == null ? '' : ' · ${fmtPhone(m['phone'] as String?)}'}'),
+                    ),
+                ],
+                onChanged: (v) => setState(() {
+                  _manager = v;
+                  _managerPicked = true;
+                }),
               ),
               const SizedBox(height: 12),
               DropdownButtonFormField<String>(

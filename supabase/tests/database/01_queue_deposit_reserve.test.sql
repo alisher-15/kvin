@@ -1,6 +1,9 @@
 -- BR-9..BR-20, BR-23: booking hold, receipt order, reserve, 72h rule, distribution, timers.
 begin;
 select * from no_plan();
+-- Legacy order mode (queue by receipt time, reserve, 72 h rule): still supported via settings.order_mode.
+-- First-come mode (the default since 20261211000100) is tested in 08_first_come.
+select tests.set_setting('order_mode', '"queue"');
 
 -- ---------------------------------------------------------------- fixtures
 create temp table fx (k text primary key, v uuid) on commit drop;

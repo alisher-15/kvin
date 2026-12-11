@@ -6,12 +6,13 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/cargo.dart';
 import '../../core/format.dart';
 import '../../core/labels.dart';
+import '../../core/session.dart';
 import '../../core/supa.dart';
 import '../../core/theme.dart';
 import '../../core/widgets.dart';
 import 'driver_data.dart';
 
-/// D-5 / D-6: order details, book (30-minute hold) or join the reserve.
+/// D-5 / D-6: order details, take the order (first come) or book (30-minute hold) / join the reserve (queue mode).
 class DriverOrderScreen extends ConsumerWidget {
   const DriverOrderScreen({super.key, required this.orderId});
   final String orderId;
@@ -34,6 +35,7 @@ class DriverOrderScreen extends ConsumerWidget {
           final o = orders.where((x) => x['id'] == orderId).firstOrNull;
           if (o == null) return EmptyState(l.errOrderNotOpen);
           final free = asNum(o['free_capacity']) ?? 0;
+          final firstCome = isFirstCome(ref.watch(settingsProvider).value ?? const {});
           final general = isGeneral(o);
           final unit = general ? o['unit'] as String? : 'car';
           final bodies = ref.watch(bodyTypesProvider).value ?? const <Json>[];
@@ -89,8 +91,9 @@ class DriverOrderScreen extends ConsumerWidget {
                   InfoRow(l.cars, '${o['cars_count']}'),
                 InfoRow(l.allowedBodies, bodyNames(bodies, o['body_type_ids'] as List?, lang, l)),
                 InfoRow(l.transit, ((o['transit_countries'] as List?) ?? const []).join(', ').ifEmpty('—')),
-                InfoRow(general ? l.freeQtyLabel : l.freePlacesLabel, free > 0 ? fmtQty(l, free, unit, lang) : l.onlyReserve),
-                InfoRow(l.reserve, '${o['reserve_count']}'),
+                InfoRow(general ? l.freeQtyLabel : l.freePlacesLabel,
+                    free > 0 ? fmtQty(l, free, unit, lang) : (firstCome ? l.orderTaken : l.onlyReserve)),
+                if (!firstCome) InfoRow(l.reserve, '${o['reserve_count']}'),
                 const SizedBox(height: 6),
                 CargoBadges(o),
               ]),
@@ -110,7 +113,7 @@ class DriverOrderScreen extends ConsumerWidget {
   }
 }
 
-Widget _actionBar(BuildContext context, WidgetRef ref, Json o) {
+Widget? _actionBar(BuildContext context, WidgetRef ref, Json o) {
   final l = context.l;
   final free = asNum(o['free_capacity']) ?? 0;
   final myStatus = o['my_booking_status'] as String?;
@@ -121,11 +124,22 @@ Widget _actionBar(BuildContext context, WidgetRef ref, Json o) {
       onPressed: () => context.push('/driver/booking/${o['my_booking_id']}'),
     );
   }
+  final settings = ref.watch(settingsProvider).value ?? const {};
+  final firstCome = isFirstCome(settings);
+  // First come: no reserve. A taken order has no action; the server refuses anyway.
+  if (firstCome && free <= 0) return null;
   return BottomActionBar(
-    label: free > 0 ? l.bookAction : l.joinReserve,
+    label: firstCome ? l.acceptOrder : (free > 0 ? l.bookAction : l.joinReserve),
     icon: free > 0 ? Icons.how_to_reg : Icons.hourglass_top,
     onPressed: () async {
       HapticFeedback.mediumImpact();
+      if (firstCome) {
+        final lang = context.lang;
+        final ok = await confirmDialog(context, l.acceptOrderTitle,
+            text: l.acceptOrderText(fmtMoney(asNum(o['deposit_amount']), lang), '${settings['hold_minutes'] ?? 30}'),
+            okLabel: l.acceptOrder);
+        if (!ok || !context.mounted) return;
+      }
       String? bookingId;
       final ok = await runAction(context, () async {
         bookingId = await rpc(free > 0 ? 'driver_book' : 'driver_join_reserve', {'p_order': o['id']}) as String;

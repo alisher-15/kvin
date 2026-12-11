@@ -1588,4 +1588,76 @@ class LEn extends L {
 
   @override
   String get errOtherTripActive => 'Unload the current trip first';
+
+  @override
+  String get acceptOrder => 'Take the order';
+
+  @override
+  String get acceptOrderTitle => 'Take this order?';
+
+  @override
+  String acceptOrderText(String amount, String minutes) {
+    return 'The order will be held for you. Within $minutes min transfer the $amount deposit and upload the receipt, otherwise the order goes to others. If you refuse after uploading the receipt, the deposit is forfeited.';
+  }
+
+  @override
+  String get orderTaken => 'Another driver has already taken this order';
+
+  @override
+  String get cancelForfeit =>
+      'The deposit will be forfeited: after the receipt is uploaded, refusal is non-refundable. The owner will be notified and the order will go to another driver.';
+
+  @override
+  String get cancelBeforeDeposit =>
+      'No deposit yet, so refusing is free. Other drivers will see the order again.';
+
+  @override
+  String get refuseOrder => 'Refuse the order';
+
+  @override
+  String get managerTitle => 'Your manager';
+
+  @override
+  String get managerHint =>
+      'Call your manager: they will tell you where and when to arrive.';
+
+  @override
+  String get managerAfterDeposit =>
+      'The manager\'s number appears once the deposit is confirmed.';
+
+  @override
+  String get callManager => 'Call the manager';
+
+  @override
+  String get manager => 'Manager';
+
+  @override
+  String get managerNone => 'Not assigned';
+
+  @override
+  String get orderMode => 'Order scenario';
+
+  @override
+  String get orderModeFirstCome => 'First to take it carries it';
+
+  @override
+  String get orderModeQueue => 'Queue by receipts and reserve';
+
+  @override
+  String get loadingTimeLock => 'No taking orders after the loading time';
+
+  @override
+  String get staffPhone => 'Phone for drivers';
+
+  @override
+  String get errManagerNotStaff =>
+      'Only a dispatcher or admin can be a manager';
+
+  @override
+  String get errReserveDisabled =>
+      'The reserve is off: the order goes to whoever takes it first';
+
+  @override
+  String get cancelRefundGranted =>
+      'The deposit will be refunded: the dispatcher allowed refusing without loss.';
 }

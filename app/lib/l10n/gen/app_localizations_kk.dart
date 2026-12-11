@@ -1585,4 +1585,76 @@ class LKk extends L {
 
   @override
   String get errOtherTripActive => 'Алдымен ағымдағы рейсті түсіріңіз';
+
+  @override
+  String get acceptOrder => 'Тапсырысты қабылдау';
+
+  @override
+  String get acceptOrderTitle => 'Тапсырысты қабылдайсыз ба?';
+
+  @override
+  String acceptOrderText(String amount, String minutes) {
+    return 'Тапсырыс сізге бекітіледі. $minutes мин ішінде $amount кепілді аударып, чекті жүктеңіз, әйтпесе тапсырыс басқаларға кетеді. Чекті жүктегеннен кейін бас тартсаңыз, кепіл күйіп кетеді.';
+  }
+
+  @override
+  String get orderTaken => 'Тапсырысты басқа жүргізуші алды';
+
+  @override
+  String get cancelForfeit =>
+      'Кепіл күйеді: чек жүктелгеннен кейін бас тарту қайтарымсыз. Тапсырыс берушіге хабарлама барады, тапсырыс басқа жүргізушіге беріледі.';
+
+  @override
+  String get cancelBeforeDeposit =>
+      'Кепіл әлі енгізілмеген, бас тарту тегін. Тапсырысты басқа жүргізушілер қайта көреді.';
+
+  @override
+  String get refuseOrder => 'Тапсырыстан бас тарту';
+
+  @override
+  String get managerTitle => 'Сіздің менеджеріңіз';
+
+  @override
+  String get managerHint =>
+      'Менеджерге қоңырау шалыңыз: ол қайда және қашан келу керектігін айтады.';
+
+  @override
+  String get managerAfterDeposit =>
+      'Менеджердің нөмірі кепіл расталғаннан кейін көрінеді.';
+
+  @override
+  String get callManager => 'Менеджерге қоңырау шалу';
+
+  @override
+  String get manager => 'Менеджер';
+
+  @override
+  String get managerNone => 'Тағайындалмаған';
+
+  @override
+  String get orderMode => 'Тапсырыс сценарийі';
+
+  @override
+  String get orderModeFirstCome => 'Кім бірінші қабылдаса, сол тасиды';
+
+  @override
+  String get orderModeQueue => 'Чектер бойынша кезек және резерв';
+
+  @override
+  String get loadingTimeLock => 'Тиеу уақытынан кейін тапсырыс алмау';
+
+  @override
+  String get staffPhone => 'Жүргізушілерге арналған телефон';
+
+  @override
+  String get errManagerNotStaff =>
+      'Менеджер тек диспетчер немесе әкімші бола алады';
+
+  @override
+  String get errReserveDisabled =>
+      'Резерв өшірулі: тапсырысты бірінші қабылдаған алады';
+
+  @override
+  String get cancelRefundGranted =>
+      'Кепіл қайтарылады: диспетчер шығынсыз бас тартуға рұқсат берді.';
 }

@@ -489,3 +489,24 @@ errDeductionOnlyDispute,Удержание возможно только при 
 errDeletionBlocked,Сначала закройте рейсы и расчёты,Алдымен рейстер мен есеп айырысуды жабыңыз,Close the trips and settlements first,ابتدا سفرها و تسویه‌ها را ببندید
 errNoDeletionRequest,Нет заявки на удаление,Жою туралы өтінім жоқ,No deletion request,درخواست حذفی وجود ندارد
 errOtherTripActive,Сначала выгрузите текущий рейс,Алдымен ағымдағы рейсті түсіріңіз,Unload the current trip first,ابتدا سفر فعلی را تخلیه کنید
+acceptOrder,Принять заказ,Тапсырысты қабылдау,Take the order,پذیرفتن سفارش
+acceptOrderTitle,Принять заказ?,Тапсырысты қабылдайсыз ба?,Take this order?,این سفارش را می‌پذیرید؟
+acceptOrderText,"Заказ закрепится за вами. В течение {minutes} мин переведите залог {amount} и загрузите чек, иначе заказ уйдёт другим. Если откажетесь после загрузки чека, залог сгорит.","Тапсырыс сізге бекітіледі. {minutes} мин ішінде {amount} кепілді аударып, чекті жүктеңіз, әйтпесе тапсырыс басқаларға кетеді. Чекті жүктегеннен кейін бас тартсаңыз, кепіл күйіп кетеді.","The order will be held for you. Within {minutes} min transfer the {amount} deposit and upload the receipt, otherwise the order goes to others. If you refuse after uploading the receipt, the deposit is forfeited.",سفارش برای شما نگه داشته می‌شود. ظرف {minutes} دقیقه ودیعه {amount} را واریز کنید و رسید را بارگذاری کنید، وگرنه سفارش به دیگران می‌رسد. اگر پس از بارگذاری رسید انصراف دهید، ودیعه سوخت می‌شود.
+orderTaken,Заказ уже взял другой водитель,Тапсырысты басқа жүргізуші алды,Another driver has already taken this order,راننده دیگری این سفارش را گرفته است
+cancelForfeit,"Залог сгорит: после загрузки чека отказ без возврата. Заказчику придёт уведомление, заказ отдадут другому водителю.","Кепіл күйеді: чек жүктелгеннен кейін бас тарту қайтарымсыз. Тапсырыс берушіге хабарлама барады, тапсырыс басқа жүргізушіге беріледі.","The deposit will be forfeited: after the receipt is uploaded, refusal is non-refundable. The owner will be notified and the order will go to another driver.",ودیعه سوخت می‌شود: پس از بارگذاری رسید، انصراف بدون بازپرداخت است. به مالک اطلاع داده می‌شود و سفارش به راننده دیگری داده می‌شود.
+cancelBeforeDeposit,"Залог ещё не внесён, отказ бесплатный. Заказ снова увидят другие водители.","Кепіл әлі енгізілмеген, бас тарту тегін. Тапсырысты басқа жүргізушілер қайта көреді.","No deposit yet, so refusing is free. Other drivers will see the order again.",هنوز ودیعه‌ای پرداخت نشده، انصراف رایگان است. رانندگان دیگر دوباره سفارش را می‌بینند.
+refuseOrder,Отказаться от заказа,Тапсырыстан бас тарту,Refuse the order,انصراف از سفارش
+managerTitle,Ваш менеджер,Сіздің менеджеріңіз,Your manager,مدیر شما
+managerHint,"Позвоните менеджеру: он скажет, куда и когда подъехать.",Менеджерге қоңырау шалыңыз: ол қайда және қашан келу керектігін айтады.,Call your manager: they will tell you where and when to arrive.,با مدیر خود تماس بگیرید: او می‌گوید کجا و چه زمانی بیایید.
+managerAfterDeposit,Номер менеджера появится после подтверждения залога.,Менеджердің нөмірі кепіл расталғаннан кейін көрінеді.,The manager's number appears once the deposit is confirmed.,شماره مدیر پس از تأیید ودیعه نمایش داده می‌شود.
+callManager,Позвонить менеджеру,Менеджерге қоңырау шалу,Call the manager,تماس با مدیر
+manager,Менеджер,Менеджер,Manager,مدیر
+managerNone,Не назначен,Тағайындалмаған,Not assigned,تعیین نشده
+orderMode,Сценарий заказа,Тапсырыс сценарийі,Order scenario,سناریوی سفارش
+orderModeFirstCome,"Кто первый принял, тот и везёт","Кім бірінші қабылдаса, сол тасиды",First to take it carries it,هر که اول بپذیرد، حمل می‌کند
+orderModeQueue,Очередь по чекам и резерв,Чектер бойынша кезек және резерв,Queue by receipts and reserve,صف بر اساس رسید و رزرو
+loadingTimeLock,Не брать заказ после времени погрузки,Тиеу уақытынан кейін тапсырыс алмау,No taking orders after the loading time,پذیرش سفارش پس از زمان بارگیری ممنوع
+staffPhone,Телефон для водителей,Жүргізушілерге арналған телефон,Phone for drivers,تلفن برای رانندگان
+errManagerNotStaff,Менеджером может быть только диспетчер или админ,Менеджер тек диспетчер немесе әкімші бола алады,Only a dispatcher or admin can be a manager,فقط اپراتور یا مدیر سیستم می‌تواند مدیر باشد
+errReserveDisabled,"Резерв выключен: заказ берёт тот, кто первым примет",Резерв өшірулі: тапсырысты бірінші қабылдаған алады,The reserve is off: the order goes to whoever takes it first,رزرو غیرفعال است: سفارش به اولین پذیرنده می‌رسد
+cancelRefundGranted,Залог вернётся: диспетчер разрешил отказ без потерь.,Кепіл қайтарылады: диспетчер шығынсыз бас тартуға рұқсат берді.,The deposit will be refunded: the dispatcher allowed refusing without loss.,ودیعه بازگردانده می‌شود: اپراتور انصراف بدون ضرر را مجاز کرده است.

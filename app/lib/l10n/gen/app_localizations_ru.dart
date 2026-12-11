@@ -1583,4 +1583,76 @@ class LRu extends L {
 
   @override
   String get errOtherTripActive => 'Сначала выгрузите текущий рейс';
+
+  @override
+  String get acceptOrder => 'Принять заказ';
+
+  @override
+  String get acceptOrderTitle => 'Принять заказ?';
+
+  @override
+  String acceptOrderText(String amount, String minutes) {
+    return 'Заказ закрепится за вами. В течение $minutes мин переведите залог $amount и загрузите чек, иначе заказ уйдёт другим. Если откажетесь после загрузки чека, залог сгорит.';
+  }
+
+  @override
+  String get orderTaken => 'Заказ уже взял другой водитель';
+
+  @override
+  String get cancelForfeit =>
+      'Залог сгорит: после загрузки чека отказ без возврата. Заказчику придёт уведомление, заказ отдадут другому водителю.';
+
+  @override
+  String get cancelBeforeDeposit =>
+      'Залог ещё не внесён, отказ бесплатный. Заказ снова увидят другие водители.';
+
+  @override
+  String get refuseOrder => 'Отказаться от заказа';
+
+  @override
+  String get managerTitle => 'Ваш менеджер';
+
+  @override
+  String get managerHint =>
+      'Позвоните менеджеру: он скажет, куда и когда подъехать.';
+
+  @override
+  String get managerAfterDeposit =>
+      'Номер менеджера появится после подтверждения залога.';
+
+  @override
+  String get callManager => 'Позвонить менеджеру';
+
+  @override
+  String get manager => 'Менеджер';
+
+  @override
+  String get managerNone => 'Не назначен';
+
+  @override
+  String get orderMode => 'Сценарий заказа';
+
+  @override
+  String get orderModeFirstCome => 'Кто первый принял, тот и везёт';
+
+  @override
+  String get orderModeQueue => 'Очередь по чекам и резерв';
+
+  @override
+  String get loadingTimeLock => 'Не брать заказ после времени погрузки';
+
+  @override
+  String get staffPhone => 'Телефон для водителей';
+
+  @override
+  String get errManagerNotStaff =>
+      'Менеджером может быть только диспетчер или админ';
+
+  @override
+  String get errReserveDisabled =>
+      'Резерв выключен: заказ берёт тот, кто первым примет';
+
+  @override
+  String get cancelRefundGranted =>
+      'Залог вернётся: диспетчер разрешил отказ без потерь.';
 }

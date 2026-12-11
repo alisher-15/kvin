@@ -72,6 +72,10 @@ final settingsProvider = FutureProvider<Map<String, dynamic>>((ref) async {
   return {for (final r in data) r['key'] as String: r['value']};
 });
 
+/// New order scenario (setting `order_mode`): the first driver to take an order
+/// carries it; no reserve. `queue` is the old scenario (queue by receipts + reserve).
+bool isFirstCome(Map<String, dynamic> settings) => settings['order_mode'] != 'queue';
+
 /// Unread notifications counter (Realtime stream of own notifications).
 final notificationsStreamProvider = StreamProvider<List<Json>>((ref) {
   final session = ref.watch(sessionProvider);

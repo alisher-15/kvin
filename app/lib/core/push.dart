@@ -15,8 +15,11 @@ import 'supa.dart';
 abstract final class Push {
   static bool _started = false;
   static StreamSubscription<String>? _refresh;
+  static StreamSubscription<RemoteMessage>? _opened;
 
-  static Future<void> register() async {
+  /// [onOpen] gets the push data when the user taps a notification (app in the
+  /// background, or started by the tap), so the app can open the order or trip.
+  static Future<void> register({void Function(Map<String, dynamic> data)? onOpen}) async {
     if (kIsWeb || _started) return;
     _started = true;
     try {
@@ -26,6 +29,11 @@ abstract final class Push {
       // FCM v17 API: tokens (initial and refreshed) arrive on onRegistered after register().
       _refresh = fm.onRegistered.listen(_save);
       await fm.register();
+      if (onOpen != null) {
+        _opened = FirebaseMessaging.onMessageOpenedApp.listen((m) => onOpen(m.data));
+        final initial = await fm.getInitialMessage();
+        if (initial != null) onOpen(initial.data);
+      }
     } catch (e) {
       _started = false;
       debugPrint('Push disabled: $e');
@@ -34,7 +42,9 @@ abstract final class Push {
 
   static Future<void> unregister() async {
     await _refresh?.cancel();
+    await _opened?.cancel();
     _refresh = null;
+    _opened = null;
     _started = false;
   }
 

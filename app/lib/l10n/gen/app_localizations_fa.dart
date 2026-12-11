@@ -1582,4 +1582,76 @@ class LFa extends L {
 
   @override
   String get errOtherTripActive => 'ابتدا سفر فعلی را تخلیه کنید';
+
+  @override
+  String get acceptOrder => 'پذیرفتن سفارش';
+
+  @override
+  String get acceptOrderTitle => 'این سفارش را می‌پذیرید؟';
+
+  @override
+  String acceptOrderText(String amount, String minutes) {
+    return 'سفارش برای شما نگه داشته می‌شود. ظرف $minutes دقیقه ودیعه $amount را واریز کنید و رسید را بارگذاری کنید، وگرنه سفارش به دیگران می‌رسد. اگر پس از بارگذاری رسید انصراف دهید، ودیعه سوخت می‌شود.';
+  }
+
+  @override
+  String get orderTaken => 'راننده دیگری این سفارش را گرفته است';
+
+  @override
+  String get cancelForfeit =>
+      'ودیعه سوخت می‌شود: پس از بارگذاری رسید، انصراف بدون بازپرداخت است. به مالک اطلاع داده می‌شود و سفارش به راننده دیگری داده می‌شود.';
+
+  @override
+  String get cancelBeforeDeposit =>
+      'هنوز ودیعه‌ای پرداخت نشده، انصراف رایگان است. رانندگان دیگر دوباره سفارش را می‌بینند.';
+
+  @override
+  String get refuseOrder => 'انصراف از سفارش';
+
+  @override
+  String get managerTitle => 'مدیر شما';
+
+  @override
+  String get managerHint =>
+      'با مدیر خود تماس بگیرید: او می‌گوید کجا و چه زمانی بیایید.';
+
+  @override
+  String get managerAfterDeposit =>
+      'شماره مدیر پس از تأیید ودیعه نمایش داده می‌شود.';
+
+  @override
+  String get callManager => 'تماس با مدیر';
+
+  @override
+  String get manager => 'مدیر';
+
+  @override
+  String get managerNone => 'تعیین نشده';
+
+  @override
+  String get orderMode => 'سناریوی سفارش';
+
+  @override
+  String get orderModeFirstCome => 'هر که اول بپذیرد، حمل می‌کند';
+
+  @override
+  String get orderModeQueue => 'صف بر اساس رسید و رزرو';
+
+  @override
+  String get loadingTimeLock => 'پذیرش سفارش پس از زمان بارگیری ممنوع';
+
+  @override
+  String get staffPhone => 'تلفن برای رانندگان';
+
+  @override
+  String get errManagerNotStaff =>
+      'فقط اپراتور یا مدیر سیستم می‌تواند مدیر باشد';
+
+  @override
+  String get errReserveDisabled =>
+      'رزرو غیرفعال است: سفارش به اولین پذیرنده می‌رسد';
+
+  @override
+  String get cancelRefundGranted =>
+      'ودیعه بازگردانده می‌شود: اپراتور انصراف بدون ضرر را مجاز کرده است.';
 }

@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:material_ui/material_ui.dart' show GlobalMaterialLocalizations;
 import 'package:intl/intl.dart' as intl;
 
 import 'app_localizations_en.dart';
@@ -79,8 +79,7 @@ abstract class L {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
-  /// and GlobalWidgetsLocalizations.delegate.
+  /// GlobalMaterialLocalizations.delegates.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -88,9 +87,7 @@ abstract class L {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
         delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
+        ...GlobalMaterialLocalizations.delegates,
       ];
 
   /// A list of this localizations delegate's supported locales.
@@ -3040,6 +3037,132 @@ abstract class L {
   /// In ru, this message translates to:
   /// **'Сначала выгрузите текущий рейс'**
   String get errOtherTripActive;
+
+  /// No description provided for @acceptOrder.
+  ///
+  /// In ru, this message translates to:
+  /// **'Принять заказ'**
+  String get acceptOrder;
+
+  /// No description provided for @acceptOrderTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Принять заказ?'**
+  String get acceptOrderTitle;
+
+  /// No description provided for @acceptOrderText.
+  ///
+  /// In ru, this message translates to:
+  /// **'Заказ закрепится за вами. В течение {minutes} мин переведите залог {amount} и загрузите чек, иначе заказ уйдёт другим. Если откажетесь после загрузки чека, залог сгорит.'**
+  String acceptOrderText(String amount, String minutes);
+
+  /// No description provided for @orderTaken.
+  ///
+  /// In ru, this message translates to:
+  /// **'Заказ уже взял другой водитель'**
+  String get orderTaken;
+
+  /// No description provided for @cancelForfeit.
+  ///
+  /// In ru, this message translates to:
+  /// **'Залог сгорит: после загрузки чека отказ без возврата. Заказчику придёт уведомление, заказ отдадут другому водителю.'**
+  String get cancelForfeit;
+
+  /// No description provided for @cancelBeforeDeposit.
+  ///
+  /// In ru, this message translates to:
+  /// **'Залог ещё не внесён, отказ бесплатный. Заказ снова увидят другие водители.'**
+  String get cancelBeforeDeposit;
+
+  /// No description provided for @refuseOrder.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отказаться от заказа'**
+  String get refuseOrder;
+
+  /// No description provided for @managerTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ваш менеджер'**
+  String get managerTitle;
+
+  /// No description provided for @managerHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Позвоните менеджеру: он скажет, куда и когда подъехать.'**
+  String get managerHint;
+
+  /// No description provided for @managerAfterDeposit.
+  ///
+  /// In ru, this message translates to:
+  /// **'Номер менеджера появится после подтверждения залога.'**
+  String get managerAfterDeposit;
+
+  /// No description provided for @callManager.
+  ///
+  /// In ru, this message translates to:
+  /// **'Позвонить менеджеру'**
+  String get callManager;
+
+  /// No description provided for @manager.
+  ///
+  /// In ru, this message translates to:
+  /// **'Менеджер'**
+  String get manager;
+
+  /// No description provided for @managerNone.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не назначен'**
+  String get managerNone;
+
+  /// No description provided for @orderMode.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сценарий заказа'**
+  String get orderMode;
+
+  /// No description provided for @orderModeFirstCome.
+  ///
+  /// In ru, this message translates to:
+  /// **'Кто первый принял, тот и везёт'**
+  String get orderModeFirstCome;
+
+  /// No description provided for @orderModeQueue.
+  ///
+  /// In ru, this message translates to:
+  /// **'Очередь по чекам и резерв'**
+  String get orderModeQueue;
+
+  /// No description provided for @loadingTimeLock.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не брать заказ после времени погрузки'**
+  String get loadingTimeLock;
+
+  /// No description provided for @staffPhone.
+  ///
+  /// In ru, this message translates to:
+  /// **'Телефон для водителей'**
+  String get staffPhone;
+
+  /// No description provided for @errManagerNotStaff.
+  ///
+  /// In ru, this message translates to:
+  /// **'Менеджером может быть только диспетчер или админ'**
+  String get errManagerNotStaff;
+
+  /// No description provided for @errReserveDisabled.
+  ///
+  /// In ru, this message translates to:
+  /// **'Резерв выключен: заказ берёт тот, кто первым примет'**
+  String get errReserveDisabled;
+
+  /// No description provided for @cancelRefundGranted.
+  ///
+  /// In ru, this message translates to:
+  /// **'Залог вернётся: диспетчер разрешил отказ без потерь.'**
+  String get cancelRefundGranted;
 }
 
 class _LDelegate extends LocalizationsDelegate<L> {

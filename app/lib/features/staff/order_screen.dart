@@ -120,6 +120,7 @@ class _Header extends ConsumerWidget {
           const SizedBox(height: 6),
           Wrap(spacing: 18, runSpacing: 4, children: [
             Text('${l.client}: ${o['client_name'] ?? ''}'),
+            Text('${l.manager}: ${o['manager_name'] ?? l.managerNone}'),
             Text('${l.loadingAt}: ${fmtDateTime(parseTs(o['loading_at']), lang)}'),
             Text(cargoLine(l, o, lang), style: const TextStyle(fontWeight: FontWeight.w600)),
             if (prices)

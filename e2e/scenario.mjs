@@ -135,6 +135,50 @@ async function main() {
   const loc = must(await disp.from('locations').select('id, name'), 'locations');
   const byEn = (n) => loc.find((l) => l.name.en === n).id;
   const clientRow = must(await disp.from('clients').select('id').eq('email', 'client@avtovoz.demo').single(), 'client');
+
+  console.log('First come (Dec 2026): the first driver to take an order carries it; refusal after the deposit forfeits it');
+  must(await admin.from('settings').update({ value: 'first_come' }).eq('key', 'order_mode'), 'first come on');
+  const me = must(await disp.from('profiles').select('id').eq('id', disp.uid).single(), 'me');
+  must(await disp.rpc('staff_set_phone', { p_user: me.id, p_phone: '+7 701 555 44 33' }), 'manager phone');
+  must(await disp.from('clients').update({ manager_id: disp.uid }).eq('id', clientRow.id), 'client manager');
+  const fcOrder = must(await disp.from('orders').insert({
+    client_id: clientRow.id, origin_id: byEn('Khorgos'), destination_id: byEn('Mashhad'),
+    loading_at: new Date(Date.now() + 3 * 864e5).toISOString(), rate_per_unit: 40000,
+  }).select('id').single(), 'fc order');
+  const fcView = must(await disp.from('v_orders').select('manager_id').eq('id', fcOrder.id).single(), 'fc view');
+  check(fcView.manager_id === disp.uid, "the order gets the client's manager");
+  must(await disp.rpc('staff_import_cars', { p_order: fcOrder.id, p_cars: [
+    { vin: 'LVVDB21B100000001', make: 'Chery', model: 'Tiggo 4', year: 2025 },
+    { vin: 'LVVDB21B100000002', make: 'Chery', model: 'Tiggo 4', year: 2025 },
+  ] }), 'fc cars');
+  must(await disp.rpc('staff_publish_order', { p_order: fcOrder.id }), 'fc publish');
+  const fcTypes = async (c) => must(await c.from('notifications').select('type, params'), 'notifs')
+    .filter((n) => n.params?.order_id === fcOrder.id).map((n) => n.type);
+  check((await fcTypes(d1)).includes('order_published') && (await fcTypes(d2)).includes('order_published'),
+    'every suitable free driver gets a push about the new order');
+  const fb1 = must(await d1.rpc('driver_book', { p_order: fcOrder.id }), 'd1 takes');
+  await expectError(d2.rpc('driver_book', { p_order: fcOrder.id }), 'NO_CAPACITY', 'the second driver is too late');
+  await expectError(d2.rpc('driver_join_reserve', { p_order: fcOrder.id }), 'RESERVE_DISABLED', 'no reserve in first come');
+  check(!must(await d2.rpc('orders_feed'), 'feed').some((o) => o.id === fcOrder.id), 'a taken order leaves the feed of others');
+  let my = must(await d1.rpc('driver_my_bookings'), 'my').find((b) => b.id === fb1);
+  check(my.first_come === true && my.manager_phone === null, "manager's number is hidden before the deposit is confirmed");
+  const fcPath = `${d1.uid}/${fb1}/kaspi.jpg`;
+  must(await d1.storage.from('receipts').upload(fcPath, JPEG, { contentType: 'image/jpeg', upsert: true }), 'fc receipt upload');
+  must(await d1.rpc('driver_submit_receipt', { p_booking: fb1, p_path: fcPath }), 'fc receipt');
+  must(await disp.rpc('staff_review_receipt', { p_booking: fb1, p_approve: true }), 'fc confirm');
+  my = must(await d1.rpc('driver_my_bookings'), 'my').find((b) => b.id === fb1);
+  check(my.manager_phone === '77015554433', "after the deposit the driver sees the manager's number");
+  const fcPreview = must(await d1.rpc('driver_cancel_preview', { p_booking: fb1 }), 'preview');
+  check(fcPreview.first_come === true && fcPreview.refundable === false, 'refusing after the deposit: the deposit will not be returned');
+  must(await d1.rpc('driver_cancel_booking', { p_booking: fb1 }), 'd1 refuses');
+  const fcDep = must(await disp.from('deposits').select('status').eq('booking_id', fb1).single(), 'fc deposit');
+  check(fcDep.status === 'forfeited', 'the deposit is forfeited');
+  check((await fcTypes(admin)).includes('driver_refused'), 'the owner gets a push that the driver refused');
+  check((await fcTypes(d2)).includes('order_reopened'), 'the order is published again for the other drivers');
+  check(must(await d2.rpc('orders_feed'), 'feed').some((o) => o.id === fcOrder.id && o.free_capacity === 2), 'the order is back in the feed');
+  must(await disp.rpc('staff_cancel_order', { p_order: fcOrder.id, p_reason: 'E2E first come' }), 'fc cancel');
+  // The rest of this file is the TZ section 5 scenario: queue by receipts and the reserve.
+  must(await admin.from('settings').update({ value: 'queue' }).eq('key', 'order_mode'), 'queue mode');
   const order = must(await disp.from('orders').insert({
     client_id: clientRow.id, origin_id: byEn('Khorgos'), destination_id: byEn('Tehran'), transit_countries: ['UZ', 'TM'],
     loading_at: new Date(Date.now() + 5 * 864e5).toISOString(), rate_per_unit: 50000, notes: 'E2E demo order',
@@ -386,6 +430,7 @@ async function main() {
   const tnBook = must(await tn1.rpc('driver_my_bookings'), 'my').find((b) => b.trip_id === ct1.id);
   check(tnBook.payout_status === 'paid' && !!tnBook.payout_settled_at && tnBook.rate === null, 'driver sees "Settled" without an amount');
   must(await admin.from('settings').update({ value: true }).eq('key', 'prices_enabled'), 'prices back on');
+  must(await admin.from('settings').update({ value: 'first_come' }).eq('key', 'order_mode'), 'first come back on');
 
   console.log(`\n${passed} passed, ${failures.length} failed`);
   if (failures.length) { console.log(failures.map((f) => ` - ${f}`).join('\n')); process.exit(1); }

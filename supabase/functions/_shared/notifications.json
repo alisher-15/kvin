@@ -56,19 +56,19 @@
   "order_published": {
     "ru": [
       "Новый заказ №{order_number}",
-      "{origin} → {destination}, погрузка {loading_at}"
+      "{origin} → {destination}, погрузка {loading_at}. Кто первый примет, тот и везёт"
     ],
     "kk": [
       "Жаңа тапсырыс №{order_number}",
-      "{origin} → {destination}, тиеу {loading_at}"
+      "{origin} → {destination}, тиеу {loading_at}. Кім бірінші қабылдаса, сол алады"
     ],
     "en": [
       "New order #{order_number}",
-      "{origin} → {destination}, loading {loading_at}"
+      "{origin} → {destination}, loading {loading_at}. First to accept takes it"
     ],
     "fa": [
       "سفارش جدید شماره {order_number}",
-      "{origin} ← {destination}، بارگیری {loading_at}"
+      "{origin} → {destination}، بارگیری {loading_at}. هر کس زودتر بپذیرد، می‌برد"
     ]
   },
   "booking_confirmed": {
@@ -555,6 +555,42 @@
     "fa": [
       "درخواست حذف حساب",
       "{name}: ورود مسدود شد؛ تسویه کنید و ناشناس‌سازی کنید"
+    ]
+  },
+  "order_reopened": {
+    "ru": [
+      "Заказ №{order_number} снова свободен",
+      "{origin} → {destination}, погрузка {loading_at}. Кто первый примет, тот и везёт"
+    ],
+    "kk": [
+      "№{order_number} тапсырыс қайта бос",
+      "{origin} → {destination}, тиеу {loading_at}. Кім бірінші қабылдаса, сол алады"
+    ],
+    "en": [
+      "Order #{order_number} is open again",
+      "{origin} → {destination}, loading {loading_at}. First to accept takes it"
+    ],
+    "fa": [
+      "سفارش №{order_number} دوباره آزاد است",
+      "{origin} → {destination}، بارگیری {loading_at}. هر کس زودتر بپذیرد، می‌برد"
+    ]
+  },
+  "driver_refused": {
+    "ru": [
+      "Водитель отказался от заказа №{order_number}",
+      "{driver_name} отказался после оплаты залога. Место снова отправлено водителям"
+    ],
+    "kk": [
+      "Жүргізуші №{order_number} тапсырыстан бас тартты",
+      "{driver_name} кепілді төлегеннен кейін бас тартты. Орын жүргізушілерге қайта жіберілді"
+    ],
+    "en": [
+      "Driver refused order #{order_number}",
+      "{driver_name} refused after paying the deposit. The place was sent to drivers again"
+    ],
+    "fa": [
+      "راننده سفارش №{order_number} را لغو کرد",
+      "{driver_name} پس از پرداخت ودیعه انصراف داد. جای خالی دوباره برای رانندگان ارسال شد"
     ]
   }
 }

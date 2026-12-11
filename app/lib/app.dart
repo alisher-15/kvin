@@ -16,8 +16,13 @@ class AvtovozApp extends ConsumerWidget {
     final locale = ref.watch(localeProvider);
     // Register the device for push once a profile is loaded; forget it on sign-out.
     ref.listen(profileProvider, (_, next) {
-      if (next.value != null) {
-        Push.register();
+      final profile = next.value;
+      if (profile != null) {
+        // A tap on a push opens what it is about (a new order for the driver who can take it first).
+        Push.register(onOpen: (data) {
+          final target = notificationTarget(profile.role, data);
+          if (target != null) router.push(target);
+        });
       } else if (!next.isLoading) {
         Push.unregister();
       }

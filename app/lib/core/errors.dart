@@ -133,6 +133,10 @@ String codeText(L l, String code) {
       return l.errNotGeneralOrder;
     case 'DEDUCTION_TOO_LARGE':
       return l.errDeductionTooLarge;
+    case 'MANAGER_NOT_STAFF':
+      return l.errManagerNotStaff;
+    case 'RESERVE_DISABLED':
+      return l.errReserveDisabled;
     case 'DEDUCTION_ONLY_DISPUTE':
       return l.errDeductionOnlyDispute;
     case 'DELETION_BLOCKED':

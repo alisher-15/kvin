@@ -1,6 +1,9 @@
 -- Any cargo (docs/MULTICARGO_DESIGN.md): acceptance criteria 2..8, BR-37..BR-44.
 begin;
 select * from no_plan();
+-- Legacy order mode (queue by receipt time, reserve, 72 h rule): still supported via settings.order_mode.
+-- First-come mode (the default since 20261211000100) is tested in 08_first_come.
+select tests.set_setting('order_mode', '"queue"');
 
 create temp table fx (k text primary key, v uuid) on commit drop;
 grant all on fx to authenticated;

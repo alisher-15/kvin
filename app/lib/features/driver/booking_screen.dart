@@ -14,7 +14,7 @@ import '../../core/supa.dart';
 import '../../core/widgets.dart';
 import 'driver_data.dart';
 
-/// D-6..D-8: hold timer, payment details, receipt upload, queue/reserve position, cancel.
+/// D-6..D-8: hold timer, payment details, receipt upload, queue/reserve position, manager contact, cancel.
 class DriverBookingScreen extends ConsumerWidget {
   const DriverBookingScreen({super.key, required this.bookingId});
   final String bookingId;
@@ -57,6 +57,7 @@ class _BookingBody extends ConsumerWidget {
     final amount = fmtMoney(asNum(b['deposit_amount']), lang);
     final needsReceipt = status == 'hold' || status == 'reserve_offered';
     final deadline = parseTs(b['free_cancel_deadline']);
+    final firstCome = b['first_come'] == true;
 
     return ListView(padding: const EdgeInsets.only(bottom: 32), children: [
       SectionCard(
@@ -126,6 +127,29 @@ class _BookingBody extends ConsumerWidget {
             ),
           ]),
         ),
+      if (b['manager_phone'] != null)
+        SectionCard(
+          title: l.managerTitle,
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            if (b['manager_name'] != null) Text(b['manager_name'] as String, style: Theme.of(context).textTheme.titleMedium),
+            const SizedBox(height: 4),
+            Text(l.managerHint),
+            const SizedBox(height: 8),
+            FilledButton.icon(
+              icon: const Icon(Icons.call),
+              label: Padding(padding: const EdgeInsets.all(10), child: Text(l.callManager)),
+              onPressed: () => callPhone(b['manager_phone'] as String),
+            ),
+          ]),
+        )
+      else if (firstCome && (status == 'hold' || status == 'on_review'))
+        SectionCard(
+          child: Row(children: [
+            const Icon(Icons.support_agent),
+            const SizedBox(width: 12),
+            Expanded(child: Text(l.managerAfterDeposit)),
+          ]),
+        ),
       if (b['trip_id'] != null && b['trip_status'] != 'cancelled')
         Padding(
           padding: const EdgeInsets.all(16),
@@ -160,7 +184,9 @@ class _BookingBody extends ConsumerWidget {
           child: OutlinedButton.icon(
             style: OutlinedButton.styleFrom(foregroundColor: Theme.of(context).colorScheme.error),
             icon: const Icon(Icons.cancel_outlined),
-            label: Text(status == 'reserve' || status == 'reserve_offered' ? l.leaveReserve : l.cancelBooking),
+            label: Text(status == 'reserve' || status == 'reserve_offered'
+                ? l.leaveReserve
+                : (firstCome ? l.refuseOrder : l.cancelBooking)),
             onPressed: () => _cancel(context, ref),
           ),
         ),
@@ -214,10 +240,16 @@ class _BookingBody extends ConsumerWidget {
     }
     if (!context.mounted) return;
     final deadline = fmtDateTime(parseTs(preview['deadline']), lang);
-    final text = preview['has_deposit'] != true
-        ? l.cancelNoDeposit
-        : (preview['refundable'] == true ? l.cancelRefundYes(deadline) : l.cancelRefundNo(deadline));
-    final ok = await confirmDialog(context, l.cancelConfirmTitle, text: text, okLabel: l.cancelBooking, danger: true);
+    final firstCome = preview['first_come'] == true || b['first_come'] == true;
+    final text = firstCome
+        ? (preview['has_deposit'] != true
+            ? l.cancelBeforeDeposit
+            : (preview['refundable'] == true ? l.cancelRefundGranted : l.cancelForfeit))
+        : preview['has_deposit'] != true
+            ? l.cancelNoDeposit
+            : (preview['refundable'] == true ? l.cancelRefundYes(deadline) : l.cancelRefundNo(deadline));
+    final ok = await confirmDialog(context, l.cancelConfirmTitle,
+        text: text, okLabel: firstCome ? l.refuseOrder : l.cancelBooking, danger: true);
     if (!ok || !context.mounted) return;
     await runAction(context, () async => rpc('driver_cancel_booking', {'p_booking': b['id']}));
     ref.invalidate(myBookingsProvider);

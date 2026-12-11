@@ -198,7 +198,11 @@ class _DriverTripScreenState extends ConsumerState<DriverTripScreen> {
     final l = context.l;
     final tripAsync = ref.watch(tripProvider(widget.tripId));
     final settings = ref.watch(settingsProvider).value ?? const {};
-    final dispatcherPhone = settings['dispatcher_phone']?.toString();
+    // The order's manager (shown after the deposit is confirmed); the general
+    // dispatcher number when the order has no manager with a phone.
+    final booking = ref.watch(myBookingsProvider).value?.where((b) => b['trip_id'] == widget.tripId).firstOrNull;
+    final managerPhone = booking?['manager_phone'] as String?;
+    final dispatcherPhone = managerPhone ?? settings['dispatcher_phone']?.toString();
 
     // The next step is the driver's main action: pinned to the bottom, always in
     // reach of the thumb, never scrolled away by cards above it.
@@ -224,7 +228,7 @@ class _DriverTripScreenState extends ConsumerState<DriverTripScreen> {
         actions: [
           if (dispatcherPhone != null)
             IconButton(
-              tooltip: l.callDispatcher,
+              tooltip: managerPhone != null ? l.callManager : l.callDispatcher,
               icon: const Icon(Icons.support_agent),
               onPressed: () => callPhone(dispatcherPhone),
             ),
