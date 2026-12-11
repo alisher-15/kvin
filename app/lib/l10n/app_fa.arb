@@ -340,6 +340,9 @@
   "errInvalidTransition": "نمی‌توان مراحل را رد کرد",
   "errVideoRequired": "ابتدا ویدئو ضبط کنید",
   "errVideoTooLong": "ویدئو بیش از ۱۵ ثانیه است",
+  "errFileNotUploaded": "فایل هنوز بارگذاری نشده است، دوباره تلاش کنید",
+  "errFileTooSmall": "فایل خالی یا خراب است، دوباره ضبط کنید",
+  "errInvalidFileType": "نوع فایل نادرست است: ویدئو یا عکس لازم است",
   "errNoCars": "در این سفر خودرویی نیست",
   "errTripInProgress": "سفر آغاز شده است — با اپراتور تماس بگیرید",
   "errTripCancelled": "سفر لغو شده است",
@@ -529,5 +532,9 @@
   "tempPasswordNotChanged": "رمز موقت تغییر نکرده است",
   "copyLoginPassword": "کپی نام کاربری و رمز",
   "credentialsCopyText": "ورود به KVIN: نام کاربری {login}، رمز {password}",
-  "newPasswordSame": "رمز جدید باید با رمز قبلی متفاوت باشد"
+  "newPasswordSame": "رمز جدید باید با رمز قبلی متفاوت باشد",
+  "gpsSuspect": "GPS مشکوک",
+  "gpsMocked": "گوشی از برنامه جعل موقعیت خبر داد",
+  "gpsSpeedJump": "پرش نقطه: {kmh} کیلومتر بر ساعت، کامیون این‌طور حرکت نمی‌کند",
+  "gpsChecked": "بررسی شد"
 }

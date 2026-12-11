@@ -72,6 +72,16 @@ class StaffTripScreen extends ConsumerWidget {
                 if (t['client_comment'] != null) InfoRow(l.comment, t['client_comment'] as String),
                 if (t['dispute_resolution'] != null) InfoRow(l.resolution, t['dispute_resolution'] as String),
                 if (t['cancel_reason'] != null) InfoRow(l.reason, t['cancel_reason'] as String),
+                if (t['gps_suspect_at'] != null)
+                  // S-7: a mock-location app or an impossible jump; staff look at the track and clear the mark
+                  InfoRow(
+                    l.gpsSuspect,
+                    gpsSuspectText(l, t['gps_suspect_reason'] as String?),
+                    trailing: TextButton(
+                      onPressed: () => act(() async => rpc('staff_clear_gps_suspect', {'p_trip': tripId})),
+                      child: Text(l.gpsChecked),
+                    ),
+                  ),
                 const SizedBox(height: 8),
                 Wrap(spacing: 8, runSpacing: 8, children: [
                   if (status == 'disputed' || status == 'unloaded')

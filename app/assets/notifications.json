@@ -592,5 +592,23 @@
       "راننده سفارش №{order_number} را لغو کرد",
       "{driver_name} پس از پرداخت ودیعه انصراف داد. جای خالی دوباره برای رانندگان ارسال شد"
     ]
+  },
+  "gps_suspect": {
+    "ru": [
+      "Подозрительный GPS: заказ №{order_number}",
+      "{plate}: точки похожи на подмену геолокации. Проверьте рейс"
+    ],
+    "kk": [
+      "Күдікті GPS: №{order_number} тапсырыс",
+      "{plate}: нүктелер геолокацияны алмастыруға ұқсайды. Рейсті тексеріңіз"
+    ],
+    "en": [
+      "Suspicious GPS: order #{order_number}",
+      "{plate}: the points look like a faked location. Check the trip"
+    ],
+    "fa": [
+      "GPS مشکوک: سفارش №{order_number}",
+      "{plate}: نقاط شبیه موقعیت جعلی است. سفر را بررسی کنید"
+    ]
   }
 }

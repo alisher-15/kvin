@@ -54,7 +54,7 @@ async function bookAndPay(c, orderId) {
 
 async function video(c, trip, kind) {
   const path = `${trip}/${kind}/${crypto.randomUUID()}.mp4`;
-  const mp4 = Buffer.concat([Buffer.from([0, 0, 0, 0x18]), Buffer.from('ftypmp42'), Buffer.alloc(12)]);
+  const mp4 = Buffer.concat([Buffer.from([0, 0, 0, 0x18]), Buffer.from('ftypmp42'), Buffer.alloc(30000)]);
   must(await c.storage.from('trip-media').upload(path, mp4, { contentType: 'video/mp4' }), 'video');
   must(await c.rpc('driver_add_media', { p_trip: trip, p_kind: kind === 'loading' ? 'loading_video' : 'unloading_video', p_path: path,
     p_recorded_at: new Date().toISOString(), p_lat: 44.21, p_lon: 80.40, p_duration: 14.6, p_size: 7_200_000 }), 'media');

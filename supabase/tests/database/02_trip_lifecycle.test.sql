@@ -62,8 +62,10 @@ select throws_ok($$ select public.driver_set_trip_status(pg_temp.fx('t'), 'in_tr
 select throws_ok($$ select public.driver_add_media(pg_temp.fx('t'), 'loading_video', 'other/loading/v.mp4', now()) $$, 'P0001', 'INVALID_PATH', 'media path must start with trip id');
 select throws_ok($$ select public.driver_add_media(pg_temp.fx('t'), 'loading_video', pg_temp.fx('t')::text || '/loading/v.mp4', now(), null, null, 40) $$,
                  'P0001', 'VIDEO_TOO_LONG', 'video longer than 15s rejected');
+select tests.put_media(pg_temp.fx('t')::text || '/loading/v.mp4');
 select lives_ok($$ select public.driver_add_media(pg_temp.fx('t'), 'loading_video', pg_temp.fx('t')::text || '/loading/v.mp4', now(), 44.2, 80.4, 15, 7000000) $$, 'loading video registered');
 -- multicargo BR-26 (rev.): a waybill photo is required as well
+select tests.put_media(pg_temp.fx('t')::text || '/loading/waybill1.jpg');
 select lives_ok($$ select public.driver_add_media(pg_temp.fx('t'), 'loading_waybill', pg_temp.fx('t')::text || '/loading/waybill1.jpg', now()) $$, 'loading waybill photo registered');
 select lives_ok($$ select public.driver_set_trip_status(pg_temp.fx('t'), 'in_transit') $$, 'loaded => in_transit');
 select lives_ok($$ select public.driver_set_trip_status(pg_temp.fx('t'), 'at_loading') $$, 'older status retried offline => no error');
@@ -88,7 +90,9 @@ select ok(tests.notified(tests.client_user(pg_temp.fx('client')), 'trip_border')
 select tests.as_user(pg_temp.fx('a'));
 select lives_ok($$ select public.driver_set_trip_status(pg_temp.fx('t'), 'arrived') $$, 'arrived');
 select throws_ok($$ select public.driver_set_trip_status(pg_temp.fx('t'), 'unloaded') $$, 'P0001', 'VIDEO_REQUIRED', 'unloading video required');
+select tests.put_media(pg_temp.fx('t')::text || '/unloading/v.mp4');
 select lives_ok($$ select public.driver_add_media(pg_temp.fx('t'), 'unloading_video', pg_temp.fx('t')::text || '/unloading/v.mp4', now(), 35.6, 51.4, 14.5, 6500000) $$, 'unloading video');
+select tests.put_media(pg_temp.fx('t')::text || '/unloading/waybill1.jpg');
 select lives_ok($$ select public.driver_add_media(pg_temp.fx('t'), 'unloading_waybill', pg_temp.fx('t')::text || '/unloading/waybill1.jpg', now()) $$, 'unloading waybill photo registered');
 select lives_ok($$ select public.driver_set_trip_status(pg_temp.fx('t'), 'unloaded') $$, 'unloaded');
 reset role;

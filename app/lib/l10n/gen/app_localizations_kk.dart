@@ -1098,6 +1098,16 @@ class LKk extends L {
   String get errVideoTooLong => 'Видео 15 секундтан ұзақ';
 
   @override
+  String get errFileNotUploaded => 'Файл әлі жүктелмеді, қайта көріңіз';
+
+  @override
+  String get errFileTooSmall => 'Файл бос немесе бүлінген, қайта түсіріңіз';
+
+  @override
+  String get errInvalidFileType =>
+      'Файл түрі дұрыс емес: бейне немесе фото керек';
+
+  @override
   String get errNoCars => 'Рейсте көлік жоқ';
 
   @override
@@ -1721,4 +1731,19 @@ class LKk extends L {
 
   @override
   String get newPasswordSame => 'Жаңа құпиясөз ескісінен өзгеше болуы керек';
+
+  @override
+  String get gpsSuspect => 'Күдікті GPS';
+
+  @override
+  String get gpsMocked =>
+      'Телефон геолокацияны алмастыру қолданбасы туралы хабарлады';
+
+  @override
+  String gpsSpeedJump(String kmh) {
+    return 'Нүкте секірісі: $kmh км/сағ, жүк көлігі бұлай жүрмейді';
+  }
+
+  @override
+  String get gpsChecked => 'Тексерілді';
 }

@@ -339,6 +339,9 @@ errInvalidState,Действие недоступно в текущем стат
 errInvalidTransition,Нельзя пропускать шаги,Қадамдарды өткізіп жіберуге болмайды,Steps cannot be skipped,نمی‌توان مراحل را رد کرد
 errVideoRequired,Сначала снимите видео,Алдымен видео түсіріңіз,Record the video first,ابتدا ویدئو ضبط کنید
 errVideoTooLong,Видео длиннее 15 секунд,Видео 15 секундтан ұзақ,Video is longer than 15 seconds,ویدئو بیش از ۱۵ ثانیه است
+errFileNotUploaded,"Файл ещё не загрузился, попробуйте снова","Файл әлі жүктелмеді, қайта көріңіз","The file has not uploaded yet, try again","فایل هنوز بارگذاری نشده است، دوباره تلاش کنید"
+errFileTooSmall,"Файл пустой или повреждён, снимите заново","Файл бос немесе бүлінген, қайта түсіріңіз","The file is empty or damaged, record it again","فایل خالی یا خراب است، دوباره ضبط کنید"
+errInvalidFileType,"Неверный тип файла: нужно видео или фото","Файл түрі дұрыс емес: бейне немесе фото керек","Wrong file type: a video or photo is needed","نوع فایل نادرست است: ویدئو یا عکس لازم است"
 errNoCars,В рейсе нет авто,Рейсте көлік жоқ,No cars in this trip,در این سفر خودرویی نیست
 errTripInProgress,Рейс уже начат — обратитесь к диспетчеру,Рейс басталды — диспетчерге хабарласыңыз,Trip already started — contact the dispatcher,سفر آغاز شده است — با اپراتور تماس بگیرید
 errTripCancelled,Рейс отменён,Рейс тоқтатылды,Trip cancelled,سفر لغو شده است
@@ -529,3 +532,7 @@ tempPasswordNotChanged,Временный пароль не сменён,Уақ�
 copyLoginPassword,Скопировать логин и пароль,Логин мен құпиясөзді көшіру,Copy login and password,کپی نام کاربری و رمز
 credentialsCopyText,"Вход в KVIN: логин {login}, пароль {password}","KVIN-ге кіру: логин {login}, құпиясөз {password}","KVIN sign-in: login {login}, password {password}",ورود به KVIN: نام کاربری {login}، رمز {password}
 newPasswordSame,Новый пароль должен отличаться от старого,Жаңа құпиясөз ескісінен өзгеше болуы керек,The new password must differ from the old one,رمز جدید باید با رمز قبلی متفاوت باشد
+gpsSuspect,Подозрительный GPS,Күдікті GPS,Suspicious GPS,GPS مشکوک
+gpsMocked,"Телефон сообщил о приложении подмены геолокации","Телефон геолокацияны алмастыру қолданбасы туралы хабарлады","The phone reported a fake-location app","گوشی از برنامه جعل موقعیت خبر داد"
+gpsSpeedJump,"Скачок точки: {kmh} км/ч, так грузовик не едет","Нүкте секірісі: {kmh} км/сағ, жүк көлігі бұлай жүрмейді","Point jump: {kmh} km/h, a truck cannot drive that fast","پرش نقطه: {kmh} کیلومتر بر ساعت، کامیون این‌طور حرکت نمی‌کند"
+gpsChecked,Проверено,Тексерілді,Checked,بررسی شد

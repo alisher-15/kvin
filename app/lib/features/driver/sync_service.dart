@@ -155,6 +155,7 @@ class TripSync {
       'spd': pos.speed,
       'hdg': pos.heading,
       'bat': bat,
+      if (pos.isMocked) 'mck': 1,
     });
     await _refreshPending();
     if (_lastFlush == null || now.difference(_lastFlush!) >= Config.syncInterval) unawaited(flush());
@@ -303,6 +304,7 @@ class TripSync {
                     'spd': r['spd'],
                     'hdg': r['hdg'],
                     'bat': r['bat'],
+                    if (r['mck'] == 1) 'mck': true,
                   }
               ],
             });

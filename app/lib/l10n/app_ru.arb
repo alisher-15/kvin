@@ -553,6 +553,9 @@
   "errInvalidTransition": "Нельзя пропускать шаги",
   "errVideoRequired": "Сначала снимите видео",
   "errVideoTooLong": "Видео длиннее 15 секунд",
+  "errFileNotUploaded": "Файл ещё не загрузился, попробуйте снова",
+  "errFileTooSmall": "Файл пустой или повреждён, снимите заново",
+  "errInvalidFileType": "Неверный тип файла: нужно видео или фото",
   "errNoCars": "В рейсе нет авто",
   "errTripInProgress": "Рейс уже начат — обратитесь к диспетчеру",
   "errTripCancelled": "Рейс отменён",
@@ -862,5 +865,16 @@
       }
     }
   },
-  "newPasswordSame": "Новый пароль должен отличаться от старого"
+  "newPasswordSame": "Новый пароль должен отличаться от старого",
+  "gpsSuspect": "Подозрительный GPS",
+  "gpsMocked": "Телефон сообщил о приложении подмены геолокации",
+  "gpsSpeedJump": "Скачок точки: {kmh} км/ч, так грузовик не едет",
+  "@gpsSpeedJump": {
+    "placeholders": {
+      "kmh": {
+        "type": "String"
+      }
+    }
+  },
+  "gpsChecked": "Проверено"
 }

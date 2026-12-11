@@ -216,3 +216,17 @@ $$;
 
 grant usage on schema tests to authenticated, anon;
 grant execute on all functions in schema tests to authenticated, anon;
+
+-- S-1: driver_add_media needs the file in storage. Puts a fake object with the size and type a phone would upload.
+create or replace function tests.put_media(p_path text, p_size bigint default null) returns void
+language plpgsql security definer set search_path = '' as $$
+declare
+  v_meta jsonb := jsonb_build_object(
+    'mimetype', case when p_path like '%.mp4' then 'video/mp4' else 'image/jpeg' end,
+    'size', coalesce(p_size, case when p_path like '%.mp4' then 5000000 else 300000 end));
+begin
+  update storage.objects set metadata = v_meta where bucket_id = 'trip-media' and name = p_path;
+  if not found then
+    insert into storage.objects (bucket_id, name, metadata) values ('trip-media', p_path, v_meta);
+  end if;
+end $$;

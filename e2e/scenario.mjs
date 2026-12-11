@@ -71,7 +71,9 @@ async function login(phone, name = null) {
 }
 
 const JPEG = Buffer.from('/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAgGBgcGBQgHBwcJCQgKDBQNDAsLDBkSEw8UHRofHh0aHBwgJC4nICIsIxwcKDcpLDAxNDQ0Hyc5PTgyPC4zNDL/wAALCAABAAEBAREA/8QAFAABAAAAAAAAAAAAAAAAAAAACf/EABQQAQAAAAAAAAAAAAAAAAAAAAD/2gAIAQEAAD8AKp//2Q==', 'base64');
-const MP4 = Buffer.concat([Buffer.from([0, 0, 0, 0x18]), Buffer.from('ftypmp42'), Buffer.alloc(12)]);
+// padded to the server's minimum sizes (settings media_min_video_bytes / media_min_photo_bytes): an empty file is refused
+const MP4 = Buffer.concat([Buffer.from([0, 0, 0, 0x18]), Buffer.from('ftypmp42'), Buffer.alloc(30000)]);
+const JPEG_PHOTO = Buffer.concat([JPEG, Buffer.alloc(4000)]);
 const PDF = Buffer.from('%PDF-1.4\n1 0 obj<<>>endobj\ntrailer<<>>\n%%EOF');
 
 const route = [ // Khorgos -> Almaty -> Tashkent -> Ashgabat -> Mashhad -> Tehran (rough)
@@ -307,6 +309,12 @@ async function main() {
   must(await d1.rpc('driver_set_trip_status', { p_trip: t1.id, p_status: 'at_loading', p_lat: 44.21, p_lon: 80.40 }), 'at_loading');
   await expectError(d1.rpc('driver_set_trip_status', { p_trip: t1.id, p_status: 'in_transit' }), 'VIDEO_REQUIRED', 'loaded requires video');
   const vLoad = `${t1.id}/loading/v1.mp4`;
+  await expectError(d1.rpc('driver_add_media', { p_trip: t1.id, p_kind: 'loading_video', p_path: vLoad, p_recorded_at: new Date().toISOString() }),
+    'FILE_NOT_UPLOADED', 'a video is registered only after the file is in storage (S-1)');
+  const tiny = `${t1.id}/loading/tiny.mp4`;
+  must(await d1.storage.from('trip-media').upload(tiny, Buffer.from('ftyp'), { contentType: 'video/mp4', upsert: true }), 'tiny upload');
+  await expectError(d1.rpc('driver_add_media', { p_trip: t1.id, p_kind: 'loading_video', p_path: tiny, p_recorded_at: new Date().toISOString() }),
+    'FILE_TOO_SMALL', 'an empty video is refused (S-1)');
   const { error: d2Video } = await d2.storage.from('trip-media').upload(`${t1.id}/loading/evil.mp4`, MP4, { contentType: 'video/mp4' });
   check(!!d2Video, 'another driver cannot upload videos into this trip');
   must(await d1.storage.from('trip-media').upload(vLoad, MP4, { contentType: 'video/mp4', upsert: true }), 'video upload');
@@ -314,7 +322,7 @@ async function main() {
   // multicargo: + 1..4 photos of the waybill / CMR
   await expectError(d1.rpc('driver_set_trip_status', { p_trip: t1.id, p_status: 'in_transit' }), 'WAYBILL_REQUIRED', 'loaded requires a waybill photo too');
   const wLoad = `${t1.id}/loading/waybill_1.jpg`;
-  must(await d1.storage.from('trip-media').upload(wLoad, JPEG, { contentType: 'image/jpeg', upsert: true }), 'waybill upload');
+  must(await d1.storage.from('trip-media').upload(wLoad, JPEG_PHOTO, { contentType: 'image/jpeg', upsert: true }), 'waybill upload');
   must(await d1.rpc('driver_add_media', { p_trip: t1.id, p_kind: 'loading_waybill', p_path: wLoad, p_recorded_at: new Date().toISOString() }), 'waybill');
   must(await d1.rpc('driver_set_trip_status', { p_trip: t1.id, p_status: 'in_transit', p_lat: 44.21, p_lon: 80.40 }), 'in_transit');
   const start = Date.now() - route.length * 6 * 3600e3;
@@ -327,7 +335,7 @@ async function main() {
   must(await d1.storage.from('trip-media').upload(vUnload, MP4, { contentType: 'video/mp4', upsert: true }), 'video2');
   must(await d1.rpc('driver_add_media', { p_trip: t1.id, p_kind: 'unloading_video', p_path: vUnload, p_recorded_at: new Date().toISOString(), p_lat: 35.69, p_lon: 51.39, p_duration: 15 }), 'media2');
   const wUnload = `${t1.id}/unloading/cmr_1.jpg`;
-  must(await d1.storage.from('trip-media').upload(wUnload, JPEG, { contentType: 'image/jpeg', upsert: true }), 'cmr upload');
+  must(await d1.storage.from('trip-media').upload(wUnload, JPEG_PHOTO, { contentType: 'image/jpeg', upsert: true }), 'cmr upload');
   must(await d1.rpc('driver_add_media', { p_trip: t1.id, p_kind: 'unloading_waybill', p_path: wUnload, p_recorded_at: new Date().toISOString() }), 'cmr');
   must(await d1.rpc('driver_set_trip_status', { p_trip: t1.id, p_status: 'unloaded', p_lat: 35.69, p_lon: 51.39 }), 'unloaded');
 
@@ -439,10 +447,10 @@ async function main() {
   must(await tn1.rpc('driver_add_media', { p_trip: ct1.id, p_kind: 'loading_video', p_path: cv, p_recorded_at: new Date().toISOString(), p_duration: 15 }), 'video rpc');
   await expectError(tn1.rpc('driver_set_trip_status', { p_trip: ct1.id, p_status: 'in_transit' }), 'WAYBILL_REQUIRED', 'video without a waybill photo is rejected');
   const cw = `${ct1.id}/loading/waybill_a.jpg`;
-  must(await tn1.storage.from('trip-media').upload(cw, JPEG, { contentType: 'image/jpeg' }), 'photo');
+  must(await tn1.storage.from('trip-media').upload(cw, JPEG_PHOTO, { contentType: 'image/jpeg' }), 'photo');
   const takenOffline = new Date(Date.now() - 40 * 60e3).toISOString();
   const m1 = must(await tn1.rpc('driver_add_media', { p_trip: ct1.id, p_kind: 'loading_waybill', p_path: cw, p_recorded_at: takenOffline }), 'photo rpc');
-  const { error: dupUpload } = await tn1.storage.from('trip-media').upload(cw, JPEG, { contentType: 'image/jpeg' });
+  const { error: dupUpload } = await tn1.storage.from('trip-media').upload(cw, JPEG_PHOTO, { contentType: 'image/jpeg' });
   const m2 = must(await tn1.rpc('driver_add_media', { p_trip: ct1.id, p_kind: 'loading_waybill', p_path: cw, p_recorded_at: takenOffline }), 'retry');
   check(!!dupUpload && m1 === m2, 'offline queue retry: the file is immutable and the photo is registered once');
   must(await tn1.rpc('driver_set_trip_status', { p_trip: ct1.id, p_status: 'in_transit', p_loaded_qty: 21.5, p_seal_no: 'KZ 004512' }), 'loaded');
@@ -471,7 +479,7 @@ async function main() {
   must(await tn1.rpc('driver_set_trip_status', { p_trip: ct1.id, p_status: 'arrived' }), 'arrived');
   const cuv = `${ct1.id}/unloading/v.mp4`, cuw = `${ct1.id}/unloading/cmr.jpg`;
   must(await tn1.storage.from('trip-media').upload(cuv, MP4, { contentType: 'video/mp4' }), 'v');
-  must(await tn1.storage.from('trip-media').upload(cuw, JPEG, { contentType: 'image/jpeg' }), 'p');
+  must(await tn1.storage.from('trip-media').upload(cuw, JPEG_PHOTO, { contentType: 'image/jpeg' }), 'p');
   must(await tn1.rpc('driver_add_media', { p_trip: ct1.id, p_kind: 'unloading_video', p_path: cuv, p_recorded_at: new Date().toISOString() }), 'v');
   must(await tn1.rpc('driver_add_media', { p_trip: ct1.id, p_kind: 'unloading_waybill', p_path: cuw, p_recorded_at: new Date().toISOString() }), 'p');
   must(await tn1.rpc('driver_set_trip_status', { p_trip: ct1.id, p_status: 'unloaded' }), 'unloaded');

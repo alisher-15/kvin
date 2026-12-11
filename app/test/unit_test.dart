@@ -66,7 +66,8 @@ void main() {
         for (final code in ['NO_CAPACITY', 'ALREADY_ENGAGED', 'VIDEO_REQUIRED', 'BOOKING_EXPIRED', 'TRIP_IN_PROGRESS',
                              'BODY_NOT_ALLOWED', 'ADR_REQUIRED', 'WAYBILL_REQUIRED', 'PRICES_DISABLED', 'TOO_MANY_PHOTOS',
                              'NO_CARGO', 'NOT_CARS_ORDER', 'NOT_GENERAL_ORDER', 'MANAGER_NOT_STAFF',
-                             'RESERVE_DISABLED']) {
+                             'RESERVE_DISABLED', 'FILE_NOT_UPLOADED', 'FILE_TOO_SMALL', 'INVALID_FILE_TYPE',
+                             'DELETION_REQUESTED']) {
           expect(codeText(l, code), isNot(l.errorGeneric), reason: '$lang $code');
         }
         expect(codeText(l, 'SOMETHING_NEW'), l.errorGeneric);

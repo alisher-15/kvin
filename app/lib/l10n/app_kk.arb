@@ -340,6 +340,9 @@
   "errInvalidTransition": "Қадамдарды өткізіп жіберуге болмайды",
   "errVideoRequired": "Алдымен видео түсіріңіз",
   "errVideoTooLong": "Видео 15 секундтан ұзақ",
+  "errFileNotUploaded": "Файл әлі жүктелмеді, қайта көріңіз",
+  "errFileTooSmall": "Файл бос немесе бүлінген, қайта түсіріңіз",
+  "errInvalidFileType": "Файл түрі дұрыс емес: бейне немесе фото керек",
   "errNoCars": "Рейсте көлік жоқ",
   "errTripInProgress": "Рейс басталды — диспетчерге хабарласыңыз",
   "errTripCancelled": "Рейс тоқтатылды",
@@ -529,5 +532,9 @@
   "tempPasswordNotChanged": "Уақытша құпиясөз ауыстырылмаған",
   "copyLoginPassword": "Логин мен құпиясөзді көшіру",
   "credentialsCopyText": "KVIN-ге кіру: логин {login}, құпиясөз {password}",
-  "newPasswordSame": "Жаңа құпиясөз ескісінен өзгеше болуы керек"
+  "newPasswordSame": "Жаңа құпиясөз ескісінен өзгеше болуы керек",
+  "gpsSuspect": "Күдікті GPS",
+  "gpsMocked": "Телефон геолокацияны алмастыру қолданбасы туралы хабарлады",
+  "gpsSpeedJump": "Нүкте секірісі: {kmh} км/сағ, жүк көлігі бұлай жүрмейді",
+  "gpsChecked": "Тексерілді"
 }

@@ -1102,6 +1102,16 @@ class LEn extends L {
   String get errVideoTooLong => 'Video is longer than 15 seconds';
 
   @override
+  String get errFileNotUploaded => 'The file has not uploaded yet, try again';
+
+  @override
+  String get errFileTooSmall => 'The file is empty or damaged, record it again';
+
+  @override
+  String get errInvalidFileType =>
+      'Wrong file type: a video or photo is needed';
+
+  @override
   String get errNoCars => 'No cars in this trip';
 
   @override
@@ -1724,4 +1734,18 @@ class LEn extends L {
 
   @override
   String get newPasswordSame => 'The new password must differ from the old one';
+
+  @override
+  String get gpsSuspect => 'Suspicious GPS';
+
+  @override
+  String get gpsMocked => 'The phone reported a fake-location app';
+
+  @override
+  String gpsSpeedJump(String kmh) {
+    return 'Point jump: $kmh km/h, a truck cannot drive that fast';
+  }
+
+  @override
+  String get gpsChecked => 'Checked';
 }

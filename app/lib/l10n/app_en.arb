@@ -340,6 +340,9 @@
   "errInvalidTransition": "Steps cannot be skipped",
   "errVideoRequired": "Record the video first",
   "errVideoTooLong": "Video is longer than 15 seconds",
+  "errFileNotUploaded": "The file has not uploaded yet, try again",
+  "errFileTooSmall": "The file is empty or damaged, record it again",
+  "errInvalidFileType": "Wrong file type: a video or photo is needed",
   "errNoCars": "No cars in this trip",
   "errTripInProgress": "Trip already started — contact the dispatcher",
   "errTripCancelled": "Trip cancelled",
@@ -529,5 +532,9 @@
   "tempPasswordNotChanged": "Temporary password not changed",
   "copyLoginPassword": "Copy login and password",
   "credentialsCopyText": "KVIN sign-in: login {login}, password {password}",
-  "newPasswordSame": "The new password must differ from the old one"
+  "newPasswordSame": "The new password must differ from the old one",
+  "gpsSuspect": "Suspicious GPS",
+  "gpsMocked": "The phone reported a fake-location app",
+  "gpsSpeedJump": "Point jump: {kmh} km/h, a truck cannot drive that fast",
+  "gpsChecked": "Checked"
 }

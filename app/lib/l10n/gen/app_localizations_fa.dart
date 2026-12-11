@@ -1098,6 +1098,16 @@ class LFa extends L {
   String get errVideoTooLong => 'ویدئو بیش از ۱۵ ثانیه است';
 
   @override
+  String get errFileNotUploaded =>
+      'فایل هنوز بارگذاری نشده است، دوباره تلاش کنید';
+
+  @override
+  String get errFileTooSmall => 'فایل خالی یا خراب است، دوباره ضبط کنید';
+
+  @override
+  String get errInvalidFileType => 'نوع فایل نادرست است: ویدئو یا عکس لازم است';
+
+  @override
   String get errNoCars => 'در این سفر خودرویی نیست';
 
   @override
@@ -1718,4 +1728,18 @@ class LFa extends L {
 
   @override
   String get newPasswordSame => 'رمز جدید باید با رمز قبلی متفاوت باشد';
+
+  @override
+  String get gpsSuspect => 'GPS مشکوک';
+
+  @override
+  String get gpsMocked => 'گوشی از برنامه جعل موقعیت خبر داد';
+
+  @override
+  String gpsSpeedJump(String kmh) {
+    return 'پرش نقطه: $kmh کیلومتر بر ساعت، کامیون این‌طور حرکت نمی‌کند';
+  }
+
+  @override
+  String get gpsChecked => 'بررسی شد';
 }

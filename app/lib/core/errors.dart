@@ -72,6 +72,12 @@ String codeText(L l, String code) {
       return l.errVideoRequired;
     case 'VIDEO_TOO_LONG':
       return l.errVideoTooLong;
+    case 'FILE_NOT_UPLOADED':
+      return l.errFileNotUploaded;
+    case 'FILE_TOO_SMALL':
+      return l.errFileTooSmall;
+    case 'INVALID_FILE_TYPE':
+      return l.errInvalidFileType;
     case 'NO_CARS':
       return l.errNoCars;
     case 'TRIP_IN_PROGRESS':

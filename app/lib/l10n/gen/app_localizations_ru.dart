@@ -1098,6 +1098,15 @@ class LRu extends L {
   String get errVideoTooLong => 'Видео длиннее 15 секунд';
 
   @override
+  String get errFileNotUploaded => 'Файл ещё не загрузился, попробуйте снова';
+
+  @override
+  String get errFileTooSmall => 'Файл пустой или повреждён, снимите заново';
+
+  @override
+  String get errInvalidFileType => 'Неверный тип файла: нужно видео или фото';
+
+  @override
   String get errNoCars => 'В рейсе нет авто';
 
   @override
@@ -1719,4 +1728,18 @@ class LRu extends L {
 
   @override
   String get newPasswordSame => 'Новый пароль должен отличаться от старого';
+
+  @override
+  String get gpsSuspect => 'Подозрительный GPS';
+
+  @override
+  String get gpsMocked => 'Телефон сообщил о приложении подмены геолокации';
+
+  @override
+  String gpsSpeedJump(String kmh) {
+    return 'Скачок точки: $kmh км/ч, так грузовик не едет';
+  }
+
+  @override
+  String get gpsChecked => 'Проверено';
 }

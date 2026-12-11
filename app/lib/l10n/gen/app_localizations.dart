@@ -2138,6 +2138,24 @@ abstract class L {
   /// **'Видео длиннее 15 секунд'**
   String get errVideoTooLong;
 
+  /// No description provided for @errFileNotUploaded.
+  ///
+  /// In ru, this message translates to:
+  /// **'Файл ещё не загрузился, попробуйте снова'**
+  String get errFileNotUploaded;
+
+  /// No description provided for @errFileTooSmall.
+  ///
+  /// In ru, this message translates to:
+  /// **'Файл пустой или повреждён, снимите заново'**
+  String get errFileTooSmall;
+
+  /// No description provided for @errInvalidFileType.
+  ///
+  /// In ru, this message translates to:
+  /// **'Неверный тип файла: нужно видео или фото'**
+  String get errInvalidFileType;
+
   /// No description provided for @errNoCars.
   ///
   /// In ru, this message translates to:
@@ -3277,6 +3295,30 @@ abstract class L {
   /// In ru, this message translates to:
   /// **'Новый пароль должен отличаться от старого'**
   String get newPasswordSame;
+
+  /// No description provided for @gpsSuspect.
+  ///
+  /// In ru, this message translates to:
+  /// **'Подозрительный GPS'**
+  String get gpsSuspect;
+
+  /// No description provided for @gpsMocked.
+  ///
+  /// In ru, this message translates to:
+  /// **'Телефон сообщил о приложении подмены геолокации'**
+  String get gpsMocked;
+
+  /// No description provided for @gpsSpeedJump.
+  ///
+  /// In ru, this message translates to:
+  /// **'Скачок точки: {kmh} км/ч, так грузовик не едет'**
+  String gpsSpeedJump(String kmh);
+
+  /// No description provided for @gpsChecked.
+  ///
+  /// In ru, this message translates to:
+  /// **'Проверено'**
+  String get gpsChecked;
 }
 
 class _LDelegate extends LocalizationsDelegate<L> {
