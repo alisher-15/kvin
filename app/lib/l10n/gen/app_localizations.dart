@@ -3163,6 +3163,120 @@ abstract class L {
   /// In ru, this message translates to:
   /// **'Залог вернётся: диспетчер разрешил отказ без потерь.'**
   String get cancelRefundGranted;
+
+  /// No description provided for @errDeletionRequested.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пользователь попросил удалить аккаунт, разблокировать нельзя'**
+  String get errDeletionRequested;
+
+  /// No description provided for @invalidPhoneOrPassword.
+  ///
+  /// In ru, this message translates to:
+  /// **'Неверный телефон или пароль'**
+  String get invalidPhoneOrPassword;
+
+  /// No description provided for @driverLoginHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Логин и пароль выдаёт диспетчер. Забыли пароль? Попросите диспетчера сбросить его.'**
+  String get driverLoginHint;
+
+  /// No description provided for @changePassword.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сменить пароль'**
+  String get changePassword;
+
+  /// No description provided for @changeTempPasswordTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Придумайте свой пароль'**
+  String get changeTempPasswordTitle;
+
+  /// No description provided for @changeTempPasswordText.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сейчас у вас временный пароль от диспетчера. Придумайте свой, чтобы входить могли только вы.'**
+  String get changeTempPasswordText;
+
+  /// No description provided for @passwordChanged.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пароль изменён'**
+  String get passwordChanged;
+
+  /// No description provided for @addDriver.
+  ///
+  /// In ru, this message translates to:
+  /// **'Добавить водителя'**
+  String get addDriver;
+
+  /// No description provided for @driverAccountCreated.
+  ///
+  /// In ru, this message translates to:
+  /// **'Аккаунт водителя создан'**
+  String get driverAccountCreated;
+
+  /// No description provided for @driverPasswordReset.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пароль водителя сброшен'**
+  String get driverPasswordReset;
+
+  /// No description provided for @driverCredentialsText.
+  ///
+  /// In ru, this message translates to:
+  /// **'Передайте водителю логин и временный пароль. При первом входе приложение попросит придумать свой пароль. Временный пароль больше не будет показан.'**
+  String get driverCredentialsText;
+
+  /// No description provided for @loginLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Логин'**
+  String get loginLabel;
+
+  /// No description provided for @tempPassword.
+  ///
+  /// In ru, this message translates to:
+  /// **'Временный пароль'**
+  String get tempPassword;
+
+  /// No description provided for @resetPassword.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сбросить пароль'**
+  String get resetPassword;
+
+  /// No description provided for @resetPasswordConfirm.
+  ///
+  /// In ru, this message translates to:
+  /// **'Старый пароль перестанет работать, водитель выйдет из приложения на всех телефонах.'**
+  String get resetPasswordConfirm;
+
+  /// No description provided for @tempPasswordNotChanged.
+  ///
+  /// In ru, this message translates to:
+  /// **'Временный пароль не сменён'**
+  String get tempPasswordNotChanged;
+
+  /// No description provided for @copyLoginPassword.
+  ///
+  /// In ru, this message translates to:
+  /// **'Скопировать логин и пароль'**
+  String get copyLoginPassword;
+
+  /// No description provided for @credentialsCopyText.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вход в KVIN: логин {login}, пароль {password}'**
+  String credentialsCopyText(String login, String password);
+
+  /// No description provided for @newPasswordSame.
+  ///
+  /// In ru, this message translates to:
+  /// **'Новый пароль должен отличаться от старого'**
+  String get newPasswordSame;
 }
 
 class _LDelegate extends LocalizationsDelegate<L> {

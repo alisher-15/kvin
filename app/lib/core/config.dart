@@ -21,4 +21,10 @@ abstract final class Config {
   /// Demo/screenshots only: render the phone-only driver trip UI in a web build.
   static const screenshotMode = bool.fromEnvironment('SCREENSHOT_MODE');
   static const languages = ['ru', 'kk', 'en', 'fa'];
+
+  /// Drivers sign in with their phone and a password issued by the dispatcher
+  /// (Edge Function driver-account). Under the hood the login is an e-mail in a
+  /// reserved domain that no real mailbox has.
+  static const driverLoginDomain = 'drivers.kvin.invalid';
+  static String driverLoginEmail(String phoneDigits) => '$phoneDigits@$driverLoginDomain';
 }

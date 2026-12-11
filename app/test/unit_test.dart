@@ -27,6 +27,18 @@ void main() {
       expect(fmtDuration(const Duration(hours: 2, minutes: 3, seconds: 4)), '2:03:04');
       expect(fmtDuration(const Duration(seconds: -3)), '0:00');
     });
+
+    test('driver login phone: mask and the same +7 rule as the database', () {
+      expect(PhoneInputFormatter.format('77001234567'), '+7 700 123 45 67');
+      expect(PhoneInputFormatter.format('+7 (700) 12'), '+7 700 12');
+      expect(PhoneInputFormatter.format('+7700123456789'), '+7 700 123 45 67');
+      expect(PhoneInputFormatter.format('989121234567'), '+989121234567');
+      expect(PhoneInputFormatter.format(''), '+');
+      expect(isValidPhoneDigits('77001234567'), isTrue);
+      expect(isValidPhoneDigits('7700123456'), isFalse); // +7 with 10 digits: typo
+      expect(isValidPhoneDigits('989121234567'), isTrue);
+      expect(isValidPhoneDigits('123'), isFalse);
+    });
   });
 
   group('excel', () {

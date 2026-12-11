@@ -2,7 +2,24 @@
 create extension if not exists pgtap with schema extensions;
 create schema if not exists tests;
 
+-- A driver account as Edge Function driver-account creates it (12.2026: drivers no longer sign up by SMS):
+-- a one-time token in driver_invites, then the auth user <phone>@drivers.kvin.invalid carrying that token.
 create or replace function tests.new_user(p_phone text) returns uuid
+language plpgsql security definer set search_path = '' as $$
+declare v uuid := gen_random_uuid();
+begin
+  insert into public.driver_invites (phone, full_name, token_hash)
+  values (p_phone, null, encode(extensions.digest('test-token-' || p_phone, 'sha256'), 'hex'));
+  insert into auth.users (id, instance_id, aud, role, email, email_confirmed_at, created_at, updated_at,
+                          raw_app_meta_data, raw_user_meta_data)
+  values (v, '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated',
+          p_phone || '@' || app.driver_login_domain(), now(), now(), now(),
+          '{}', jsonb_build_object('kvin_invite', 'test-token-' || p_phone));
+  return v;
+end $$;
+
+-- The old way: self sign-up by phone (SMS). Must be refused since 12.2026.
+create or replace function tests.new_phone_user(p_phone text) returns uuid
 language plpgsql security definer set search_path = '' as $$
 declare v uuid := gen_random_uuid();
 begin

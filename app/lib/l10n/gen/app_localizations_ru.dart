@@ -1655,4 +1655,68 @@ class LRu extends L {
   @override
   String get cancelRefundGranted =>
       'Залог вернётся: диспетчер разрешил отказ без потерь.';
+
+  @override
+  String get errDeletionRequested =>
+      'Пользователь попросил удалить аккаунт, разблокировать нельзя';
+
+  @override
+  String get invalidPhoneOrPassword => 'Неверный телефон или пароль';
+
+  @override
+  String get driverLoginHint =>
+      'Логин и пароль выдаёт диспетчер. Забыли пароль? Попросите диспетчера сбросить его.';
+
+  @override
+  String get changePassword => 'Сменить пароль';
+
+  @override
+  String get changeTempPasswordTitle => 'Придумайте свой пароль';
+
+  @override
+  String get changeTempPasswordText =>
+      'Сейчас у вас временный пароль от диспетчера. Придумайте свой, чтобы входить могли только вы.';
+
+  @override
+  String get passwordChanged => 'Пароль изменён';
+
+  @override
+  String get addDriver => 'Добавить водителя';
+
+  @override
+  String get driverAccountCreated => 'Аккаунт водителя создан';
+
+  @override
+  String get driverPasswordReset => 'Пароль водителя сброшен';
+
+  @override
+  String get driverCredentialsText =>
+      'Передайте водителю логин и временный пароль. При первом входе приложение попросит придумать свой пароль. Временный пароль больше не будет показан.';
+
+  @override
+  String get loginLabel => 'Логин';
+
+  @override
+  String get tempPassword => 'Временный пароль';
+
+  @override
+  String get resetPassword => 'Сбросить пароль';
+
+  @override
+  String get resetPasswordConfirm =>
+      'Старый пароль перестанет работать, водитель выйдет из приложения на всех телефонах.';
+
+  @override
+  String get tempPasswordNotChanged => 'Временный пароль не сменён';
+
+  @override
+  String get copyLoginPassword => 'Скопировать логин и пароль';
+
+  @override
+  String credentialsCopyText(String login, String password) {
+    return 'Вход в KVIN: логин $login, пароль $password';
+  }
+
+  @override
+  String get newPasswordSame => 'Новый пароль должен отличаться от старого';
 }

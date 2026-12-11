@@ -1660,4 +1660,68 @@ class LEn extends L {
   @override
   String get cancelRefundGranted =>
       'The deposit will be refunded: the dispatcher allowed refusing without loss.';
+
+  @override
+  String get errDeletionRequested =>
+      'The user asked to delete the account, it can\'t be unblocked';
+
+  @override
+  String get invalidPhoneOrPassword => 'Wrong phone or password';
+
+  @override
+  String get driverLoginHint =>
+      'The dispatcher gives you the login and password. Forgot the password? Ask the dispatcher to reset it.';
+
+  @override
+  String get changePassword => 'Change password';
+
+  @override
+  String get changeTempPasswordTitle => 'Choose your own password';
+
+  @override
+  String get changeTempPasswordText =>
+      'You have a temporary password from the dispatcher. Choose your own so that only you can sign in.';
+
+  @override
+  String get passwordChanged => 'Password changed';
+
+  @override
+  String get addDriver => 'Add driver';
+
+  @override
+  String get driverAccountCreated => 'Driver account created';
+
+  @override
+  String get driverPasswordReset => 'Driver password reset';
+
+  @override
+  String get driverCredentialsText =>
+      'Give the driver the login and the temporary password. At first sign-in the app asks for a new password. The temporary password won\'t be shown again.';
+
+  @override
+  String get loginLabel => 'Login';
+
+  @override
+  String get tempPassword => 'Temporary password';
+
+  @override
+  String get resetPassword => 'Reset password';
+
+  @override
+  String get resetPasswordConfirm =>
+      'The old password stops working and the driver is signed out on all phones.';
+
+  @override
+  String get tempPasswordNotChanged => 'Temporary password not changed';
+
+  @override
+  String get copyLoginPassword => 'Copy login and password';
+
+  @override
+  String credentialsCopyText(String login, String password) {
+    return 'KVIN sign-in: login $login, password $password';
+  }
+
+  @override
+  String get newPasswordSame => 'The new password must differ from the old one';
 }

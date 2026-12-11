@@ -29,6 +29,7 @@ String errorText(L l, Object e) {
   if (e is AuthException) {
     if (e.code == 'invalid_credentials' || e.message.contains('Invalid login credentials')) return l.invalidCredentials;
     if (e.code == 'weak_password') return l.passwordTooShort;
+    if (e.code == 'user_banned') return l.blockedText;
     return l.invalidCode;
   }
   if (e is FunctionException) {
@@ -145,6 +146,8 @@ String codeText(L l, String code) {
       return l.errNoDeletionRequest;
     case 'OTHER_TRIP_ACTIVE':
       return l.errOtherTripActive;
+    case 'DELETION_REQUESTED':
+      return l.errDeletionRequested;
   }
   return l.errorGeneric;
 }

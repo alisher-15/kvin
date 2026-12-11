@@ -112,6 +112,14 @@ class AccountCard extends ConsumerWidget {
             label: Text(l.logout),
           ),
         ]),
+        Align(
+          alignment: AlignmentDirectional.centerEnd,
+          child: TextButton.icon(
+            onPressed: () => context.push('/password'),
+            icon: const Icon(Icons.password),
+            label: Text(l.changePassword),
+          ),
+        ),
         // R-5 (App Store 5.1.1(v)): account deletion on request
         if (p?.role == 'driver' || p?.role == 'client')
           Align(

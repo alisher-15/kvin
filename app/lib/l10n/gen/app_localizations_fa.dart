@@ -1654,4 +1654,68 @@ class LFa extends L {
   @override
   String get cancelRefundGranted =>
       'ودیعه بازگردانده می‌شود: اپراتور انصراف بدون ضرر را مجاز کرده است.';
+
+  @override
+  String get errDeletionRequested =>
+      'کاربر درخواست حذف حساب داده است، رفع انسداد ممکن نیست';
+
+  @override
+  String get invalidPhoneOrPassword => 'شماره تلفن یا رمز عبور اشتباه است';
+
+  @override
+  String get driverLoginHint =>
+      'نام کاربری و رمز عبور را دیسپچر می‌دهد. رمز را فراموش کرده‌اید؟ از دیسپچر بخواهید آن را بازنشانی کند.';
+
+  @override
+  String get changePassword => 'تغییر رمز عبور';
+
+  @override
+  String get changeTempPasswordTitle => 'رمز عبور خود را انتخاب کنید';
+
+  @override
+  String get changeTempPasswordText =>
+      'اکنون رمز موقت دیسپچر را دارید. رمز خودتان را انتخاب کنید تا فقط شما بتوانید وارد شوید.';
+
+  @override
+  String get passwordChanged => 'رمز عبور تغییر کرد';
+
+  @override
+  String get addDriver => 'افزودن راننده';
+
+  @override
+  String get driverAccountCreated => 'حساب راننده ایجاد شد';
+
+  @override
+  String get driverPasswordReset => 'رمز عبور راننده بازنشانی شد';
+
+  @override
+  String get driverCredentialsText =>
+      'نام کاربری و رمز موقت را به راننده بدهید. در اولین ورود، برنامه رمز جدیدی می‌خواهد. رمز موقت دوباره نمایش داده نمی‌شود.';
+
+  @override
+  String get loginLabel => 'نام کاربری';
+
+  @override
+  String get tempPassword => 'رمز موقت';
+
+  @override
+  String get resetPassword => 'بازنشانی رمز عبور';
+
+  @override
+  String get resetPasswordConfirm =>
+      'رمز قبلی دیگر کار نمی‌کند و راننده از برنامه در همه گوشی‌ها خارج می‌شود.';
+
+  @override
+  String get tempPasswordNotChanged => 'رمز موقت تغییر نکرده است';
+
+  @override
+  String get copyLoginPassword => 'کپی نام کاربری و رمز';
+
+  @override
+  String credentialsCopyText(String login, String password) {
+    return 'ورود به KVIN: نام کاربری $login، رمز $password';
+  }
+
+  @override
+  String get newPasswordSame => 'رمز جدید باید با رمز قبلی متفاوت باشد';
 }

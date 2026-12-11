@@ -1657,4 +1657,68 @@ class LKk extends L {
   @override
   String get cancelRefundGranted =>
       'Кепіл қайтарылады: диспетчер шығынсыз бас тартуға рұқсат берді.';
+
+  @override
+  String get errDeletionRequested =>
+      'Пайдаланушы аккаунтты жоюды сұрады, бұғаттан шығаруға болмайды';
+
+  @override
+  String get invalidPhoneOrPassword => 'Телефон немесе құпиясөз қате';
+
+  @override
+  String get driverLoginHint =>
+      'Логин мен құпиясөзді диспетчер береді. Құпиясөзді ұмыттыңыз ба? Диспетчерден оны қалпына келтіруді сұраңыз.';
+
+  @override
+  String get changePassword => 'Құпиясөзді ауыстыру';
+
+  @override
+  String get changeTempPasswordTitle => 'Өз құпиясөзіңізді ойлап табыңыз';
+
+  @override
+  String get changeTempPasswordText =>
+      'Қазір сізде диспетчер берген уақытша құпиясөз. Тек өзіңіз кіре алуыңыз үшін өз құпиясөзіңізді ойлап табыңыз.';
+
+  @override
+  String get passwordChanged => 'Құпиясөз өзгертілді';
+
+  @override
+  String get addDriver => 'Жүргізуші қосу';
+
+  @override
+  String get driverAccountCreated => 'Жүргізуші аккаунты құрылды';
+
+  @override
+  String get driverPasswordReset => 'Жүргізуші құпиясөзі қалпына келтірілді';
+
+  @override
+  String get driverCredentialsText =>
+      'Жүргізушіге логин мен уақытша құпиясөзді беріңіз. Алғаш кіргенде қолданба өз құпиясөзін ойлап табуды сұрайды. Уақытша құпиясөз қайта көрсетілмейді.';
+
+  @override
+  String get loginLabel => 'Логин';
+
+  @override
+  String get tempPassword => 'Уақытша құпиясөз';
+
+  @override
+  String get resetPassword => 'Құпиясөзді қалпына келтіру';
+
+  @override
+  String get resetPasswordConfirm =>
+      'Ескі құпиясөз жұмыс істемейді, жүргізуші барлық телефондағы қолданбадан шығады.';
+
+  @override
+  String get tempPasswordNotChanged => 'Уақытша құпиясөз ауыстырылмаған';
+
+  @override
+  String get copyLoginPassword => 'Логин мен құпиясөзді көшіру';
+
+  @override
+  String credentialsCopyText(String login, String password) {
+    return 'KVIN-ге кіру: логин $login, құпиясөз $password';
+  }
+
+  @override
+  String get newPasswordSame => 'Жаңа құпиясөз ескісінен өзгеше болуы керек';
 }

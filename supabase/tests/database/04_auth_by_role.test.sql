@@ -1,4 +1,4 @@
--- BR-35: drivers sign up by phone (SMS) and are always drivers; clients/staff are e-mail accounts by invitation only.
+-- BR-35: drivers are created by staff (login = phone + password, since 12.2026); clients/staff are e-mail accounts by invitation only.
 begin;
 select * from no_plan();
 
@@ -8,9 +8,11 @@ create or replace function pg_temp.fx(p text) returns uuid language sql as $$ se
 
 insert into fx values ('admin', tests.staff('admin4', 'admin')), ('disp', tests.staff('disp4'));
 
--- phone sign-up => driver
+-- self sign-up by phone (SMS) is closed; a staff-created account (one-time token) is a driver
+select throws_ok($$ select tests.new_phone_user('77400000019') $$, 'P0001', 'SIGNUP_NOT_ALLOWED',
+                 'SMS self sign-up is refused');
 insert into fx values ('drv', tests.new_user('77400000011'));
-select is((select role::text from profiles where id = pg_temp.fx('drv')), 'driver', 'SMS sign-up creates a driver');
+select is((select role::text from profiles where id = pg_temp.fx('drv')), 'driver', 'staff-created account is a driver');
 select ok((select exists (select 1 from driver_profiles where driver_id = pg_temp.fx('drv'))), 'driver profile created');
 
 -- e-mail sign-up without invitation is refused

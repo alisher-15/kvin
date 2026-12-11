@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../features/auth/change_password_screen.dart';
 import '../features/auth/code_login_screen.dart';
 import '../features/auth/login_screen.dart';
 import '../features/client/client_home.dart';
@@ -62,6 +63,8 @@ final routerProvider = Provider<GoRouter>((ref) {
         return loc == '/splash' ? null : '/splash';
       }
       if (profile.status == 'blocked') return loc == '/blocked' ? null : '/blocked';
+      // A driver with the dispatcher's temporary password picks their own first.
+      if (profile.mustChangePassword) return loc == '/password' ? null : '/password';
 
       final home = homeFor(profile.role);
       if (loc == '/splash' || loc.startsWith('/login') || loc == '/blocked' || loc == '/') return home;
@@ -76,6 +79,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/login', builder: (_, _) => const LoginScreen()),
       GoRoute(path: '/login/code', builder: (_, s) => CodeLoginScreen(initialEmail: s.extra as String?)),
       GoRoute(path: '/blocked', builder: (_, _) => const BlockedScreen()),
+      GoRoute(path: '/password', builder: (_, _) => const ChangePasswordScreen()),
       GoRoute(path: '/notifications', builder: (_, _) => const NotificationsScreen()),
       // ------------------------------------------------------------ driver
       GoRoute(

@@ -7,6 +7,7 @@ import '../../core/format.dart';
 import '../../core/labels.dart';
 import '../../core/supa.dart';
 import '../../core/widgets.dart';
+import 'driver_account.dart';
 import 'staff_shell.dart';
 
 final staffDriversProvider = FutureProvider.autoDispose.family<List<Json>, String>((ref, filter) async {
@@ -44,7 +45,18 @@ class _StaffDriversScreenState extends ConsumerState<StaffDriversScreen> {
       'blocked': l.blocked,
       'all': l.all,
     };
-    return StaffPage(
+    return Scaffold(
+      floatingActionButton: FloatingActionButton.extended(
+        icon: const Icon(Icons.person_add_alt),
+        label: Text(l.addDriver),
+        onPressed: () async {
+          if (await showAddDriverDialog(context)) {
+            setState(() => _filter = 'all');
+            ref.invalidate(staffDriversProvider);
+          }
+        },
+      ),
+      body: StaffPage(
       child: Column(children: [
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
@@ -104,6 +116,7 @@ class _StaffDriversScreenState extends ConsumerState<StaffDriversScreen> {
               }).toList();
               if (items.isEmpty) return EmptyState(l.noData);
               return ListView.separated(
+                padding: const EdgeInsets.only(bottom: 96),
                 itemCount: items.length,
                 separatorBuilder: (_, _) => const Divider(height: 1),
                 itemBuilder: (c, i) {
@@ -118,6 +131,8 @@ class _StaffDriversScreenState extends ConsumerState<StaffDriversScreen> {
                     trailing: Wrap(spacing: 6, children: [
                       if ((d['docs_pending'] as num? ?? 0) > 0)
                         Badge(label: Text('${d['docs_pending']}'), child: const Icon(Icons.description_outlined)),
+                      if (d['must_change_password'] == true)
+                        StatusChip(l.tempPasswordNotChanged, statusColor('pending')),
                       if (d['status'] == 'blocked') StatusChip(l.blocked, statusColor('blocked')),
                       StatusChip(verificationLabel(l, v), statusColor(v)),
                     ]),
@@ -129,6 +144,7 @@ class _StaffDriversScreenState extends ConsumerState<StaffDriversScreen> {
           ),
         ),
       ]),
+      ),
     );
   }
 }
