@@ -1,0 +1,18 @@
+# Review S-4: Docker publishes ports past ufw, so nothing of Supabase may listen on the public interface.
+# Use it next to the official compose file (from /opt/supabase):
+#   docker compose -f docker-compose.yml -f /opt/avtovoz/infra/docker-compose.supabase-ports.yml up -d
+# Caddy reaches Kong over the docker network; the host keeps only loopback ports for psql, backups and the
+# Studio tunnel (ssh -L 8000:127.0.0.1:8000 <server>). Needs Docker Compose 2.24+ (the !override tag).
+# Check after deploy: `ss -tlnp` shows 5432/6543/8000/8443/4000 only on 127.0.0.1, and from outside
+# `nmap -Pn -p 1-65535 <ip>` finds only 22, 80, 443.
+services:
+  kong:
+    ports: !override
+      - "127.0.0.1:8000:8000"
+  supavisor:
+    ports: !override
+      - "127.0.0.1:5432:5432"
+      - "127.0.0.1:6543:6543"
+  analytics:
+    ports: !override
+      - "127.0.0.1:4000:4000"

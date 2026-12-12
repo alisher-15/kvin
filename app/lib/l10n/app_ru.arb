@@ -553,12 +553,17 @@
   "errInvalidTransition": "Нельзя пропускать шаги",
   "errVideoRequired": "Сначала снимите видео",
   "errVideoTooLong": "Видео длиннее 15 секунд",
+  "errFileNotUploaded": "Файл ещё не загрузился, попробуйте снова",
+  "errFileTooSmall": "Файл пустой или повреждён, снимите заново",
+  "errInvalidFileType": "Неверный тип файла: нужно видео или фото",
   "errNoCars": "В рейсе нет авто",
   "errTripInProgress": "Рейс уже начат — обратитесь к диспетчеру",
   "errTripCancelled": "Рейс отменён",
   "errCommentRequired": "Нужен комментарий",
   "errReasonRequired": "Укажите причину",
   "errPhoneTaken": "Этот номер уже зарегистрирован",
+  "errPasswordNotChanged": "Новый пароль должен отличаться от временного",
+  "errAccountNotSaved": "Аккаунт не сохранён, попробуйте ещё раз",
   "errInvalidPhone": "Неверный номер телефона",
   "errCapacityExceeded": "В автовозе нет свободного места",
   "errCarLocked": "Авто уже погружено — менять нельзя",
@@ -833,5 +838,82 @@
   "staffPhone": "Телефон для водителей",
   "errManagerNotStaff": "Менеджером может быть только диспетчер или админ",
   "errReserveDisabled": "Резерв выключен: заказ берёт тот, кто первым примет",
-  "cancelRefundGranted": "Залог вернётся: диспетчер разрешил отказ без потерь."
+  "cancelRefundGranted": "Залог вернётся: диспетчер разрешил отказ без потерь.",
+  "errDeletionRequested": "Пользователь попросил удалить аккаунт, разблокировать нельзя",
+  "invalidPhoneOrPassword": "Неверный телефон или пароль",
+  "driverLoginHint": "Логин и пароль выдаёт диспетчер. Забыли пароль? Попросите диспетчера сбросить его.",
+  "changePassword": "Сменить пароль",
+  "changeTempPasswordTitle": "Придумайте свой пароль",
+  "changeTempPasswordText": "Сейчас у вас временный пароль от диспетчера. Придумайте свой, чтобы входить могли только вы.",
+  "passwordChanged": "Пароль изменён",
+  "addDriver": "Добавить водителя",
+  "driverAccountCreated": "Аккаунт водителя создан",
+  "driverPasswordReset": "Пароль водителя сброшен",
+  "driverCredentialsText": "Передайте водителю логин и временный пароль. При первом входе приложение попросит придумать свой пароль. Временный пароль больше не будет показан.",
+  "loginLabel": "Логин",
+  "tempPassword": "Временный пароль",
+  "resetPassword": "Сбросить пароль",
+  "resetPasswordConfirm": "Старый пароль перестанет работать, водитель выйдет из приложения на всех телефонах.",
+  "tempPasswordNotChanged": "Временный пароль не сменён",
+  "copyLoginPassword": "Скопировать логин и пароль",
+  "credentialsCopyText": "Вход в KVIN: логин {login}, пароль {password}",
+  "@credentialsCopyText": {
+    "placeholders": {
+      "login": {
+        "type": "String"
+      },
+      "password": {
+        "type": "String"
+      }
+    }
+  },
+  "newPasswordSame": "Новый пароль должен отличаться от старого",
+  "gpsSuspect": "Подозрительный GPS",
+  "gpsMocked": "Телефон сообщил о приложении подмены геолокации",
+  "gpsSpeedJump": "Скачок точки: {kmh} км/ч, так грузовик не едет",
+  "@gpsSpeedJump": {
+    "placeholders": {
+      "kmh": {
+        "type": "String"
+      }
+    }
+  },
+  "gpsChecked": "Проверено",
+  "inbox": "Входящие",
+  "inboxEmpty": "Всё разобрано, ничего не ждёт",
+  "inboxReceipt": "Чек залога на проверку",
+  "inboxDriverDocs": "Документы водителя на проверку",
+  "inboxRefused": "Водитель отказался после залога",
+  "inboxRefund": "Вернуть залог водителю",
+  "inboxDispute": "Спор по рейсу",
+  "inboxNoGps": "Нет GPS от машины",
+  "tripNotes": "Заметки диспетчера",
+  "addNote": "Добавить заметку",
+  "pickedCount": "Выбрано: {n}",
+  "@pickedCount": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "etaLabel": "Прибытие",
+  "etaApprox": "примерно {time}",
+  "@etaApprox": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "kmLeft": "осталось {km} км",
+  "@kmLeft": {
+    "placeholders": {
+      "km": {
+        "type": "String"
+      }
+    }
+  },
+  "batterySettings": "Настройки батареи",
+  "copyOrder": "Создать похожий"
 }

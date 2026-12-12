@@ -72,6 +72,16 @@ class StaffTripScreen extends ConsumerWidget {
                 if (t['client_comment'] != null) InfoRow(l.comment, t['client_comment'] as String),
                 if (t['dispute_resolution'] != null) InfoRow(l.resolution, t['dispute_resolution'] as String),
                 if (t['cancel_reason'] != null) InfoRow(l.reason, t['cancel_reason'] as String),
+                if (t['gps_suspect_at'] != null)
+                  // S-7: a mock-location app or an impossible jump; staff look at the track and clear the mark
+                  InfoRow(
+                    l.gpsSuspect,
+                    gpsSuspectText(l, t['gps_suspect_reason'] as String?),
+                    trailing: TextButton(
+                      onPressed: () => act(() async => rpc('staff_clear_gps_suspect', {'p_trip': tripId})),
+                      child: Text(l.gpsChecked),
+                    ),
+                  ),
                 const SizedBox(height: 8),
                 Wrap(spacing: 8, runSpacing: 8, children: [
                   if (status == 'disputed' || status == 'unloaded')
@@ -145,6 +155,7 @@ class StaffTripScreen extends ConsumerWidget {
                 ]),
               ]),
             ),
+            SectionCard(title: l.tripNotes, child: _TripNotes(tripId)),
             Padding(padding: const EdgeInsets.all(12), child: TripTrackMap(trip: t, height: 360)),
             SectionCard(title: '${l.videos} · ${l.waybillPhotos}', child: TripMediaList(tripId)),
             if (!general) SectionCard(title: l.cars, child: TripCars(tripId)),
@@ -152,6 +163,49 @@ class StaffTripScreen extends ConsumerWidget {
           ]),
         );
       },
+    );
+  }
+}
+
+final _tripNotesProvider = FutureProvider.autoDispose.family<List<Json>, String>((ref, id) async =>
+    rows(await sb.from('trip_notes').select('*, author:profiles(full_name)').eq('trip_id', id).order('created_at')));
+
+/// Review P-8: staff notes on a trip ("the driver called: queue at the border"), seen by staff only.
+class _TripNotes extends ConsumerWidget {
+  const _TripNotes(this.tripId);
+  final String tripId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l;
+    final lang = context.lang;
+    return AsyncBody(
+      value: ref.watch(_tripNotesProvider(tripId)),
+      onRetry: () => ref.invalidate(_tripNotesProvider(tripId)),
+      data: (list) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        for (final n in list)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 6),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text('${fmtDateTime(parseTs(n['created_at']), lang)} · ${(n['author'] as Map?)?['full_name'] ?? ''}',
+                  style: Theme.of(context).textTheme.bodySmall),
+              Text('${n['body']}'),
+            ]),
+          ),
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: TextButton.icon(
+            icon: const Icon(Icons.add_comment_outlined),
+            label: Text(l.addNote),
+            onPressed: () async {
+              final body = await promptText(context, l.addNote);
+              if (body == null || !context.mounted) return;
+              await runAction(context, () async => rpc('staff_add_trip_note', {'p_trip': tripId, 'p_body': body}));
+              ref.invalidate(_tripNotesProvider(tripId));
+            },
+          ),
+        ),
+      ]),
     );
   }
 }

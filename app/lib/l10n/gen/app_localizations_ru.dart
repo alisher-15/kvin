@@ -1098,6 +1098,15 @@ class LRu extends L {
   String get errVideoTooLong => 'Видео длиннее 15 секунд';
 
   @override
+  String get errFileNotUploaded => 'Файл ещё не загрузился, попробуйте снова';
+
+  @override
+  String get errFileTooSmall => 'Файл пустой или повреждён, снимите заново';
+
+  @override
+  String get errInvalidFileType => 'Неверный тип файла: нужно видео или фото';
+
+  @override
   String get errNoCars => 'В рейсе нет авто';
 
   @override
@@ -1114,6 +1123,13 @@ class LRu extends L {
 
   @override
   String get errPhoneTaken => 'Этот номер уже зарегистрирован';
+
+  @override
+  String get errPasswordNotChanged =>
+      'Новый пароль должен отличаться от временного';
+
+  @override
+  String get errAccountNotSaved => 'Аккаунт не сохранён, попробуйте ещё раз';
 
   @override
   String get errInvalidPhone => 'Неверный номер телефона';
@@ -1655,4 +1671,136 @@ class LRu extends L {
   @override
   String get cancelRefundGranted =>
       'Залог вернётся: диспетчер разрешил отказ без потерь.';
+
+  @override
+  String get errDeletionRequested =>
+      'Пользователь попросил удалить аккаунт, разблокировать нельзя';
+
+  @override
+  String get invalidPhoneOrPassword => 'Неверный телефон или пароль';
+
+  @override
+  String get driverLoginHint =>
+      'Логин и пароль выдаёт диспетчер. Забыли пароль? Попросите диспетчера сбросить его.';
+
+  @override
+  String get changePassword => 'Сменить пароль';
+
+  @override
+  String get changeTempPasswordTitle => 'Придумайте свой пароль';
+
+  @override
+  String get changeTempPasswordText =>
+      'Сейчас у вас временный пароль от диспетчера. Придумайте свой, чтобы входить могли только вы.';
+
+  @override
+  String get passwordChanged => 'Пароль изменён';
+
+  @override
+  String get addDriver => 'Добавить водителя';
+
+  @override
+  String get driverAccountCreated => 'Аккаунт водителя создан';
+
+  @override
+  String get driverPasswordReset => 'Пароль водителя сброшен';
+
+  @override
+  String get driverCredentialsText =>
+      'Передайте водителю логин и временный пароль. При первом входе приложение попросит придумать свой пароль. Временный пароль больше не будет показан.';
+
+  @override
+  String get loginLabel => 'Логин';
+
+  @override
+  String get tempPassword => 'Временный пароль';
+
+  @override
+  String get resetPassword => 'Сбросить пароль';
+
+  @override
+  String get resetPasswordConfirm =>
+      'Старый пароль перестанет работать, водитель выйдет из приложения на всех телефонах.';
+
+  @override
+  String get tempPasswordNotChanged => 'Временный пароль не сменён';
+
+  @override
+  String get copyLoginPassword => 'Скопировать логин и пароль';
+
+  @override
+  String credentialsCopyText(String login, String password) {
+    return 'Вход в KVIN: логин $login, пароль $password';
+  }
+
+  @override
+  String get newPasswordSame => 'Новый пароль должен отличаться от старого';
+
+  @override
+  String get gpsSuspect => 'Подозрительный GPS';
+
+  @override
+  String get gpsMocked => 'Телефон сообщил о приложении подмены геолокации';
+
+  @override
+  String gpsSpeedJump(String kmh) {
+    return 'Скачок точки: $kmh км/ч, так грузовик не едет';
+  }
+
+  @override
+  String get gpsChecked => 'Проверено';
+
+  @override
+  String get inbox => 'Входящие';
+
+  @override
+  String get inboxEmpty => 'Всё разобрано, ничего не ждёт';
+
+  @override
+  String get inboxReceipt => 'Чек залога на проверку';
+
+  @override
+  String get inboxDriverDocs => 'Документы водителя на проверку';
+
+  @override
+  String get inboxRefused => 'Водитель отказался после залога';
+
+  @override
+  String get inboxRefund => 'Вернуть залог водителю';
+
+  @override
+  String get inboxDispute => 'Спор по рейсу';
+
+  @override
+  String get inboxNoGps => 'Нет GPS от машины';
+
+  @override
+  String get tripNotes => 'Заметки диспетчера';
+
+  @override
+  String get addNote => 'Добавить заметку';
+
+  @override
+  String pickedCount(String n) {
+    return 'Выбрано: $n';
+  }
+
+  @override
+  String get etaLabel => 'Прибытие';
+
+  @override
+  String etaApprox(String time) {
+    return 'примерно $time';
+  }
+
+  @override
+  String kmLeft(String km) {
+    return 'осталось $km км';
+  }
+
+  @override
+  String get batterySettings => 'Настройки батареи';
+
+  @override
+  String get copyOrder => 'Создать похожий';
 }

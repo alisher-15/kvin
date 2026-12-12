@@ -39,7 +39,10 @@ Future<(CameraController?, CameraIssue?)> openBackCamera({required bool audio}) 
     if (cams.isEmpty) return (null, CameraIssue.unavailable);
     final back = cams.firstWhere((c) => c.lensDirection == CameraLensDirection.back, orElse: () => cams.first);
     for (var attempt = 0;; attempt++) {
-      final c = CameraController(back, ResolutionPreset.high, enableAudio: audio, imageFormatGroup: ImageFormatGroup.jpeg);
+      // Review D-4: video at 480p (a 30 s clip is a few MB instead of tens, it uploads on a weak network);
+      // waybill photos stay sharp enough to read.
+      final c = CameraController(back, audio ? ResolutionPreset.medium : ResolutionPreset.high,
+          enableAudio: audio, imageFormatGroup: ImageFormatGroup.jpeg);
       try {
         await c.initialize().timeout(const Duration(seconds: 8));
         return (c, null);

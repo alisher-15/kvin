@@ -11,7 +11,14 @@ import '../../core/theme.dart';
 import '../../core/widgets.dart';
 import '../common/trip_data.dart';
 import '../common/trip_widgets.dart';
+import '../staff/reports.dart';
 import 'client_order_screen.dart';
+
+/// Review C-2: the approximate arrival time, only while the truck is on the road (and the setting is on).
+final tripEtaProvider = FutureProvider.autoDispose.family<Json?, String>((ref, id) async {
+  final r = await rpc('trip_eta', {'p_trip': id});
+  return r == null ? null : (r as Map).cast<String, dynamic>();
+});
 
 /// C-4..C-6: trip details, videos, documents and acceptance of the whole trip (BR-29).
 class ClientTripScreen extends ConsumerStatefulWidget {
@@ -35,7 +42,10 @@ class _ClientTripScreenState extends ConsumerState<ClientTripScreen> {
           schema: 'public',
           table: 'trips',
           filter: PostgresChangeFilter(type: PostgresChangeFilterType.eq, column: 'id', value: widget.tripId),
-          callback: (_) => invalidateTrip(ref, widget.tripId),
+          callback: (_) {
+            invalidateTrip(ref, widget.tripId);
+            ref.invalidate(tripEtaProvider(widget.tripId));
+          },
         )
         .subscribe();
   }
@@ -52,7 +62,20 @@ class _ClientTripScreenState extends ConsumerState<ClientTripScreen> {
     final lang = context.lang;
     final trip = ref.watch(tripProvider(widget.tripId));
     return Scaffold(
-      appBar: AppBar(title: Text(l.tripTitle('${trip.value?['order_number'] ?? ''}'))),
+      appBar: AppBar(title: Text(l.tripTitle('${trip.value?['order_number'] ?? ''}')), actions: [
+        // Review C-5: the client downloads the trip report themselves.
+        IconButton(
+          tooltip: l.reportTrip,
+          icon: const Icon(Icons.picture_as_pdf),
+          onPressed: trip.value == null
+              ? null
+              : () => runAction(context, () async {
+                    final data = (await rpc('client_trip_report', {'p_trip': widget.tripId}) as Map).cast<String, dynamic>();
+                    final bytes = await Reports.trip(data, l, lang);
+                    await saveBytes('trip_${trip.value?['order_number'] ?? ''}.pdf', bytes, 'application/pdf');
+                  }),
+        ),
+      ]),
       body: RefreshIndicator(
         onRefresh: () async => invalidateTrip(ref, widget.tripId),
         child: AsyncBody(
@@ -102,6 +125,10 @@ class _ClientTripScreenState extends ConsumerState<ClientTripScreen> {
                   ] else
                     InfoRow(l.cars, '${t['cars_count']}'),
                   if (t['seal_no'] != null) InfoRow(l.sealNo, t['seal_no'] as String),
+                  if (t['status'] == 'in_transit')
+                    if (ref.watch(tripEtaProvider(widget.tripId)).value case final eta?)
+                      InfoRow(l.etaLabel,
+                          '${l.etaApprox(fmtDateTime(parseTs(eta['eta']), lang))} · ${l.kmLeft('${(asNum(eta['km_left']) ?? 0).round()}')}'),
                   if (t['client_decision'] != null)
                     InfoRow(l.status, t['client_decision'] == 'accepted' ? l.decisionAccepted : l.decisionRejected),
                   if (t['client_comment'] != null) InfoRow(l.comment, t['client_comment'] as String),

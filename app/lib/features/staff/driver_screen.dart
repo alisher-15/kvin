@@ -7,6 +7,7 @@ import '../../core/format.dart';
 import '../../core/labels.dart';
 import '../../core/supa.dart';
 import '../../core/widgets.dart';
+import 'driver_account.dart';
 import 'drivers_screen.dart';
 import 'staff_shell.dart';
 
@@ -63,10 +64,24 @@ class StaffDriverScreen extends ConsumerWidget {
                 InfoRow(l.capacityGeneric, truckCapacityLine(l, d, context.lang)),
                 if (d['has_adr'] == true) InfoRow(l.dangerous, 'ADR ✓'),
                 if (blocked) InfoRow(l.blocked, d['blocked_reason'] as String? ?? ''),
+                if (d['must_change_password'] == true)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 8),
+                    child: Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: StatusChip(l.tempPasswordNotChanged, statusColor('pending')),
+                    ),
+                  ),
                 const SizedBox(height: 8),
-                Align(
-                  alignment: AlignmentDirectional.centerEnd,
-                  child: OutlinedButton.icon(
+                Wrap(alignment: WrapAlignment.end, spacing: 8, runSpacing: 8, children: [
+                  OutlinedButton.icon(
+                    icon: const Icon(Icons.password),
+                    label: Text(l.resetPassword),
+                    onPressed: () async {
+                      if (await resetDriverPassword(context, driverId)) refresh();
+                    },
+                  ),
+                  OutlinedButton.icon(
                     style: OutlinedButton.styleFrom(
                         foregroundColor: blocked ? null : Theme.of(context).colorScheme.error),
                     icon: Icon(blocked ? Icons.lock_open : Icons.block),
@@ -83,7 +98,7 @@ class StaffDriverScreen extends ConsumerWidget {
                       refresh();
                     },
                   ),
-                ),
+                ]),
               ]),
             ),
             SectionCard(

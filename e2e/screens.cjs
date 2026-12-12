@@ -12,7 +12,6 @@ const OUT = process.argv[2] || path.join(__dirname, 'customer-screens');
 const SERVICE = process.env.SUPABASE_SERVICE_ROLE_KEY ||
   'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImV4cCI6MTk4MzgxMjk5Nn0.EGIM96RAZx35lJzdJsyH-qQwv8Hdp7fsn3W0YpN81IU';
 const db = createClient('http://127.0.0.1:54321', SERVICE, { auth: { persistSession: false } });
-const TEST_OTP = new Set(['77000000011', '77000000012', '77000000013']);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const manifest = [];
 
@@ -65,18 +64,11 @@ async function loginDriver(browser, phone, { captureLogin = false } = {}) {
   await page.getByRole('tab', { name: /Водитель/ }).click();
   await sleep(600);
   await typeInto(page.getByRole('textbox', { name: /Номер телефона/ }), `+${phone}`);
-  await page.getByRole('button', { name: /Получить код/ }).click();
-  await page.getByRole('textbox', { name: /Код из SMS/ }).waitFor({ timeout: 20000 });
+  // Drivers sign in with the password the dispatcher issued (demo: Demo12345, set by e2e/driver_login.mjs).
+  await typeInto(page.getByRole('textbox', { name: /Пароль/ }), 'Demo12345');
   if (captureLogin) {
-    await shot(page, 'driver_01_login', 'driver', 'Вход водителя', 'Вход по номеру телефона и коду из SMS. Водитель регистрируется сам.', 800);
+    await shot(page, 'driver_01_login', 'driver', 'Вход водителя', 'Вход по номеру телефона и паролю. Аккаунт водителю создаёт диспетчер.', 800);
   }
-  let code = '123456';
-  if (!TEST_OTP.has(phone)) {
-    await sleep(500);
-    const { data } = await db.from('dev_sms_outbox').select('otp').eq('phone', phone).order('id', { ascending: false }).limit(1);
-    code = data[0].otp;
-  }
-  await typeInto(page.getByRole('textbox', { name: /Код из SMS/ }), code);
   await page.getByRole('button', { name: /^Войти$/ }).click();
   await sleep(3500);
   return page;

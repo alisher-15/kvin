@@ -2,7 +2,24 @@
 create extension if not exists pgtap with schema extensions;
 create schema if not exists tests;
 
+-- A driver account as Edge Function driver-account creates it (12.2026: drivers no longer sign up by SMS):
+-- a one-time token in driver_invites, then the auth user <phone>@drivers.kvin.invalid carrying that token.
 create or replace function tests.new_user(p_phone text) returns uuid
+language plpgsql security definer set search_path = '' as $$
+declare v uuid := gen_random_uuid();
+begin
+  insert into public.driver_invites (phone, full_name, token_hash)
+  values (p_phone, null, encode(extensions.digest('test-token-' || p_phone, 'sha256'), 'hex'));
+  insert into auth.users (id, instance_id, aud, role, email, email_confirmed_at, created_at, updated_at,
+                          raw_app_meta_data, raw_user_meta_data)
+  values (v, '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated',
+          p_phone || '@' || app.driver_login_domain(), now(), now(), now(),
+          '{}', jsonb_build_object('kvin_invite', 'test-token-' || p_phone));
+  return v;
+end $$;
+
+-- The old way: self sign-up by phone (SMS). Must be refused since 12.2026.
+create or replace function tests.new_phone_user(p_phone text) returns uuid
 language plpgsql security definer set search_path = '' as $$
 declare v uuid := gen_random_uuid();
 begin
@@ -199,3 +216,17 @@ $$;
 
 grant usage on schema tests to authenticated, anon;
 grant execute on all functions in schema tests to authenticated, anon;
+
+-- S-1: driver_add_media needs the file in storage. Puts a fake object with the size and type a phone would upload.
+create or replace function tests.put_media(p_path text, p_size bigint default null) returns void
+language plpgsql security definer set search_path = '' as $$
+declare
+  v_meta jsonb := jsonb_build_object(
+    'mimetype', case when p_path like '%.mp4' then 'video/mp4' else 'image/jpeg' end,
+    'size', coalesce(p_size, case when p_path like '%.mp4' then 5000000 else 300000 end));
+begin
+  update storage.objects set metadata = v_meta where bucket_id = 'trip-media' and name = p_path;
+  if not found then
+    insert into storage.objects (bucket_id, name, metadata) values ('trip-media', p_path, v_meta);
+  end if;
+end $$;

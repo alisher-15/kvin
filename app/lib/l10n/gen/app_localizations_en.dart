@@ -1102,6 +1102,16 @@ class LEn extends L {
   String get errVideoTooLong => 'Video is longer than 15 seconds';
 
   @override
+  String get errFileNotUploaded => 'The file has not uploaded yet, try again';
+
+  @override
+  String get errFileTooSmall => 'The file is empty or damaged, record it again';
+
+  @override
+  String get errInvalidFileType =>
+      'Wrong file type: a video or photo is needed';
+
+  @override
   String get errNoCars => 'No cars in this trip';
 
   @override
@@ -1119,6 +1129,14 @@ class LEn extends L {
 
   @override
   String get errPhoneTaken => 'This number is already registered';
+
+  @override
+  String get errPasswordNotChanged =>
+      'The new password must differ from the temporary one';
+
+  @override
+  String get errAccountNotSaved =>
+      'The account was not saved, please try again';
 
   @override
   String get errInvalidPhone => 'Invalid phone number';
@@ -1660,4 +1678,136 @@ class LEn extends L {
   @override
   String get cancelRefundGranted =>
       'The deposit will be refunded: the dispatcher allowed refusing without loss.';
+
+  @override
+  String get errDeletionRequested =>
+      'The user asked to delete the account, it can\'t be unblocked';
+
+  @override
+  String get invalidPhoneOrPassword => 'Wrong phone or password';
+
+  @override
+  String get driverLoginHint =>
+      'The dispatcher gives you the login and password. Forgot the password? Ask the dispatcher to reset it.';
+
+  @override
+  String get changePassword => 'Change password';
+
+  @override
+  String get changeTempPasswordTitle => 'Choose your own password';
+
+  @override
+  String get changeTempPasswordText =>
+      'You have a temporary password from the dispatcher. Choose your own so that only you can sign in.';
+
+  @override
+  String get passwordChanged => 'Password changed';
+
+  @override
+  String get addDriver => 'Add driver';
+
+  @override
+  String get driverAccountCreated => 'Driver account created';
+
+  @override
+  String get driverPasswordReset => 'Driver password reset';
+
+  @override
+  String get driverCredentialsText =>
+      'Give the driver the login and the temporary password. At first sign-in the app asks for a new password. The temporary password won\'t be shown again.';
+
+  @override
+  String get loginLabel => 'Login';
+
+  @override
+  String get tempPassword => 'Temporary password';
+
+  @override
+  String get resetPassword => 'Reset password';
+
+  @override
+  String get resetPasswordConfirm =>
+      'The old password stops working and the driver is signed out on all phones.';
+
+  @override
+  String get tempPasswordNotChanged => 'Temporary password not changed';
+
+  @override
+  String get copyLoginPassword => 'Copy login and password';
+
+  @override
+  String credentialsCopyText(String login, String password) {
+    return 'KVIN sign-in: login $login, password $password';
+  }
+
+  @override
+  String get newPasswordSame => 'The new password must differ from the old one';
+
+  @override
+  String get gpsSuspect => 'Suspicious GPS';
+
+  @override
+  String get gpsMocked => 'The phone reported a fake-location app';
+
+  @override
+  String gpsSpeedJump(String kmh) {
+    return 'Point jump: $kmh km/h, a truck cannot drive that fast';
+  }
+
+  @override
+  String get gpsChecked => 'Checked';
+
+  @override
+  String get inbox => 'Inbox';
+
+  @override
+  String get inboxEmpty => 'All clear, nothing is waiting';
+
+  @override
+  String get inboxReceipt => 'Deposit receipt to check';
+
+  @override
+  String get inboxDriverDocs => 'Driver documents to check';
+
+  @override
+  String get inboxRefused => 'Driver refused after the deposit';
+
+  @override
+  String get inboxRefund => 'Return the deposit to the driver';
+
+  @override
+  String get inboxDispute => 'Trip dispute';
+
+  @override
+  String get inboxNoGps => 'No GPS from the truck';
+
+  @override
+  String get tripNotes => 'Dispatcher notes';
+
+  @override
+  String get addNote => 'Add a note';
+
+  @override
+  String pickedCount(String n) {
+    return 'Selected: $n';
+  }
+
+  @override
+  String get etaLabel => 'Arrival';
+
+  @override
+  String etaApprox(String time) {
+    return 'about $time';
+  }
+
+  @override
+  String kmLeft(String km) {
+    return '$km km left';
+  }
+
+  @override
+  String get batterySettings => 'Battery settings';
+
+  @override
+  String get copyOrder => 'Create a similar one';
 }

@@ -339,12 +339,17 @@ errInvalidState,Действие недоступно в текущем стат
 errInvalidTransition,Нельзя пропускать шаги,Қадамдарды өткізіп жіберуге болмайды,Steps cannot be skipped,نمی‌توان مراحل را رد کرد
 errVideoRequired,Сначала снимите видео,Алдымен видео түсіріңіз,Record the video first,ابتدا ویدئو ضبط کنید
 errVideoTooLong,Видео длиннее 15 секунд,Видео 15 секундтан ұзақ,Video is longer than 15 seconds,ویدئو بیش از ۱۵ ثانیه است
+errFileNotUploaded,"Файл ещё не загрузился, попробуйте снова","Файл әлі жүктелмеді, қайта көріңіз","The file has not uploaded yet, try again","فایل هنوز بارگذاری نشده است، دوباره تلاش کنید"
+errFileTooSmall,"Файл пустой или повреждён, снимите заново","Файл бос немесе бүлінген, қайта түсіріңіз","The file is empty or damaged, record it again","فایل خالی یا خراب است، دوباره ضبط کنید"
+errInvalidFileType,"Неверный тип файла: нужно видео или фото","Файл түрі дұрыс емес: бейне немесе фото керек","Wrong file type: a video or photo is needed","نوع فایل نادرست است: ویدئو یا عکس لازم است"
 errNoCars,В рейсе нет авто,Рейсте көлік жоқ,No cars in this trip,در این سفر خودرویی نیست
 errTripInProgress,Рейс уже начат — обратитесь к диспетчеру,Рейс басталды — диспетчерге хабарласыңыз,Trip already started — contact the dispatcher,سفر آغاز شده است — با اپراتور تماس بگیرید
 errTripCancelled,Рейс отменён,Рейс тоқтатылды,Trip cancelled,سفر لغو شده است
 errCommentRequired,Нужен комментарий,Түсініктеме қажет,A comment is required,توضیح الزامی است
 errReasonRequired,Укажите причину,Себебін көрсетіңіз,Please give a reason,لطفاً دلیل را بنویسید
 errPhoneTaken,Этот номер уже зарегистрирован,Бұл нөмір тіркелген,This number is already registered,این شماره قبلاً ثبت شده است
+errPasswordNotChanged,Новый пароль должен отличаться от временного,Жаңа құпиясөз уақытшадан өзгеше болуы керек,The new password must differ from the temporary one,رمز جدید باید با رمز موقت متفاوت باشد
+errAccountNotSaved,"Аккаунт не сохранён, попробуйте ещё раз","Аккаунт сақталмады, қайталап көріңіз","The account was not saved, please try again","حساب ذخیره نشد، دوباره تلاش کنید"
 errInvalidPhone,Неверный номер телефона,Телефон нөмірі қате,Invalid phone number,شماره تلفن نامعتبر است
 errCapacityExceeded,В автовозе нет свободного места,Автовозда бос орын жоқ,No free space on this car carrier,در این خودروبر جای خالی نیست
 errCarLocked,Авто уже погружено — менять нельзя,Көлік тиелген — өзгертуге болмайды,Car already loaded — cannot change,خودرو بارگیری شده — قابل تغییر نیست
@@ -510,3 +515,42 @@ staffPhone,Телефон для водителей,Жүргізушілерге
 errManagerNotStaff,Менеджером может быть только диспетчер или админ,Менеджер тек диспетчер немесе әкімші бола алады,Only a dispatcher or admin can be a manager,فقط اپراتور یا مدیر سیستم می‌تواند مدیر باشد
 errReserveDisabled,"Резерв выключен: заказ берёт тот, кто первым примет",Резерв өшірулі: тапсырысты бірінші қабылдаған алады,The reserve is off: the order goes to whoever takes it first,رزرو غیرفعال است: سفارش به اولین پذیرنده می‌رسد
 cancelRefundGranted,Залог вернётся: диспетчер разрешил отказ без потерь.,Кепіл қайтарылады: диспетчер шығынсыз бас тартуға рұқсат берді.,The deposit will be refunded: the dispatcher allowed refusing without loss.,ودیعه بازگردانده می‌شود: اپراتور انصراف بدون ضرر را مجاز کرده است.
+errDeletionRequested,"Пользователь попросил удалить аккаунт, разблокировать нельзя","Пайдаланушы аккаунтты жоюды сұрады, бұғаттан шығаруға болмайды","The user asked to delete the account, it can't be unblocked",کاربر درخواست حذف حساب داده است، رفع انسداد ممکن نیست
+invalidPhoneOrPassword,Неверный телефон или пароль,Телефон немесе құпиясөз қате,Wrong phone or password,شماره تلفن یا رمز عبور اشتباه است
+driverLoginHint,Логин и пароль выдаёт диспетчер. Забыли пароль? Попросите диспетчера сбросить его.,Логин мен құпиясөзді диспетчер береді. Құпиясөзді ұмыттыңыз ба? Диспетчерден оны қалпына келтіруді сұраңыз.,The dispatcher gives you the login and password. Forgot the password? Ask the dispatcher to reset it.,نام کاربری و رمز عبور را دیسپچر می‌دهد. رمز را فراموش کرده‌اید؟ از دیسپچر بخواهید آن را بازنشانی کند.
+changePassword,Сменить пароль,Құпиясөзді ауыстыру,Change password,تغییر رمز عبور
+changeTempPasswordTitle,Придумайте свой пароль,Өз құпиясөзіңізді ойлап табыңыз,Choose your own password,رمز عبور خود را انتخاب کنید
+changeTempPasswordText,"Сейчас у вас временный пароль от диспетчера. Придумайте свой, чтобы входить могли только вы.",Қазір сізде диспетчер берген уақытша құпиясөз. Тек өзіңіз кіре алуыңыз үшін өз құпиясөзіңізді ойлап табыңыз.,You have a temporary password from the dispatcher. Choose your own so that only you can sign in.,اکنون رمز موقت دیسپچر را دارید. رمز خودتان را انتخاب کنید تا فقط شما بتوانید وارد شوید.
+passwordChanged,Пароль изменён,Құпиясөз өзгертілді,Password changed,رمز عبور تغییر کرد
+addDriver,Добавить водителя,Жүргізуші қосу,Add driver,افزودن راننده
+driverAccountCreated,Аккаунт водителя создан,Жүргізуші аккаунты құрылды,Driver account created,حساب راننده ایجاد شد
+driverPasswordReset,Пароль водителя сброшен,Жүргізуші құпиясөзі қалпына келтірілді,Driver password reset,رمز عبور راننده بازنشانی شد
+driverCredentialsText,Передайте водителю логин и временный пароль. При первом входе приложение попросит придумать свой пароль. Временный пароль больше не будет показан.,Жүргізушіге логин мен уақытша құпиясөзді беріңіз. Алғаш кіргенде қолданба өз құпиясөзін ойлап табуды сұрайды. Уақытша құпиясөз қайта көрсетілмейді.,Give the driver the login and the temporary password. At first sign-in the app asks for a new password. The temporary password won't be shown again.,نام کاربری و رمز موقت را به راننده بدهید. در اولین ورود، برنامه رمز جدیدی می‌خواهد. رمز موقت دوباره نمایش داده نمی‌شود.
+loginLabel,Логин,Логин,Login,نام کاربری
+tempPassword,Временный пароль,Уақытша құпиясөз,Temporary password,رمز موقت
+resetPassword,Сбросить пароль,Құпиясөзді қалпына келтіру,Reset password,بازنشانی رمز عبور
+resetPasswordConfirm,"Старый пароль перестанет работать, водитель выйдет из приложения на всех телефонах.","Ескі құпиясөз жұмыс істемейді, жүргізуші барлық телефондағы қолданбадан шығады.",The old password stops working and the driver is signed out on all phones.,رمز قبلی دیگر کار نمی‌کند و راننده از برنامه در همه گوشی‌ها خارج می‌شود.
+tempPasswordNotChanged,Временный пароль не сменён,Уақытша құпиясөз ауыстырылмаған,Temporary password not changed,رمز موقت تغییر نکرده است
+copyLoginPassword,Скопировать логин и пароль,Логин мен құпиясөзді көшіру,Copy login and password,کپی نام کاربری و رمز
+credentialsCopyText,"Вход в KVIN: логин {login}, пароль {password}","KVIN-ге кіру: логин {login}, құпиясөз {password}","KVIN sign-in: login {login}, password {password}",ورود به KVIN: نام کاربری {login}، رمز {password}
+newPasswordSame,Новый пароль должен отличаться от старого,Жаңа құпиясөз ескісінен өзгеше болуы керек,The new password must differ from the old one,رمز جدید باید با رمز قبلی متفاوت باشد
+gpsSuspect,Подозрительный GPS,Күдікті GPS,Suspicious GPS,GPS مشکوک
+gpsMocked,"Телефон сообщил о приложении подмены геолокации","Телефон геолокацияны алмастыру қолданбасы туралы хабарлады","The phone reported a fake-location app","گوشی از برنامه جعل موقعیت خبر داد"
+gpsSpeedJump,"Скачок точки: {kmh} км/ч, так грузовик не едет","Нүкте секірісі: {kmh} км/сағ, жүк көлігі бұлай жүрмейді","Point jump: {kmh} km/h, a truck cannot drive that fast","پرش نقطه: {kmh} کیلومتر بر ساعت، کامیون این‌طور حرکت نمی‌کند"
+gpsChecked,Проверено,Тексерілді,Checked,بررسی شد
+inbox,Входящие,Кіріс,Inbox,صندوق ورودی
+inboxEmpty,"Всё разобрано, ничего не ждёт","Бәрі қаралды, ештеңе күтпейді","All clear, nothing is waiting",همه بررسی شده، چیزی در انتظار نیست
+inboxReceipt,Чек залога на проверку,Тексеруге кепілақы чегі,Deposit receipt to check,رسید سپرده برای بررسی
+inboxDriverDocs,Документы водителя на проверку,Жүргізуші құжаттары тексеруге,Driver documents to check,مدارک راننده برای بررسی
+inboxRefused,Водитель отказался после залога,Жүргізуші кепілақыдан кейін бас тартты,Driver refused after the deposit,راننده پس از سپرده انصراف داد
+inboxRefund,Вернуть залог водителю,Жүргізушіге кепілақыны қайтару,Return the deposit to the driver,بازگرداندن سپرده به راننده
+inboxDispute,Спор по рейсу,Рейс бойынша дау,Trip dispute,اختلاف درباره سفر
+inboxNoGps,Нет GPS от машины,Көліктен GPS жоқ,No GPS from the truck,موقعیت GPS از کامیون نمی‌رسد
+tripNotes,Заметки диспетчера,Диспетчер жазбалары,Dispatcher notes,یادداشت‌های اپراتور
+addNote,Добавить заметку,Жазба қосу,Add a note,افزودن یادداشت
+pickedCount,Выбрано: {n},Таңдалды: {n},Selected: {n},انتخاب‌شده: {n}
+etaLabel,Прибытие,Келу,Arrival,رسیدن
+etaApprox,примерно {time},шамамен {time},about {time},حدود {time}
+kmLeft,осталось {km} км,{km} км қалды,{km} km left,{km} کیلومتر مانده
+batterySettings,Настройки батареи,Батарея баптаулары,Battery settings,تنظیمات باتری
+copyOrder,Создать похожий,Ұқсасын жасау,Create a similar one,ایجاد سفارش مشابه

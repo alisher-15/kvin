@@ -18,6 +18,7 @@ class _Dest {
 
 final _destinations = <_Dest>[
   _Dest('/staff', Icons.dashboard_outlined, (l) => l.dashboard),
+  _Dest('/staff/inbox', Icons.inbox_outlined, (l) => l.inbox),
   _Dest('/staff/orders', Icons.inventory_2_outlined, (l) => l.orders),
   _Dest('/staff/drivers', Icons.badge_outlined, (l) => l.drivers),
   _Dest('/staff/clients', Icons.business_outlined, (l) => l.clients),

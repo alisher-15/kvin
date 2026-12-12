@@ -27,6 +27,18 @@ void main() {
       expect(fmtDuration(const Duration(hours: 2, minutes: 3, seconds: 4)), '2:03:04');
       expect(fmtDuration(const Duration(seconds: -3)), '0:00');
     });
+
+    test('driver login phone: mask and the same +7 rule as the database', () {
+      expect(PhoneInputFormatter.format('77001234567'), '+7 700 123 45 67');
+      expect(PhoneInputFormatter.format('+7 (700) 12'), '+7 700 12');
+      expect(PhoneInputFormatter.format('+7700123456789'), '+7 700 123 45 67');
+      expect(PhoneInputFormatter.format('989121234567'), '+989121234567');
+      expect(PhoneInputFormatter.format(''), '+');
+      expect(isValidPhoneDigits('77001234567'), isTrue);
+      expect(isValidPhoneDigits('7700123456'), isFalse); // +7 with 10 digits: typo
+      expect(isValidPhoneDigits('989121234567'), isTrue);
+      expect(isValidPhoneDigits('123'), isFalse);
+    });
   });
 
   group('excel', () {
@@ -54,7 +66,8 @@ void main() {
         for (final code in ['NO_CAPACITY', 'ALREADY_ENGAGED', 'VIDEO_REQUIRED', 'BOOKING_EXPIRED', 'TRIP_IN_PROGRESS',
                              'BODY_NOT_ALLOWED', 'ADR_REQUIRED', 'WAYBILL_REQUIRED', 'PRICES_DISABLED', 'TOO_MANY_PHOTOS',
                              'NO_CARGO', 'NOT_CARS_ORDER', 'NOT_GENERAL_ORDER', 'MANAGER_NOT_STAFF',
-                             'RESERVE_DISABLED']) {
+                             'RESERVE_DISABLED', 'FILE_NOT_UPLOADED', 'FILE_TOO_SMALL', 'INVALID_FILE_TYPE',
+                             'DELETION_REQUESTED']) {
           expect(codeText(l, code), isNot(l.errorGeneric), reason: '$lang $code');
         }
         expect(codeText(l, 'SOMETHING_NEW'), l.errorGeneric);

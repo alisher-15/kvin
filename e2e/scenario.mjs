@@ -1,6 +1,7 @@
 // End-to-end scenario of docs/TZ.md section 5 through the real API (Auth OTP, PostgREST RPC, Storage RLS).
 // Usage: npx supabase start && node e2e/scenario.mjs
-// Uses the demo/test phone numbers from supabase/config.jsonc (SMS code 123456).
+// Drivers: accounts are created by a dispatcher (Edge Function driver-account), login = phone + password.
+// Demo drivers change the temporary password to Demo12345 so the demo logins stay the same.
 import { createClient } from '@supabase/supabase-js';
 
 const URL = process.env.SUPABASE_URL ?? 'http://127.0.0.1:54321';
@@ -40,18 +41,39 @@ async function codeFromMail(to) {
   throw new Error(`no e-mail for ${to}`);
 }
 
-async function login(phone) {
+export const DRIVER_DOMAIN = 'drivers.kvin.invalid';
+export const DEMO_PASSWORD = 'Demo12345';
+let staffClient; // dispatcher who creates the driver accounts (set in main)
+
+async function driverSignIn(phone, password) {
   const c = createClient(URL, KEY, { auth: { persistSession: false, autoRefreshToken: false } });
-  must(await c.auth.signInWithOtp({ phone: `+${phone}` }), `otp ${phone}`);
-  must(await c.auth.verifyOtp({ phone: `+${phone}`, token: '123456', type: 'sms' }), `verify ${phone}`);
-  const { data: s } = await c.auth.getSession();
-  if (!s.session) throw new Error(`no session for ${phone}`);
-  c.uid = s.session.user.id;
+  const res = await c.auth.signInWithPassword({ email: `${phone}@${DRIVER_DOMAIN}`, password });
+  if (res.error) return { error: res.error };
+  c.uid = res.data.user.id;
+  return { client: c };
+}
+
+// Driver account as the dispatcher creates it; the driver signs in with the temporary password and sets Demo12345.
+async function login(phone, name = null) {
+  let created = await staffClient.functions.invoke('driver-account', { body: { action: 'create', phone: `+${phone}`, full_name: name } });
+  if (created.error) {
+    const body = await created.error.context?.json?.().catch(() => ({}));
+    if (body?.error !== 'PHONE_TAKEN') throw new Error(`driver-account create ${phone}: ${body?.error ?? created.error.message}`);
+    const [row] = must(await staffClient.from('v_drivers').select('id').eq('phone', phone), 'driver by phone');
+    created = await staffClient.functions.invoke('driver-account', { body: { action: 'reset_password', driver_id: row.id } });
+    if (created.error) throw new Error(`driver-account reset ${phone}`);
+  }
+  const { client: c, error } = await driverSignIn(phone, created.data.password);
+  if (error) throw new Error(`driver login ${phone}: ${error.message}`);
+  must(await c.auth.updateUser({ password: DEMO_PASSWORD }), `set password ${phone}`);
+  must(await c.rpc('me_password_changed'), 'password changed');
   return c;
 }
 
 const JPEG = Buffer.from('/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAgGBgcGBQgHBwcJCQgKDBQNDAsLDBkSEw8UHRofHh0aHBwgJC4nICIsIxwcKDcpLDAxNDQ0Hyc5PTgyPC4zNDL/wAALCAABAAEBAREA/8QAFAABAAAAAAAAAAAAAAAAAAAACf/EABQQAQAAAAAAAAAAAAAAAAAAAAD/2gAIAQEAAD8AKp//2Q==', 'base64');
-const MP4 = Buffer.concat([Buffer.from([0, 0, 0, 0x18]), Buffer.from('ftypmp42'), Buffer.alloc(12)]);
+// padded to the server's minimum sizes (settings media_min_video_bytes / media_min_photo_bytes): an empty file is refused
+const MP4 = Buffer.concat([Buffer.from([0, 0, 0, 0x18]), Buffer.from('ftypmp42'), Buffer.alloc(30000)]);
+const JPEG_PHOTO = Buffer.concat([JPEG, Buffer.alloc(4000)]);
 const PDF = Buffer.from('%PDF-1.4\n1 0 obj<<>>endobj\ntrailer<<>>\n%%EOF');
 
 const route = [ // Khorgos -> Almaty -> Tashkent -> Ashgabat -> Mashhad -> Tehran (rough)
@@ -60,18 +82,52 @@ const route = [ // Khorgos -> Almaty -> Tashkent -> Ashgabat -> Mashhad -> Tehra
 ];
 
 async function main() {
-  console.log('Login: staff and clients by e-mail + password, drivers by SMS code');
+  console.log('Login: staff and clients by e-mail + password, drivers by phone + password (accounts made by staff)');
   const admin = await loginEmail('admin@avtovoz.demo');
   const disp = await loginEmail('dispatcher@avtovoz.demo');
   const client = await loginEmail('client@avtovoz.demo');
-  const d1 = await login('77000000011');
+  staffClient = disp;
+
+  console.log('Driver accounts by the dispatcher (12.2026: no SMS for drivers)');
+  const firstPhone = '77000000011';
+  const made = await disp.functions.invoke('driver-account', { body: { action: 'create', phone: '+7 700 000 00 11', full_name: 'Иванов Сергей' } });
+  check(made.data?.login === firstPhone && /^\d{10}$/.test(made.data?.password ?? ''), 'dispatcher creates a driver: login = phone, 10-digit temporary password');
+  const again = await disp.functions.invoke('driver-account', { body: { action: 'create', phone: firstPhone } });
+  check((await again.error?.context?.json?.())?.error === 'PHONE_TAKEN', 'the same phone cannot get a second account');
+  const typo = await disp.functions.invoke('driver-account', { body: { action: 'create', phone: '+7 700 000 00 1' } });
+  check((await typo.error?.context?.json?.())?.error === 'INVALID_PHONE', 'a +7 phone with 10 digits is refused (typo)');
+  const byClient = await client.functions.invoke('driver-account', { body: { action: 'create', phone: '+77000000099' } });
+  check((await byClient.error?.context?.json?.())?.error === 'NOT_ALLOWED', 'a client cannot create drivers');
+  check(!!(await driverSignIn(firstPhone, 'wrong-password')).error, 'wrong password is refused');
+  const first = (await driverSignIn(firstPhone, made.data.password)).client;
+  check(!!first, 'driver signs in with the phone and the temporary password');
+  check(must(await first.from('profiles').select('must_change_password').eq('id', first.uid).single(), 'p').must_change_password === true,
+    'the temporary password must be changed at first sign-in');
+  const selfReset = await first.functions.invoke('driver-account', { body: { action: 'reset_password', driver_id: first.uid } });
+  check((await selfReset.error?.context?.json?.())?.error === 'NOT_ALLOWED', 'a driver cannot reset a password');
+  const reset = await disp.functions.invoke('driver-account', { body: { action: 'reset_password', driver_id: first.uid } });
+  check(/^\d{10}$/.test(reset.data?.password ?? '') && !!(await driverSignIn(firstPhone, made.data.password)).error,
+    'after a reset the old password no longer works');
+  const smsSelf = createClient(URL, KEY, { auth: { persistSession: false } });
+  const { error: smsErr } = await smsSelf.auth.signInWithOtp({ phone: '+77000000099' });
+  check(!!smsErr, 'self sign-up by SMS is closed');
+  const temp = await login('77000000098', 'Временный водитель');
+  must(await disp.rpc('staff_set_user_block', { p_user: temp.uid, p_blocked: true, p_reason: 'Уволен' }), 'block');
+  check(!!(await driverSignIn('77000000098', DEMO_PASSWORD)).error, 'a blocked driver cannot sign in');
+  const { error: oldSession } = await temp.auth.refreshSession();
+  check(!!oldSession, 'block ends the driver session (refresh refused)');
+  must(await disp.rpc('staff_set_user_block', { p_user: temp.uid, p_blocked: false }), 'unblock');
+  check(!!(await driverSignIn('77000000098', DEMO_PASSWORD)).client, 'after unblock the driver signs in again');
+  const d1 = await login(firstPhone);
   const d2 = await login('77000000012');
   const d3 = await login('77000000013');
   const roleOf = async (c) => must(await c.from('profiles').select('role').eq('id', c.uid).single(), 'role').role;
   check(await roleOf(admin) === 'admin', 'invited admin got admin role');
   check(await roleOf(disp) === 'dispatcher', 'invited dispatcher got dispatcher role');
   check(await roleOf(client) === 'client', 'invited client got client role');
-  check(await roleOf(d1) === 'driver', 'unknown phone signs up as driver');
+  check(await roleOf(d1) === 'driver', 'staff-created account is a driver');
+  check(must(await d1.from('profiles').select('must_change_password').eq('id', d1.uid).single(), 'p').must_change_password === false,
+    'after setting a new password the flag is cleared');
 
   console.log('Invitation by e-mail with a 6-digit code (BR-35)');
   const newEmail = `pars${Date.now()}@pars.example`;
@@ -253,6 +309,12 @@ async function main() {
   must(await d1.rpc('driver_set_trip_status', { p_trip: t1.id, p_status: 'at_loading', p_lat: 44.21, p_lon: 80.40 }), 'at_loading');
   await expectError(d1.rpc('driver_set_trip_status', { p_trip: t1.id, p_status: 'in_transit' }), 'VIDEO_REQUIRED', 'loaded requires video');
   const vLoad = `${t1.id}/loading/v1.mp4`;
+  await expectError(d1.rpc('driver_add_media', { p_trip: t1.id, p_kind: 'loading_video', p_path: vLoad, p_recorded_at: new Date().toISOString() }),
+    'FILE_NOT_UPLOADED', 'a video is registered only after the file is in storage (S-1)');
+  const tiny = `${t1.id}/loading/tiny.mp4`;
+  must(await d1.storage.from('trip-media').upload(tiny, Buffer.from('ftyp'), { contentType: 'video/mp4', upsert: true }), 'tiny upload');
+  await expectError(d1.rpc('driver_add_media', { p_trip: t1.id, p_kind: 'loading_video', p_path: tiny, p_recorded_at: new Date().toISOString() }),
+    'FILE_TOO_SMALL', 'an empty video is refused (S-1)');
   const { error: d2Video } = await d2.storage.from('trip-media').upload(`${t1.id}/loading/evil.mp4`, MP4, { contentType: 'video/mp4' });
   check(!!d2Video, 'another driver cannot upload videos into this trip');
   must(await d1.storage.from('trip-media').upload(vLoad, MP4, { contentType: 'video/mp4', upsert: true }), 'video upload');
@@ -260,7 +322,7 @@ async function main() {
   // multicargo: + 1..4 photos of the waybill / CMR
   await expectError(d1.rpc('driver_set_trip_status', { p_trip: t1.id, p_status: 'in_transit' }), 'WAYBILL_REQUIRED', 'loaded requires a waybill photo too');
   const wLoad = `${t1.id}/loading/waybill_1.jpg`;
-  must(await d1.storage.from('trip-media').upload(wLoad, JPEG, { contentType: 'image/jpeg', upsert: true }), 'waybill upload');
+  must(await d1.storage.from('trip-media').upload(wLoad, JPEG_PHOTO, { contentType: 'image/jpeg', upsert: true }), 'waybill upload');
   must(await d1.rpc('driver_add_media', { p_trip: t1.id, p_kind: 'loading_waybill', p_path: wLoad, p_recorded_at: new Date().toISOString() }), 'waybill');
   must(await d1.rpc('driver_set_trip_status', { p_trip: t1.id, p_status: 'in_transit', p_lat: 44.21, p_lon: 80.40 }), 'in_transit');
   const start = Date.now() - route.length * 6 * 3600e3;
@@ -273,7 +335,7 @@ async function main() {
   must(await d1.storage.from('trip-media').upload(vUnload, MP4, { contentType: 'video/mp4', upsert: true }), 'video2');
   must(await d1.rpc('driver_add_media', { p_trip: t1.id, p_kind: 'unloading_video', p_path: vUnload, p_recorded_at: new Date().toISOString(), p_lat: 35.69, p_lon: 51.39, p_duration: 15 }), 'media2');
   const wUnload = `${t1.id}/unloading/cmr_1.jpg`;
-  must(await d1.storage.from('trip-media').upload(wUnload, JPEG, { contentType: 'image/jpeg', upsert: true }), 'cmr upload');
+  must(await d1.storage.from('trip-media').upload(wUnload, JPEG_PHOTO, { contentType: 'image/jpeg', upsert: true }), 'cmr upload');
   must(await d1.rpc('driver_add_media', { p_trip: t1.id, p_kind: 'unloading_waybill', p_path: wUnload, p_recorded_at: new Date().toISOString() }), 'cmr');
   must(await d1.rpc('driver_set_trip_status', { p_trip: t1.id, p_status: 'unloaded', p_lat: 35.69, p_lon: 51.39 }), 'unloaded');
 
@@ -302,6 +364,14 @@ async function main() {
   const report = must(await disp.rpc('staff_trip_report', { p_trip: t1.id }), 'report');
   check(report.cars.length === 8 && report.media.length === 4 && report.events.length >= 9, 'trip report has cars, videos, waybill photos and timeline');
   check((await disp.rpc('staff_dashboard')).data.deposits_to_refund >= 1, 'dashboard shows deposits to refund');
+  // review P-1, C-5, P-8
+  const inbox = must(await disp.rpc('staff_inbox'), 'inbox');
+  check(inbox.some((i) => i.kind === 'refund' && i.booking_id === b2), 'inbox lists the deposit to return');
+  const cReport = must(await client.rpc('client_trip_report', { p_trip: t1.id }), 'client report');
+  check(cReport.for_client === true && cReport.cars.length === 8 && !('deposit' in cReport) && !('payout' in cReport),
+    'client downloads the trip report without deposit and payout');
+  must(await disp.rpc('staff_add_trip_note', { p_trip: t1.id, p_body: 'Водитель звонил: всё в порядке' }), 'note');
+  check(must(await client.from('trip_notes').select('id'), 'client notes').length === 0, 'the client does not see dispatcher notes');
 
   // ===================================================================== multicargo (docs/MULTICARGO_DESIGN.md)
   console.log('100 t of cement on curtain-siders: 22+22+20+25+22 => plans 22/22/20/25/11');
@@ -310,7 +380,7 @@ async function main() {
     ['77000000025', 'Садыков Дамир', '105TNT02', 22]];
   const tents = [];
   for (const [phone, name, plate, payload] of tentSpec) {
-    const c = await login(phone);
+    const c = await login(phone, name);
     must(await c.rpc('driver_save_profile', { p_full_name: name, p_citizenship: 'KZ', p_extra_contact: null, p_accept_terms: true }), 'profile');
     await expectError(c.rpc('driver_save_truck', { p_tractor_plate: plate, p_trailer_plate: `${plate}P`, p_model: 'Volvo FH + Krone',
       p_body_type: bodyId('tent') }), 'VALIDATION', `${name}: a curtain-sider needs payload, volume and pallets`);
@@ -325,7 +395,7 @@ async function main() {
   }
   check(docsFor('tent').some((t) => t.code === 'semitrailer_registration') && !docsFor('tent').some((t) => t.code === 'trailer_registration'),
     'a curtain-sider uploads the semi-trailer registration, not the car-carrier one');
-  const reefer = await login('77000000026');
+  const reefer = await login('77000000026', 'Юсупов Азамат');
   must(await reefer.rpc('driver_save_profile', { p_full_name: 'Юсупов Азамат', p_citizenship: 'UZ', p_extra_contact: null, p_accept_terms: true }), 'profile');
   must(await reefer.rpc('driver_save_truck', { p_tractor_plate: '01R777UZ', p_trailer_plate: '01R778UZ', p_model: 'DAF XF + Schmitz',
     p_body_type: bodyId('reefer'), p_payload_t: 20, p_volume_m3: 80, p_pallets: 33 }), 'reefer truck');
@@ -385,10 +455,10 @@ async function main() {
   must(await tn1.rpc('driver_add_media', { p_trip: ct1.id, p_kind: 'loading_video', p_path: cv, p_recorded_at: new Date().toISOString(), p_duration: 15 }), 'video rpc');
   await expectError(tn1.rpc('driver_set_trip_status', { p_trip: ct1.id, p_status: 'in_transit' }), 'WAYBILL_REQUIRED', 'video without a waybill photo is rejected');
   const cw = `${ct1.id}/loading/waybill_a.jpg`;
-  must(await tn1.storage.from('trip-media').upload(cw, JPEG, { contentType: 'image/jpeg' }), 'photo');
+  must(await tn1.storage.from('trip-media').upload(cw, JPEG_PHOTO, { contentType: 'image/jpeg' }), 'photo');
   const takenOffline = new Date(Date.now() - 40 * 60e3).toISOString();
   const m1 = must(await tn1.rpc('driver_add_media', { p_trip: ct1.id, p_kind: 'loading_waybill', p_path: cw, p_recorded_at: takenOffline }), 'photo rpc');
-  const { error: dupUpload } = await tn1.storage.from('trip-media').upload(cw, JPEG, { contentType: 'image/jpeg' });
+  const { error: dupUpload } = await tn1.storage.from('trip-media').upload(cw, JPEG_PHOTO, { contentType: 'image/jpeg' });
   const m2 = must(await tn1.rpc('driver_add_media', { p_trip: ct1.id, p_kind: 'loading_waybill', p_path: cw, p_recorded_at: takenOffline }), 'retry');
   check(!!dupUpload && m1 === m2, 'offline queue retry: the file is immutable and the photo is registered once');
   must(await tn1.rpc('driver_set_trip_status', { p_trip: ct1.id, p_status: 'in_transit', p_loaded_qty: 21.5, p_seal_no: 'KZ 004512' }), 'loaded');
@@ -417,7 +487,7 @@ async function main() {
   must(await tn1.rpc('driver_set_trip_status', { p_trip: ct1.id, p_status: 'arrived' }), 'arrived');
   const cuv = `${ct1.id}/unloading/v.mp4`, cuw = `${ct1.id}/unloading/cmr.jpg`;
   must(await tn1.storage.from('trip-media').upload(cuv, MP4, { contentType: 'video/mp4' }), 'v');
-  must(await tn1.storage.from('trip-media').upload(cuw, JPEG, { contentType: 'image/jpeg' }), 'p');
+  must(await tn1.storage.from('trip-media').upload(cuw, JPEG_PHOTO, { contentType: 'image/jpeg' }), 'p');
   must(await tn1.rpc('driver_add_media', { p_trip: ct1.id, p_kind: 'unloading_video', p_path: cuv, p_recorded_at: new Date().toISOString() }), 'v');
   must(await tn1.rpc('driver_add_media', { p_trip: ct1.id, p_kind: 'unloading_waybill', p_path: cuw, p_recorded_at: new Date().toISOString() }), 'p');
   must(await tn1.rpc('driver_set_trip_status', { p_trip: ct1.id, p_status: 'unloaded' }), 'unloaded');
