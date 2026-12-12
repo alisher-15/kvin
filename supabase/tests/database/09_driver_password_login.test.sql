@@ -129,6 +129,22 @@ reset role;
 select tests.as_user(pg_temp.fx('disp'));
 select ok((select must_change_password = false from v_drivers where id = pg_temp.fx('new')), 'v_drivers shows the password flag');
 reset role;
+-- 9. A temporary password expires after driver_temp_password_hours; expired invitations are removed
+insert into app.temp_passwords (user_id, pw_hash) values (pg_temp.fx('new'), 'hash-of-own-password')
+on conflict (user_id) do update set pw_hash = excluded.pw_hash;
+select is(app.expire_driver_secrets(), 0, 'a fresh temporary password is kept');
+update app.temp_passwords set created_at = now() - interval '73 hours' where user_id = pg_temp.fx('new');
+insert into auth.sessions (id, user_id, created_at, updated_at) values (gen_random_uuid(), pg_temp.fx('new'), now(), now());
+update driver_invites set expires_at = now() - interval '1 minute';
+select is(app.expire_driver_secrets(), 1, 'an old temporary password expires');
+select ok((select encrypted_password <> 'hash-of-own-password' from auth.users where id = pg_temp.fx('new')),
+          'the expired temporary password no longer signs in');
+select is((select count(*)::int from auth.sessions where user_id = pg_temp.fx('new')), 0, 'expiry ends the sessions');
+select is((select count(*)::int from app.temp_passwords where user_id = pg_temp.fx('new')), 0, 'expired hash removed');
+select is((select count(*)::int from driver_invites where expires_at < now()), 0, 'expired invitations removed');
+select is((select count(*)::int from app.temp_passwords t join auth.users u on u.id = t.user_id
+            where u.email = '77800000021@drivers.kvin.invalid'), 0, 'changed password is not touched again');
+
 select is((select count(*)::int from information_schema.role_table_grants
             where table_name = 'driver_invites' and grantee in ('anon', 'authenticated')), 0, 'no API access to driver_invites');
 

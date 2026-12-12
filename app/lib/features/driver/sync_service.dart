@@ -366,8 +366,9 @@ class TripSync {
           // Storage refuses by policy (the trip left the upload window while the phone was offline, or the file
           // limit is reached): retrying never helps, so drop the item instead of blocking the whole queue.
           final refused = e.statusCode == '403' || e.message.toLowerCase().contains('row-level security');
-          if (refused) throw const _PermanentError('INVALID_STATE');
-          if (!duplicate) rethrow;
+          // Storage may check the policy before it notices the file is already there: register it then.
+          if (refused && !await _alreadyUploaded(p['path'] as String)) throw const _PermanentError('INVALID_STATE');
+          if (!duplicate && !refused) rethrow;
         }
         await rpc('driver_add_media', {
           'p_trip': trip,
@@ -382,6 +383,15 @@ class TripSync {
         try {
           await file.delete();
         } catch (_) {}
+    }
+  }
+
+  Future<bool> _alreadyUploaded(String path) async {
+    try {
+      return await sb.storage.from('trip-media').exists(path);
+    } catch (e) {
+      if (isNetworkError(e)) rethrow; // offline: keep the item and retry later
+      return false;
     }
   }
 

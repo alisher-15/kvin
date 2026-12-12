@@ -74,6 +74,10 @@ begin
     insert into public.profiles (id, role, phone, full_name, must_change_password)
     values (new.id, 'driver', v_inv_d.phone, v_inv_d.full_name, true);
     insert into public.driver_profiles (driver_id) values (new.id);
+    -- The temporary password staff handed out: me_password_changed refuses it, it expires (app.expire_driver_secrets).
+    if new.encrypted_password is not null and new.encrypted_password <> '' then
+      insert into app.temp_passwords (user_id, pw_hash) values (new.id, new.encrypted_password);
+    end if;
     -- The token is used up: the row (name, phone) is not kept.
     delete from public.driver_invites where id = v_inv_d.id;
     return new;
@@ -246,3 +250,35 @@ revoke execute on function public.staff_prepare_driver(text, text), public.staff
 grant execute on function public.staff_prepare_driver(text, text), public.staff_driver_login(uuid), public.staff_driver_account_event(uuid, text),
   public.me_password_changed(), public.staff_set_user_block(uuid, boolean, text) to authenticated, service_role;
 grant execute on function app.normalize_driver_phone(text), app.driver_login_domain() to authenticated, service_role;
+
+-- A temporary password works for driver_temp_password_hours (72 h): after that it is replaced by a random one
+-- and the driver's sessions end, so staff reset it again. Expired invitation tokens (name, phone) are removed.
+insert into public.settings (key, value) values ('driver_temp_password_hours', '72') on conflict (key) do nothing;
+
+create or replace function app.expire_driver_secrets() returns int
+language plpgsql security definer set search_path = '' as $$
+declare
+  r record;
+  n int := 0;
+begin
+  delete from public.driver_invites where expires_at < now();
+  for r in
+    select t.user_id, (u.encrypted_password = t.pw_hash) as still_temp
+      from app.temp_passwords t join auth.users u on u.id = t.user_id
+     where t.created_at < now() - make_interval(hours => app.setting_num('driver_temp_password_hours', 72)::int)
+  loop
+    if r.still_temp then
+      update auth.users
+         set encrypted_password = extensions.crypt(encode(extensions.gen_random_bytes(24), 'hex'), extensions.gen_salt('bf'))
+       where id = r.user_id;
+      perform app.revoke_sessions(r.user_id);
+      perform app.audit('profile', r.user_id::text, 'driver_temp_password_expired');
+      n := n + 1;
+    end if;
+    delete from app.temp_passwords where user_id = r.user_id;
+  end loop;
+  return n;
+end $$;
+revoke execute on function app.expire_driver_secrets() from public, anon, authenticated;
+
+select cron.schedule('avtovoz-driver-secrets', '7 * * * *', 'select app.expire_driver_secrets()');

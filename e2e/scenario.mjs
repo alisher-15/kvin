@@ -91,7 +91,7 @@ async function main() {
   console.log('Driver accounts by the dispatcher (12.2026: no SMS for drivers)');
   const firstPhone = '77000000011';
   const made = await disp.functions.invoke('driver-account', { body: { action: 'create', phone: '+7 700 000 00 11', full_name: 'Иванов Сергей' } });
-  check(made.data?.login === firstPhone && /^\d{8}$/.test(made.data?.password ?? ''), 'dispatcher creates a driver: login = phone, 8-digit temporary password');
+  check(made.data?.login === firstPhone && /^\d{10}$/.test(made.data?.password ?? ''), 'dispatcher creates a driver: login = phone, 10-digit temporary password');
   const again = await disp.functions.invoke('driver-account', { body: { action: 'create', phone: firstPhone } });
   check((await again.error?.context?.json?.())?.error === 'PHONE_TAKEN', 'the same phone cannot get a second account');
   const typo = await disp.functions.invoke('driver-account', { body: { action: 'create', phone: '+7 700 000 00 1' } });
@@ -106,7 +106,7 @@ async function main() {
   const selfReset = await first.functions.invoke('driver-account', { body: { action: 'reset_password', driver_id: first.uid } });
   check((await selfReset.error?.context?.json?.())?.error === 'NOT_ALLOWED', 'a driver cannot reset a password');
   const reset = await disp.functions.invoke('driver-account', { body: { action: 'reset_password', driver_id: first.uid } });
-  check(/^\d{8}$/.test(reset.data?.password ?? '') && !!(await driverSignIn(firstPhone, made.data.password)).error,
+  check(/^\d{10}$/.test(reset.data?.password ?? '') && !!(await driverSignIn(firstPhone, made.data.password)).error,
     'after a reset the old password no longer works');
   const smsSelf = createClient(URL, KEY, { auth: { persistSession: false } });
   const { error: smsErr } = await smsSelf.auth.signInWithOtp({ phone: '+77000000099' });

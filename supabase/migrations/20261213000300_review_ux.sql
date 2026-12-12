@@ -184,8 +184,11 @@ begin
   if p_payouts is null or cardinality(p_payouts) = 0 then perform app.fail('VALIDATION', 'payouts'); end if;
   if cardinality(p_payouts) > 200 then perform app.fail('VALIDATION', 'too_many'); end if;
   -- A stale list (another dispatcher already paid some): skip what is no longer to pay, count what was marked.
-  foreach v_id in array (select coalesce(array_agg(distinct x), '{}') from unnest(p_payouts) x
-                          where exists (select 1 from public.payouts p where p.id = x and p.status = 'to_pay')) loop
+  -- Rows are locked first; one another dispatcher is paying right now is skipped, not waited for.
+  foreach v_id in array (select coalesce(array_agg(s.id), '{}') from (
+                           select p.id from public.payouts p
+                            where p.id = any (p_payouts) and p.status = 'to_pay'
+                            order by p.id for update skip locked) s) loop
     if app.prices_enabled() then
       perform public.staff_mark_payout_paid(v_id, p_comment);
     else
@@ -209,7 +212,8 @@ create table public.trip_notes (
 create index trip_notes_trip_idx on public.trip_notes (trip_id, created_at);
 alter table public.trip_notes enable row level security;
 create policy trip_notes_staff_select on public.trip_notes for select to authenticated using (app.is_staff());
-grant select on public.trip_notes to authenticated;
+revoke all on public.trip_notes from anon, authenticated;
+grant select on public.trip_notes to authenticated;  -- writes only through staff_add_trip_note
 
 create or replace function public.staff_add_trip_note(p_trip uuid, p_body text) returns uuid
 language plpgsql security definer set search_path = '' as $$

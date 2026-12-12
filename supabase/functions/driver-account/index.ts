@@ -18,9 +18,9 @@ export const DRIVER_LOGIN_DOMAIN = "drivers.kvin.invalid";
 
 const service = { apikey: SERVICE, Authorization: `Bearer ${SERVICE}`, "Content-Type": "application/json" };
 
-/** 8 digits, easy to dictate over the phone; it is temporary and sign-in attempts are rate-limited by Auth. */
+/** 10 digits: easy to dictate over the phone, too many to guess; it expires after 72 h (app.expire_driver_secrets). */
 export function tempPassword(): string {
-  const buf = new Uint32Array(8);
+  const buf = new Uint32Array(10);
   crypto.getRandomValues(buf);
   return Array.from(buf, (n) => String(n % 10)).join("");
 }

@@ -195,6 +195,8 @@ begin
                  lag(lp.lat) over w as prev_lat, lag(lp.lon) over w as prev_lon, lag(lp.recorded_at) over w as prev_at
           from public.location_points lp
           where lp.trip_id = p_trip
+            -- coarse network fixes (accuracy in km) jump around: they say nothing about speed
+            and coalesce(lp.accuracy, 0) <= 500
             -- only this batch and the day before it, not the whole trip's track
             and lp.recorded_at >= (select min(n.recorded_at) - interval '1 day' from public.location_points n
                                     where n.trip_id = p_trip and n.received_at = now())

@@ -18,7 +18,7 @@
 api.{$DOMAIN} {
 	import security
 	encode gzip
-	@api path /auth/v1/* /rest/v1/* /realtime/v1/* /storage/v1/* /functions/v1/* /graphql/v1/*
+	@api path /auth/v1/* /rest/v1/* /realtime/v1/* /storage/v1/* /functions/v1/*
 	handle @api {
 		reverse_proxy kong:8000
 	}

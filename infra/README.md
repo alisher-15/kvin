@@ -39,6 +39,7 @@ cp .env.example .env   # заполнить секреты: POSTGRES_PASSWORD, J
 | `GOTRUE_MAILER_TEMPLATES_RECOVERY` | `https://app.<домен>/email/login_code.html` (копия `supabase/templates/login_code.html` в `infra/web/email/`) |
 | `GOTRUE_MAILER_SUBJECTS_RECOVERY` | `Avtovoz: код входа / login code` |
 | `GOTRUE_PASSWORD_MIN_LENGTH` | `8` |
+| `GOTRUE_MAILER_SECURE_EMAIL_CHANGE_ENABLED` | `true` (смена e-mail подтверждается письмом; вместе с `ENABLE_EMAIL_AUTOCONFIRM=false` никто не сменит свой адрес на логин водителя `…@drivers.kvin.invalid`) |
 | `GOTRUE_HOOK_SEND_SMS_ENABLED` | `false` (вход по SMS не используется; функция `send-sms` остаётся на будущее) |
 | `GOTRUE_SMS_TEST_OTP` | **не задавать**: это тестовые номера с постоянным кодом, только для локального стенда |
 

@@ -23,7 +23,8 @@ check tiles "карты tiles.${DOMAIN}"       curl -fsS -m 10 -o /dev/null "htt
 check disk  "место на диске < ${DISK_ALERT_PERCENT:-85}%" \
   bash -c "(( \$(df --output=pcent / | tail -1 | tr -dc 0-9) < ${DISK_ALERT_PERCENT:-85} ))"
 check containers "все контейнеры Supabase запущены" \
-  bash -c "! docker ps -a --filter 'status=exited' --filter 'status=restarting' --filter 'health=unhealthy' --format '{{.Names}}' | grep -q ."
+  bash -c "! docker ps -a --format '{{.Names}} {{.Status}}' | grep -E 'Restarting|\\(unhealthy\\)|Exited \\([1-9]' | grep -q ."
+# (one-shot init containers end with "Exited (0)" and are fine; a crash, a restart loop or a failed health check is not)
 # timers of the business logic (bookings, offers) run in pg_cron: a failed run in the last hour is an alert
 check cron  "таймеры в базе (pg_cron)" \
   bash -c "[[ \$(psql '$DB_URL' -Atc \"select count(*) from cron.job_run_details where status = 'failed' and start_time > now() - interval '1 hour'\") == 0 ]]"
