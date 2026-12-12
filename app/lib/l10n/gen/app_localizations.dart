@@ -3319,6 +3319,102 @@ abstract class L {
   /// In ru, this message translates to:
   /// **'Проверено'**
   String get gpsChecked;
+
+  /// No description provided for @inbox.
+  ///
+  /// In ru, this message translates to:
+  /// **'Входящие'**
+  String get inbox;
+
+  /// No description provided for @inboxEmpty.
+  ///
+  /// In ru, this message translates to:
+  /// **'Всё разобрано, ничего не ждёт'**
+  String get inboxEmpty;
+
+  /// No description provided for @inboxReceipt.
+  ///
+  /// In ru, this message translates to:
+  /// **'Чек залога на проверку'**
+  String get inboxReceipt;
+
+  /// No description provided for @inboxDriverDocs.
+  ///
+  /// In ru, this message translates to:
+  /// **'Документы водителя на проверку'**
+  String get inboxDriverDocs;
+
+  /// No description provided for @inboxRefused.
+  ///
+  /// In ru, this message translates to:
+  /// **'Водитель отказался после залога'**
+  String get inboxRefused;
+
+  /// No description provided for @inboxRefund.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вернуть залог водителю'**
+  String get inboxRefund;
+
+  /// No description provided for @inboxDispute.
+  ///
+  /// In ru, this message translates to:
+  /// **'Спор по рейсу'**
+  String get inboxDispute;
+
+  /// No description provided for @inboxNoGps.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нет GPS от машины'**
+  String get inboxNoGps;
+
+  /// No description provided for @tripNotes.
+  ///
+  /// In ru, this message translates to:
+  /// **'Заметки диспетчера'**
+  String get tripNotes;
+
+  /// No description provided for @addNote.
+  ///
+  /// In ru, this message translates to:
+  /// **'Добавить заметку'**
+  String get addNote;
+
+  /// No description provided for @pickedCount.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выбрано: {n}'**
+  String pickedCount(String n);
+
+  /// No description provided for @etaLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Прибытие'**
+  String get etaLabel;
+
+  /// No description provided for @etaApprox.
+  ///
+  /// In ru, this message translates to:
+  /// **'примерно {time}'**
+  String etaApprox(String time);
+
+  /// No description provided for @kmLeft.
+  ///
+  /// In ru, this message translates to:
+  /// **'осталось {km} км'**
+  String kmLeft(String km);
+
+  /// No description provided for @batterySettings.
+  ///
+  /// In ru, this message translates to:
+  /// **'Настройки батареи'**
+  String get batterySettings;
+
+  /// No description provided for @copyOrder.
+  ///
+  /// In ru, this message translates to:
+  /// **'Создать похожий'**
+  String get copyOrder;
 }
 
 class _LDelegate extends LocalizationsDelegate<L> {

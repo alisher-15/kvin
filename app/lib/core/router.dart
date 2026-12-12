@@ -24,6 +24,7 @@ import '../features/staff/disputes_screen.dart';
 import '../features/staff/driver_screen.dart';
 import '../features/staff/drivers_screen.dart';
 import '../features/staff/finance_screen.dart';
+import '../features/staff/inbox_screen.dart';
 import '../features/staff/monitoring_screen.dart';
 import '../features/staff/order_form_screen.dart';
 import '../features/staff/order_screen.dart';
@@ -106,8 +107,11 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (context, state, child) => StaffShell(location: state.matchedLocation, child: child),
         routes: [
           GoRoute(path: '/staff', builder: (_, _) => const StaffDashboardScreen()),
+          GoRoute(path: '/staff/inbox', builder: (_, _) => const StaffInboxScreen()),
           GoRoute(path: '/staff/orders', builder: (_, _) => const StaffOrdersScreen()),
-          GoRoute(path: '/staff/orders/new', builder: (_, _) => const StaffOrderFormScreen()),
+          GoRoute(
+              path: '/staff/orders/new',
+              builder: (_, s) => StaffOrderFormScreen(copyFrom: s.uri.queryParameters['copy'])),
           GoRoute(path: '/staff/orders/:id', builder: (_, s) => StaffOrderScreen(orderId: s.pathParameters['id']!)),
           GoRoute(
               path: '/staff/orders/:id/edit',

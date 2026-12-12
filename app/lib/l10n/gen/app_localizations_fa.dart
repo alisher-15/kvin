@@ -1742,4 +1742,58 @@ class LFa extends L {
 
   @override
   String get gpsChecked => 'بررسی شد';
+
+  @override
+  String get inbox => 'صندوق ورودی';
+
+  @override
+  String get inboxEmpty => 'همه بررسی شده، چیزی در انتظار نیست';
+
+  @override
+  String get inboxReceipt => 'رسید سپرده برای بررسی';
+
+  @override
+  String get inboxDriverDocs => 'مدارک راننده برای بررسی';
+
+  @override
+  String get inboxRefused => 'راننده پس از سپرده انصراف داد';
+
+  @override
+  String get inboxRefund => 'بازگرداندن سپرده به راننده';
+
+  @override
+  String get inboxDispute => 'اختلاف درباره سفر';
+
+  @override
+  String get inboxNoGps => 'موقعیت GPS از کامیون نمی‌رسد';
+
+  @override
+  String get tripNotes => 'یادداشت‌های اپراتور';
+
+  @override
+  String get addNote => 'افزودن یادداشت';
+
+  @override
+  String pickedCount(String n) {
+    return 'انتخاب‌شده: $n';
+  }
+
+  @override
+  String get etaLabel => 'رسیدن';
+
+  @override
+  String etaApprox(String time) {
+    return 'حدود $time';
+  }
+
+  @override
+  String kmLeft(String km) {
+    return '$km کیلومتر مانده';
+  }
+
+  @override
+  String get batterySettings => 'تنظیمات باتری';
+
+  @override
+  String get copyOrder => 'ایجاد سفارش مشابه';
 }

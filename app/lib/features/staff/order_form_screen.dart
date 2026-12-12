@@ -21,8 +21,11 @@ final refDataProvider = FutureProvider.autoDispose<Json>((ref) async {
 
 /// A-4: create / edit an order (draft). Status changes go through RPC buttons on the order screen.
 class StaffOrderFormScreen extends ConsumerStatefulWidget {
-  const StaffOrderFormScreen({super.key, this.orderId});
+  const StaffOrderFormScreen({super.key, this.orderId, this.copyFrom});
   final String? orderId;
+
+  /// Review P-3: a new draft filled from this order (same client, route, cargo, bodies, deposit); new loading date.
+  final String? copyFrom;
 
   @override
   ConsumerState<StaffOrderFormScreen> createState() => _StaffOrderFormScreenState();
@@ -61,21 +64,23 @@ class _StaffOrderFormScreenState extends ConsumerState<StaffOrderFormScreen> {
   }
 
   Future<void> _load() async {
-    if (widget.orderId == null) {
+    final source = widget.orderId ?? widget.copyFrom;
+    if (source == null) {
       final settings = await ref.read(settingsProvider.future);
       _deposit.text = '${settings['deposit_default'] ?? 5000}';
       setState(() => _loaded = true);
       return;
     }
     // Money columns are not readable from the table itself (B-4): staff reads them through v_orders.
-    final o = await sb.from('v_orders').select().eq('id', widget.orderId!).single();
+    final o = await sb.from('v_orders').select().eq('id', source).single();
+    final copy = widget.orderId == null;
     setState(() {
       _client = o['client_id'] as String;
       _manager = o['manager_id'] as String?;
       _managerPicked = true;
       _origin = o['origin_id'] as String;
       _destination = o['destination_id'] as String;
-      _loading = parseTs(o['loading_at']);
+      _loading = copy ? null : parseTs(o['loading_at']);
       _rate.text = o['rate_per_unit'] == null ? '' : '${asNum(o['rate_per_unit'])}';
       _kind = o['cargo_kind'] as String? ?? 'cars';
       if (_kind == 'general') _unit = o['unit'] as String? ?? 't';
@@ -90,7 +95,7 @@ class _StaffOrderFormScreenState extends ConsumerState<StaffOrderFormScreen> {
       _deposit.text = '${o['deposit_amount']}';
       _transit.text = ((o['transit_countries'] as List?) ?? const []).join(', ');
       _notes.text = (o['notes'] as String?) ?? '';
-      _status = o['status'] as String;
+      _status = copy ? 'draft' : o['status'] as String;
       _loaded = true;
     });
   }

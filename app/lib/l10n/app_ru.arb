@@ -876,5 +876,42 @@
       }
     }
   },
-  "gpsChecked": "Проверено"
+  "gpsChecked": "Проверено",
+  "inbox": "Входящие",
+  "inboxEmpty": "Всё разобрано, ничего не ждёт",
+  "inboxReceipt": "Чек залога на проверку",
+  "inboxDriverDocs": "Документы водителя на проверку",
+  "inboxRefused": "Водитель отказался после залога",
+  "inboxRefund": "Вернуть залог водителю",
+  "inboxDispute": "Спор по рейсу",
+  "inboxNoGps": "Нет GPS от машины",
+  "tripNotes": "Заметки диспетчера",
+  "addNote": "Добавить заметку",
+  "pickedCount": "Выбрано: {n}",
+  "@pickedCount": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "etaLabel": "Прибытие",
+  "etaApprox": "примерно {time}",
+  "@etaApprox": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "kmLeft": "осталось {km} км",
+  "@kmLeft": {
+    "placeholders": {
+      "km": {
+        "type": "String"
+      }
+    }
+  },
+  "batterySettings": "Настройки батареи",
+  "copyOrder": "Создать похожий"
 }

@@ -364,6 +364,14 @@ async function main() {
   const report = must(await disp.rpc('staff_trip_report', { p_trip: t1.id }), 'report');
   check(report.cars.length === 8 && report.media.length === 4 && report.events.length >= 9, 'trip report has cars, videos, waybill photos and timeline');
   check((await disp.rpc('staff_dashboard')).data.deposits_to_refund >= 1, 'dashboard shows deposits to refund');
+  // review P-1, C-5, P-8
+  const inbox = must(await disp.rpc('staff_inbox'), 'inbox');
+  check(inbox.some((i) => i.kind === 'refund' && i.booking_id === b2), 'inbox lists the deposit to return');
+  const cReport = must(await client.rpc('client_trip_report', { p_trip: t1.id }), 'client report');
+  check(cReport.for_client === true && cReport.cars.length === 8 && !('deposit' in cReport) && !('payout' in cReport),
+    'client downloads the trip report without deposit and payout');
+  must(await disp.rpc('staff_add_trip_note', { p_trip: t1.id, p_body: 'Водитель звонил: всё в порядке' }), 'note');
+  check(must(await client.from('trip_notes').select('id'), 'client notes').length === 0, 'the client does not see dispatcher notes');
 
   // ===================================================================== multicargo (docs/MULTICARGO_DESIGN.md)
   console.log('100 t of cement on curtain-siders: 22+22+20+25+22 => plans 22/22/20/25/11');

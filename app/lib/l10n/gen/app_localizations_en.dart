@@ -1748,4 +1748,58 @@ class LEn extends L {
 
   @override
   String get gpsChecked => 'Checked';
+
+  @override
+  String get inbox => 'Inbox';
+
+  @override
+  String get inboxEmpty => 'All clear, nothing is waiting';
+
+  @override
+  String get inboxReceipt => 'Deposit receipt to check';
+
+  @override
+  String get inboxDriverDocs => 'Driver documents to check';
+
+  @override
+  String get inboxRefused => 'Driver refused after the deposit';
+
+  @override
+  String get inboxRefund => 'Return the deposit to the driver';
+
+  @override
+  String get inboxDispute => 'Trip dispute';
+
+  @override
+  String get inboxNoGps => 'No GPS from the truck';
+
+  @override
+  String get tripNotes => 'Dispatcher notes';
+
+  @override
+  String get addNote => 'Add a note';
+
+  @override
+  String pickedCount(String n) {
+    return 'Selected: $n';
+  }
+
+  @override
+  String get etaLabel => 'Arrival';
+
+  @override
+  String etaApprox(String time) {
+    return 'about $time';
+  }
+
+  @override
+  String kmLeft(String km) {
+    return '$km km left';
+  }
+
+  @override
+  String get batterySettings => 'Battery settings';
+
+  @override
+  String get copyOrder => 'Create a similar one';
 }

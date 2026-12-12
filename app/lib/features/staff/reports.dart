@@ -92,9 +92,11 @@ abstract final class Reports {
     final media = ((r['media'] as List?) ?? const []).cast<Map>();
     final track = (r['track'] as List?) ?? const [];
     final prices = r['prices_enabled'] != false;
+    // Review C-5: the client's copy has no queue, citizenship or money, and its link opens the client's trip.
+    final forClient = r['for_client'] == true;
     final general = isGeneral(order);
     final unit = order['unit'] as String?;
-    final link = '${Config.webAppUrl}/staff/trips/${trip['id']}';
+    final link = '${Config.webAppUrl}/${forClient ? 'client/trip' : 'staff/trips'}/${trip['id']}';
     final doc = pw.Document(theme: theme, title: '${l.reportTrip} ${order['number']}');
     doc.addPage(pw.MultiPage(
       pageFormat: PdfPageFormat.a4,
@@ -120,11 +122,11 @@ abstract final class Reports {
         _h('${l.driver} / ${l.truck}'),
         _kv(l.fullName, '${driver['full_name'] ?? ''}'),
         _kv(l.phone, fmtPhone(driver['phone'] as String?)),
-        _kv(l.citizenship, '${driver['citizenship'] ?? '—'}'),
+        if (!forClient) _kv(l.citizenship, '${driver['citizenship'] ?? '—'}'),
         _kv(l.tractorPlate, '${truck['tractor_plate'] ?? ''}'),
         _kv(l.trailerPlate, '${truck['trailer_plate'] ?? ''}'),
         if (truck['body_name'] != null) _kv(l.bodyType, locName(truck['body_name'], lang)),
-        _kv(l.queueNoLabel, '${trip['queue_no'] ?? ''}'),
+        if (!forClient) _kv(l.queueNoLabel, '${trip['queue_no'] ?? ''}'),
         if (general) ...[
           _h(l.cargo),
           _kv(l.cargoName, '${order['cargo_name'] ?? ''}'),
@@ -182,6 +184,7 @@ abstract final class Reports {
             : (trip['client_decision'] == 'accepted' ? l.decisionAccepted : l.decisionRejected)),
         if (trip['client_comment'] != null) _kv(l.comment, '${trip['client_comment']}'),
         if (trip['dispute_resolution'] != null) _kv(l.resolution, '${trip['dispute_resolution']}'),
+        if (!forClient) ...[
         _h(l.finance),
         if (prices) _kv(l.rate, fmtMoney(asNum(trip['rate']), lang)),
         _kv(l.deposit, '${fmtMoney(asNum(deposit?['amount']), lang)} · ${depositStatusLabel(l, deposit?['status'] as String?)}'),
@@ -189,6 +192,7 @@ abstract final class Reports {
           _kv(l.toPay, '${fmtMoney(asNum(payout['total']), lang)} · ${payoutStatusLabel(l, payout['status'] as String?)}'),
         if (payout != null && !prices)
           _kv(l.payouts, payout['settled_at'] != null || payout['status'] == 'paid' ? l.payoutSettled : l.payoutToPay),
+        ],
       ],
     ));
     return doc.save();

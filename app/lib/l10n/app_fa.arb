@@ -536,5 +536,21 @@
   "gpsSuspect": "GPS مشکوک",
   "gpsMocked": "گوشی از برنامه جعل موقعیت خبر داد",
   "gpsSpeedJump": "پرش نقطه: {kmh} کیلومتر بر ساعت، کامیون این‌طور حرکت نمی‌کند",
-  "gpsChecked": "بررسی شد"
+  "gpsChecked": "بررسی شد",
+  "inbox": "صندوق ورودی",
+  "inboxEmpty": "همه بررسی شده، چیزی در انتظار نیست",
+  "inboxReceipt": "رسید سپرده برای بررسی",
+  "inboxDriverDocs": "مدارک راننده برای بررسی",
+  "inboxRefused": "راننده پس از سپرده انصراف داد",
+  "inboxRefund": "بازگرداندن سپرده به راننده",
+  "inboxDispute": "اختلاف درباره سفر",
+  "inboxNoGps": "موقعیت GPS از کامیون نمی‌رسد",
+  "tripNotes": "یادداشت‌های اپراتور",
+  "addNote": "افزودن یادداشت",
+  "pickedCount": "انتخاب‌شده: {n}",
+  "etaLabel": "رسیدن",
+  "etaApprox": "حدود {time}",
+  "kmLeft": "{km} کیلومتر مانده",
+  "batterySettings": "تنظیمات باتری",
+  "copyOrder": "ایجاد سفارش مشابه"
 }

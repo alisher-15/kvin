@@ -536,3 +536,19 @@ gpsSuspect,Подозрительный GPS,Күдікті GPS,Suspicious GPS,GP
 gpsMocked,"Телефон сообщил о приложении подмены геолокации","Телефон геолокацияны алмастыру қолданбасы туралы хабарлады","The phone reported a fake-location app","گوشی از برنامه جعل موقعیت خبر داد"
 gpsSpeedJump,"Скачок точки: {kmh} км/ч, так грузовик не едет","Нүкте секірісі: {kmh} км/сағ, жүк көлігі бұлай жүрмейді","Point jump: {kmh} km/h, a truck cannot drive that fast","پرش نقطه: {kmh} کیلومتر بر ساعت، کامیون این‌طور حرکت نمی‌کند"
 gpsChecked,Проверено,Тексерілді,Checked,بررسی شد
+inbox,Входящие,Кіріс,Inbox,صندوق ورودی
+inboxEmpty,"Всё разобрано, ничего не ждёт","Бәрі қаралды, ештеңе күтпейді","All clear, nothing is waiting",همه بررسی شده، چیزی در انتظار نیست
+inboxReceipt,Чек залога на проверку,Тексеруге кепілақы чегі,Deposit receipt to check,رسید سپرده برای بررسی
+inboxDriverDocs,Документы водителя на проверку,Жүргізуші құжаттары тексеруге,Driver documents to check,مدارک راننده برای بررسی
+inboxRefused,Водитель отказался после залога,Жүргізуші кепілақыдан кейін бас тартты,Driver refused after the deposit,راننده پس از سپرده انصراف داد
+inboxRefund,Вернуть залог водителю,Жүргізушіге кепілақыны қайтару,Return the deposit to the driver,بازگرداندن سپرده به راننده
+inboxDispute,Спор по рейсу,Рейс бойынша дау,Trip dispute,اختلاف درباره سفر
+inboxNoGps,Нет GPS от машины,Көліктен GPS жоқ,No GPS from the truck,موقعیت GPS از کامیون نمی‌رسد
+tripNotes,Заметки диспетчера,Диспетчер жазбалары,Dispatcher notes,یادداشت‌های اپراتور
+addNote,Добавить заметку,Жазба қосу,Add a note,افزودن یادداشت
+pickedCount,Выбрано: {n},Таңдалды: {n},Selected: {n},انتخاب‌شده: {n}
+etaLabel,Прибытие,Келу,Arrival,رسیدن
+etaApprox,примерно {time},шамамен {time},about {time},حدود {time}
+kmLeft,осталось {km} км,{km} км қалды,{km} km left,{km} کیلومتر مانده
+batterySettings,Настройки батареи,Батарея баптаулары,Battery settings,تنظیمات باتری
+copyOrder,Создать похожий,Ұқсасын жасау,Create a similar one,ایجاد سفارش مشابه

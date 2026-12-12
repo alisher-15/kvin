@@ -103,6 +103,10 @@ select is(tests.notified(pg_temp.fx('cu'), 'trip_not_departed'), 0, 'P-5: the cl
 
 -- ------------------------------------------------------------------ C-2 arrival time
 select tests.as_user(pg_temp.fx('cu'));
+select is(public.trip_eta(pg_temp.fx('t')), null, 'C-2: off by default (not in the TZ)');
+reset role;
+select tests.set_setting('trip_eta_enabled', '1');
+select tests.as_user(pg_temp.fx('cu'));
 select ok((public.trip_eta(pg_temp.fx('t'))->>'km_left')::numeric > 0, 'C-2: the client sees the km left');
 select ok((public.trip_eta(pg_temp.fx('t'))->>'eta')::timestamptz > now(), 'C-2: ...and an arrival time');
 select is(public.trip_eta(pg_temp.fx('t2')), null, 'C-2: no arrival time before the trip is on the road');

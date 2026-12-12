@@ -1746,4 +1746,58 @@ class LKk extends L {
 
   @override
   String get gpsChecked => 'Тексерілді';
+
+  @override
+  String get inbox => 'Кіріс';
+
+  @override
+  String get inboxEmpty => 'Бәрі қаралды, ештеңе күтпейді';
+
+  @override
+  String get inboxReceipt => 'Тексеруге кепілақы чегі';
+
+  @override
+  String get inboxDriverDocs => 'Жүргізуші құжаттары тексеруге';
+
+  @override
+  String get inboxRefused => 'Жүргізуші кепілақыдан кейін бас тартты';
+
+  @override
+  String get inboxRefund => 'Жүргізушіге кепілақыны қайтару';
+
+  @override
+  String get inboxDispute => 'Рейс бойынша дау';
+
+  @override
+  String get inboxNoGps => 'Көліктен GPS жоқ';
+
+  @override
+  String get tripNotes => 'Диспетчер жазбалары';
+
+  @override
+  String get addNote => 'Жазба қосу';
+
+  @override
+  String pickedCount(String n) {
+    return 'Таңдалды: $n';
+  }
+
+  @override
+  String get etaLabel => 'Келу';
+
+  @override
+  String etaApprox(String time) {
+    return 'шамамен $time';
+  }
+
+  @override
+  String kmLeft(String km) {
+    return '$km км қалды';
+  }
+
+  @override
+  String get batterySettings => 'Батарея баптаулары';
+
+  @override
+  String get copyOrder => 'Ұқсасын жасау';
 }

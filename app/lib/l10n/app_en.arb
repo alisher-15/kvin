@@ -536,5 +536,21 @@
   "gpsSuspect": "Suspicious GPS",
   "gpsMocked": "The phone reported a fake-location app",
   "gpsSpeedJump": "Point jump: {kmh} km/h, a truck cannot drive that fast",
-  "gpsChecked": "Checked"
+  "gpsChecked": "Checked",
+  "inbox": "Inbox",
+  "inboxEmpty": "All clear, nothing is waiting",
+  "inboxReceipt": "Deposit receipt to check",
+  "inboxDriverDocs": "Driver documents to check",
+  "inboxRefused": "Driver refused after the deposit",
+  "inboxRefund": "Return the deposit to the driver",
+  "inboxDispute": "Trip dispute",
+  "inboxNoGps": "No GPS from the truck",
+  "tripNotes": "Dispatcher notes",
+  "addNote": "Add a note",
+  "pickedCount": "Selected: {n}",
+  "etaLabel": "Arrival",
+  "etaApprox": "about {time}",
+  "kmLeft": "{km} km left",
+  "batterySettings": "Battery settings",
+  "copyOrder": "Create a similar one"
 }

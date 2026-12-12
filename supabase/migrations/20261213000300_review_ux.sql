@@ -12,7 +12,8 @@
 insert into public.settings (key, value) values
   ('alert_no_gps_hours', '2'),
   ('alert_standing_hours', '6'),
-  ('alert_not_departed_hours', '2')
+  ('alert_not_departed_hours', '2'),
+  ('trip_eta_enabled', '0')  -- C-2 arrival time for the client: off until the customer decides (not in the TZ)
 on conflict (key) do nothing;
 
 -- =============================================================================
@@ -227,7 +228,7 @@ declare
 begin
   if not app.can_view_trip(p_trip) then perform app.fail('NOT_FOUND'); end if;
   select * into v_t from public.trips where id = p_trip;
-  if v_t.status <> 'in_transit' or v_t.last_lat is null then return null; end if;
+  if app.setting_num('trip_eta_enabled', 0) = 0 or v_t.status <> 'in_transit' or v_t.last_lat is null then return null; end if;
   select l.* into v_dest from public.orders o join public.locations l on l.id = o.destination_id where o.id = v_t.order_id;
   v_km := round((app.km_between(v_t.last_lat, v_t.last_lon, v_dest.lat, v_dest.lon) * 1.25)::numeric);
 

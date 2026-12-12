@@ -178,6 +178,11 @@ class _Header extends ConsumerWidget {
                 onPressed: () => act(() async => rpc('staff_reset_distribution', {'p_order': id})),
               ),
             OutlinedButton.icon(
+              icon: const Icon(Icons.copy_all_outlined),
+              label: Text(l.copyOrder),
+              onPressed: () => context.go('/staff/orders/new?copy=$id'),
+            ),
+            OutlinedButton.icon(
               icon: const Icon(Icons.picture_as_pdf),
               label: Text(l.reportOrder),
               onPressed: () => runAction(context, () async {

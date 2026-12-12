@@ -1742,4 +1742,58 @@ class LRu extends L {
 
   @override
   String get gpsChecked => 'Проверено';
+
+  @override
+  String get inbox => 'Входящие';
+
+  @override
+  String get inboxEmpty => 'Всё разобрано, ничего не ждёт';
+
+  @override
+  String get inboxReceipt => 'Чек залога на проверку';
+
+  @override
+  String get inboxDriverDocs => 'Документы водителя на проверку';
+
+  @override
+  String get inboxRefused => 'Водитель отказался после залога';
+
+  @override
+  String get inboxRefund => 'Вернуть залог водителю';
+
+  @override
+  String get inboxDispute => 'Спор по рейсу';
+
+  @override
+  String get inboxNoGps => 'Нет GPS от машины';
+
+  @override
+  String get tripNotes => 'Заметки диспетчера';
+
+  @override
+  String get addNote => 'Добавить заметку';
+
+  @override
+  String pickedCount(String n) {
+    return 'Выбрано: $n';
+  }
+
+  @override
+  String get etaLabel => 'Прибытие';
+
+  @override
+  String etaApprox(String time) {
+    return 'примерно $time';
+  }
+
+  @override
+  String kmLeft(String km) {
+    return 'осталось $km км';
+  }
+
+  @override
+  String get batterySettings => 'Настройки батареи';
+
+  @override
+  String get copyOrder => 'Создать похожий';
 }
