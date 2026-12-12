@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 
 import '../l10n/gen/app_localizations.dart';
@@ -55,3 +56,43 @@ String fmtPhone(String? digits) {
 }
 
 const countryCodes = ['KZ', 'UZ', 'KG', 'TM', 'IR', 'CN', 'RU', 'TJ', 'AZ', 'GE', 'TR', 'AF'];
+
+/// Digits of a phone typed by hand ("+7 (700) 123-45-67" -> "77001234567").
+/// An 11-digit number that starts with 8 is the local form of +7 ("8 700 ..."),
+/// same rule as app.normalize_driver_phone, so both forms give one login.
+String phoneDigits(String text) {
+  final d = text.replaceAll(RegExp(r'\D'), '');
+  return d.length == 11 && d.startsWith('8') ? '7${d.substring(1)}' : d;
+}
+
+/// Same rule as app.normalize_driver_phone in the database: 10–15 digits,
+/// and a +7 (Kazakhstan/Russia) number has exactly 11, otherwise a typo
+/// would silently point at someone else.
+bool isValidPhoneDigits(String d) => d.length >= 10 && d.length <= 15 && (!d.startsWith('7') || d.length == 11);
+
+/// D-5: phone mask while typing: "+7 700 123 45 67" for +7 numbers, "+digits" otherwise.
+class PhoneInputFormatter extends TextInputFormatter {
+  const PhoneInputFormatter();
+
+  static String format(String text) {
+    var d = phoneDigits(text);
+    if (d.isEmpty) return '+';
+    if (!d.startsWith('7')) return '+${d.length > 15 ? d.substring(0, 15) : d}';
+    if (d.length > 11) d = d.substring(0, 11);
+    final b = StringBuffer('+7');
+    var i = 1;
+    for (final g in const [3, 3, 2, 2]) {
+      if (i >= d.length) break;
+      final end = (i + g).clamp(0, d.length);
+      b.write(' ${d.substring(i, end)}');
+      i = end;
+    }
+    return b.toString();
+  }
+
+  @override
+  TextEditingValue formatEditUpdate(TextEditingValue oldValue, TextEditingValue newValue) {
+    final text = format(newValue.text);
+    return TextEditingValue(text: text, selection: TextSelection.collapsed(offset: text.length));
+  }
+}

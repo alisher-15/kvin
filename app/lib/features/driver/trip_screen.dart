@@ -491,6 +491,14 @@ class _TrackingCard extends StatelessWidget {
             alignment: AlignmentDirectional.centerStart,
             child: TextButton(onPressed: onFix, child: Text(l.openSettings)),
           ),
+        ] else if (defaultTargetPlatform == TargetPlatform.android) ...[
+          // Review D-9: with location allowed, battery saving can still stop tracking on Xiaomi, Huawei, Samsung.
+          const Divider(),
+          Text(l.batteryHint, style: Theme.of(context).textTheme.bodySmall),
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: TextButton(onPressed: Geolocator.openAppSettings, child: Text(l.batterySettings)),
+          ),
         ],
       ]),
     );

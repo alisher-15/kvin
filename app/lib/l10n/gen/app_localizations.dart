@@ -2138,6 +2138,24 @@ abstract class L {
   /// **'Видео длиннее 15 секунд'**
   String get errVideoTooLong;
 
+  /// No description provided for @errFileNotUploaded.
+  ///
+  /// In ru, this message translates to:
+  /// **'Файл ещё не загрузился, попробуйте снова'**
+  String get errFileNotUploaded;
+
+  /// No description provided for @errFileTooSmall.
+  ///
+  /// In ru, this message translates to:
+  /// **'Файл пустой или повреждён, снимите заново'**
+  String get errFileTooSmall;
+
+  /// No description provided for @errInvalidFileType.
+  ///
+  /// In ru, this message translates to:
+  /// **'Неверный тип файла: нужно видео или фото'**
+  String get errInvalidFileType;
+
   /// No description provided for @errNoCars.
   ///
   /// In ru, this message translates to:
@@ -2173,6 +2191,18 @@ abstract class L {
   /// In ru, this message translates to:
   /// **'Этот номер уже зарегистрирован'**
   String get errPhoneTaken;
+
+  /// No description provided for @errPasswordNotChanged.
+  ///
+  /// In ru, this message translates to:
+  /// **'Новый пароль должен отличаться от временного'**
+  String get errPasswordNotChanged;
+
+  /// No description provided for @errAccountNotSaved.
+  ///
+  /// In ru, this message translates to:
+  /// **'Аккаунт не сохранён, попробуйте ещё раз'**
+  String get errAccountNotSaved;
 
   /// No description provided for @errInvalidPhone.
   ///
@@ -4117,6 +4147,240 @@ abstract class L {
   /// In ru, this message translates to:
   /// **'Сейчас нет заказов для вашей машины. Когда появится подходящий, придёт уведомление; потяните вниз, чтобы обновить.'**
   String get trkNoOrdersDriver;
+
+  /// No description provided for @errDeletionRequested.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пользователь попросил удалить аккаунт, разблокировать нельзя'**
+  String get errDeletionRequested;
+
+  /// No description provided for @invalidPhoneOrPassword.
+  ///
+  /// In ru, this message translates to:
+  /// **'Неверный телефон или пароль'**
+  String get invalidPhoneOrPassword;
+
+  /// No description provided for @driverLoginHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Логин и пароль выдаёт диспетчер. Забыли пароль? Попросите диспетчера сбросить его.'**
+  String get driverLoginHint;
+
+  /// No description provided for @changePassword.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сменить пароль'**
+  String get changePassword;
+
+  /// No description provided for @changeTempPasswordTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Придумайте свой пароль'**
+  String get changeTempPasswordTitle;
+
+  /// No description provided for @changeTempPasswordText.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сейчас у вас временный пароль от диспетчера. Придумайте свой, чтобы входить могли только вы.'**
+  String get changeTempPasswordText;
+
+  /// No description provided for @passwordChanged.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пароль изменён'**
+  String get passwordChanged;
+
+  /// No description provided for @addDriver.
+  ///
+  /// In ru, this message translates to:
+  /// **'Добавить водителя'**
+  String get addDriver;
+
+  /// No description provided for @driverAccountCreated.
+  ///
+  /// In ru, this message translates to:
+  /// **'Аккаунт водителя создан'**
+  String get driverAccountCreated;
+
+  /// No description provided for @driverPasswordReset.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пароль водителя сброшен'**
+  String get driverPasswordReset;
+
+  /// No description provided for @driverCredentialsText.
+  ///
+  /// In ru, this message translates to:
+  /// **'Передайте водителю логин и временный пароль. При первом входе приложение попросит придумать свой пароль. Временный пароль больше не будет показан.'**
+  String get driverCredentialsText;
+
+  /// No description provided for @loginLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Логин'**
+  String get loginLabel;
+
+  /// No description provided for @tempPassword.
+  ///
+  /// In ru, this message translates to:
+  /// **'Временный пароль'**
+  String get tempPassword;
+
+  /// No description provided for @resetPassword.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сбросить пароль'**
+  String get resetPassword;
+
+  /// No description provided for @resetPasswordConfirm.
+  ///
+  /// In ru, this message translates to:
+  /// **'Старый пароль перестанет работать, водитель выйдет из приложения на всех телефонах.'**
+  String get resetPasswordConfirm;
+
+  /// No description provided for @tempPasswordNotChanged.
+  ///
+  /// In ru, this message translates to:
+  /// **'Временный пароль не сменён'**
+  String get tempPasswordNotChanged;
+
+  /// No description provided for @copyLoginPassword.
+  ///
+  /// In ru, this message translates to:
+  /// **'Скопировать логин и пароль'**
+  String get copyLoginPassword;
+
+  /// No description provided for @credentialsCopyText.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вход в KVIN: логин {login}, пароль {password}'**
+  String credentialsCopyText(String login, String password);
+
+  /// No description provided for @newPasswordSame.
+  ///
+  /// In ru, this message translates to:
+  /// **'Новый пароль должен отличаться от старого'**
+  String get newPasswordSame;
+
+  /// No description provided for @gpsSuspect.
+  ///
+  /// In ru, this message translates to:
+  /// **'Подозрительный GPS'**
+  String get gpsSuspect;
+
+  /// No description provided for @gpsMocked.
+  ///
+  /// In ru, this message translates to:
+  /// **'Телефон сообщил о приложении подмены геолокации'**
+  String get gpsMocked;
+
+  /// No description provided for @gpsSpeedJump.
+  ///
+  /// In ru, this message translates to:
+  /// **'Скачок точки: {kmh} км/ч, так грузовик не едет'**
+  String gpsSpeedJump(String kmh);
+
+  /// No description provided for @gpsChecked.
+  ///
+  /// In ru, this message translates to:
+  /// **'Проверено'**
+  String get gpsChecked;
+
+  /// No description provided for @inbox.
+  ///
+  /// In ru, this message translates to:
+  /// **'Входящие'**
+  String get inbox;
+
+  /// No description provided for @inboxEmpty.
+  ///
+  /// In ru, this message translates to:
+  /// **'Всё разобрано, ничего не ждёт'**
+  String get inboxEmpty;
+
+  /// No description provided for @inboxReceipt.
+  ///
+  /// In ru, this message translates to:
+  /// **'Чек залога на проверку'**
+  String get inboxReceipt;
+
+  /// No description provided for @inboxDriverDocs.
+  ///
+  /// In ru, this message translates to:
+  /// **'Документы водителя на проверку'**
+  String get inboxDriverDocs;
+
+  /// No description provided for @inboxRefused.
+  ///
+  /// In ru, this message translates to:
+  /// **'Водитель отказался после залога'**
+  String get inboxRefused;
+
+  /// No description provided for @inboxRefund.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вернуть залог водителю'**
+  String get inboxRefund;
+
+  /// No description provided for @inboxDispute.
+  ///
+  /// In ru, this message translates to:
+  /// **'Спор по рейсу'**
+  String get inboxDispute;
+
+  /// No description provided for @inboxNoGps.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нет GPS от машины'**
+  String get inboxNoGps;
+
+  /// No description provided for @tripNotes.
+  ///
+  /// In ru, this message translates to:
+  /// **'Заметки диспетчера'**
+  String get tripNotes;
+
+  /// No description provided for @addNote.
+  ///
+  /// In ru, this message translates to:
+  /// **'Добавить заметку'**
+  String get addNote;
+
+  /// No description provided for @pickedCount.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выбрано: {n}'**
+  String pickedCount(String n);
+
+  /// No description provided for @etaLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Прибытие'**
+  String get etaLabel;
+
+  /// No description provided for @etaApprox.
+  ///
+  /// In ru, this message translates to:
+  /// **'примерно {time}'**
+  String etaApprox(String time);
+
+  /// No description provided for @kmLeft.
+  ///
+  /// In ru, this message translates to:
+  /// **'осталось {km} км'**
+  String kmLeft(String km);
+
+  /// No description provided for @batterySettings.
+  ///
+  /// In ru, this message translates to:
+  /// **'Настройки батареи'**
+  String get batterySettings;
+
+  /// No description provided for @copyOrder.
+  ///
+  /// In ru, this message translates to:
+  /// **'Создать похожий'**
+  String get copyOrder;
 }
 
 class _LDelegate extends LocalizationsDelegate<L> {

@@ -19,6 +19,8 @@ class Profile {
   String get language => (json['language'] as String?) ?? 'ru';
   String get status => json['status'] as String;
   String? get clientId => json['client_id'] as String?;
+  /// The driver still has the temporary password from the dispatcher.
+  bool get mustChangePassword => json['must_change_password'] == true;
   bool get isStaff => role == 'dispatcher' || role == 'admin';
   bool get isAdmin => role == 'admin';
 }

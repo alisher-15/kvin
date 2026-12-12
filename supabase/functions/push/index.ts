@@ -3,7 +3,7 @@
 // service account with the "Firebase Cloud Messaging API Admin" role). SUPABASE_URL and
 // SUPABASE_SERVICE_ROLE_KEY are provided by the Edge Runtime.
 // Without FCM_SERVICE_ACCOUNT the function is a no-op: notifications are still shown in-app (Realtime).
-import { createClient } from "npm:@supabase/supabase-js@2";
+import { createClient } from "npm:@supabase/supabase-js@2.119.2";
 import { render, type Lang } from "../_shared/render.ts";
 import { sendFcm } from "../_shared/fcm.ts";
 

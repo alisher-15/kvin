@@ -164,6 +164,7 @@ reset role;
 select tests.as_user(pg_temp.fx('t1'));
 select lives_ok($$ select public.driver_set_trip_status(pg_temp.fx('c1'), 'to_loading') $$, 'to_loading');
 select lives_ok($$ select public.driver_set_trip_status(pg_temp.fx('c1'), 'at_loading') $$, 'at_loading');
+select tests.put_media(pg_temp.fx('c1')::text || '/loading/v.mp4');
 select lives_ok($$ select public.driver_add_media(pg_temp.fx('c1'), 'loading_video', pg_temp.fx('c1')::text || '/loading/v.mp4', now(), null, null, 15) $$,
                 'loading video');
 select throws_ok($$ select public.driver_set_trip_status(pg_temp.fx('c1'), 'in_transit') $$, 'P0001', 'WAYBILL_REQUIRED',
@@ -177,13 +178,16 @@ select lives_ok($$ insert into storage.objects (bucket_id, name, owner) values (
 select throws_ok($$ insert into storage.objects (bucket_id, name, owner) values ('trip-media', pg_temp.fx('c2')::text || '/loading/waybill_1.jpg', auth.uid()) $$,
                  '42501', null, 'not into someone else''s trip');
 -- offline queue: the same file is registered twice (retry) => one row
+select tests.put_media(pg_temp.fx('c1')::text || '/loading/waybill_1.jpg');
 select lives_ok($$ select public.driver_add_media(pg_temp.fx('c1'), 'loading_waybill', pg_temp.fx('c1')::text || '/loading/waybill_1.jpg', now() - interval '20 minutes') $$,
                 'waybill photo registered (taken 20 min ago offline)');
+select tests.put_media(pg_temp.fx('c1')::text || '/loading/waybill_1.jpg');
 select lives_ok($$ select public.driver_add_media(pg_temp.fx('c1'), 'loading_waybill', pg_temp.fx('c1')::text || '/loading/waybill_1.jpg', now()) $$,
                 'offline retry of the same photo is harmless');
 reset role;
 select is((select count(*)::int from trip_media where trip_id = pg_temp.fx('c1') and kind = 'loading_waybill'), 1, 'one waybill photo stored');
 select tests.as_user(pg_temp.fx('t1'));
+select tests.put_media(pg_temp.fx('c1')::text || '/loading/waybill_' || g || '.jpg') from generate_series(2, 5) g;
 select public.driver_add_media(pg_temp.fx('c1'), 'loading_waybill', pg_temp.fx('c1')::text || '/loading/waybill_' || g || '.jpg', now())
   from generate_series(2, 4) g;
 select throws_ok($$ select public.driver_add_media(pg_temp.fx('c1'), 'loading_waybill', pg_temp.fx('c1')::text || '/loading/waybill_5.jpg', now()) $$,
@@ -201,6 +205,7 @@ select is(pg_temp.plan(pg_temp.fx('c5')), 11.5::numeric, 'fact 21.5 instead of 2
 select tests.as_user(pg_temp.fx('t2'));
 select public.driver_set_trip_status(pg_temp.fx('c2'), 'to_loading');
 select public.driver_set_trip_status(pg_temp.fx('c2'), 'at_loading');
+select tests.put_media(pg_temp.fx('c2')::text || '/loading/w.jpg');
 select lives_ok($$ select public.driver_add_media(pg_temp.fx('c2'), 'loading_waybill', pg_temp.fx('c2')::text || '/loading/w.jpg', now()) $$, 'photo only');
 select throws_ok($$ select public.driver_set_trip_status(pg_temp.fx('c2'), 'in_transit') $$, 'P0001', 'VIDEO_REQUIRED',
                  'waybill photo without video is rejected');
@@ -211,6 +216,7 @@ update trips set waybill_required = false where id = pg_temp.fx('c3');
 select tests.as_user(pg_temp.fx('t3'));
 select public.driver_set_trip_status(pg_temp.fx('c3'), 'to_loading');
 select public.driver_set_trip_status(pg_temp.fx('c3'), 'at_loading');
+select tests.put_media(pg_temp.fx('c3')::text || '/loading/v.mp4');
 select public.driver_add_media(pg_temp.fx('c3'), 'loading_video', pg_temp.fx('c3')::text || '/loading/v.mp4', now());
 select lives_ok($$ select public.driver_set_trip_status(pg_temp.fx('c3'), 'in_transit') $$, 'old trip: video is enough');
 reset role;
@@ -218,9 +224,11 @@ reset role;
 -- unloading
 select tests.as_user(pg_temp.fx('t1'));
 select public.driver_set_trip_status(pg_temp.fx('c1'), 'arrived');
+select tests.put_media(pg_temp.fx('c1')::text || '/unloading/v.mp4');
 select public.driver_add_media(pg_temp.fx('c1'), 'unloading_video', pg_temp.fx('c1')::text || '/unloading/v.mp4', now());
 select throws_ok($$ select public.driver_set_trip_status(pg_temp.fx('c1'), 'unloaded') $$, 'P0001', 'WAYBILL_REQUIRED',
                  'unloaded needs the waybill photo too');
+select tests.put_media(pg_temp.fx('c1')::text || '/unloading/cmr.jpg');
 select public.driver_add_media(pg_temp.fx('c1'), 'unloading_waybill', pg_temp.fx('c1')::text || '/unloading/cmr.jpg', now());
 select lives_ok($$ select public.driver_set_trip_status(pg_temp.fx('c1'), 'unloaded') $$, 'unloaded with video + CMR photo');
 reset role;

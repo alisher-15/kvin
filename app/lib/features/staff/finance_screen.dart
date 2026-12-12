@@ -124,6 +124,8 @@ class _Payouts extends ConsumerStatefulWidget {
 
 class _PayoutsState extends ConsumerState<_Payouts> {
   String _filter = 'to_pay';
+  // Review P-7: payouts ticked for one bank registry, marked paid in one go.
+  final _picked = <String>{};
 
   @override
   Widget build(BuildContext context) {
@@ -135,7 +137,10 @@ class _PayoutsState extends ConsumerState<_Payouts> {
       _FilterBar(
         filters: {'to_pay': l.payoutToPay, 'paid': l.payoutPaid, 'all': l.all},
         selected: _filter,
-        onSelected: (f) => setState(() => _filter = f),
+        onSelected: (f) => setState(() {
+          _filter = f;
+          _picked.clear();
+        }),
         onExport: data.value == null
             ? null
             : () => saveBytes(
@@ -145,7 +150,7 @@ class _PayoutsState extends ConsumerState<_Payouts> {
                   l.deductionReason, if (prices) l.total,
                   l.status, l.when
                 ], [
-                  for (final p in data.value!)
+                  for (final p in data.value!.where((p) => _picked.isEmpty || _picked.contains(p['id'])))
                     [p['order_number'], p['driver_name'], fmtPhone(p['driver_phone'] as String?), p['tractor_plate'],
                       if (prices) asNum(p['rate_amount']), asNum(p['deposit_amount']), asNum(p['deduction_amount']),
                       p['deduction_reason'], if (prices) asNum(p['total']),
@@ -153,6 +158,27 @@ class _PayoutsState extends ConsumerState<_Payouts> {
                 ]),
                 _xlsx),
       ),
+      if (_picked.isNotEmpty)
+        Padding(
+          padding: const EdgeInsets.fromLTRB(12, 0, 12, 6),
+          child: Row(children: [
+            Expanded(child: Text(l.pickedCount('${_picked.length}'))),
+            TextButton(onPressed: () => setState(_picked.clear), child: Text(l.cancel)),
+            const SizedBox(width: 8),
+            FilledButton(
+              onPressed: () async {
+                final comment = await promptText(context, prices ? l.markPaid : l.markSettled, required: false);
+                if (comment == null || !context.mounted) return;
+                final ok = await runAction(context,
+                    () async => rpc('staff_mark_payouts', {'p_payouts': _picked.toList(), 'p_comment': comment}),
+                    success: l.saved);
+                if (ok) setState(_picked.clear);
+                ref.invalidate(payoutsProvider);
+              },
+              child: Text(prices ? l.markPaid : l.markSettled),
+            ),
+          ]),
+        ),
       Expanded(
         child: AsyncBody(
           value: data,
@@ -164,7 +190,14 @@ class _PayoutsState extends ConsumerState<_Payouts> {
                   separatorBuilder: (_, _) => const Divider(height: 1),
                   itemBuilder: (c, i) {
                     final p = list[i];
+                    final id = p['id'] as String;
                     return RowTile(
+                      leading: p['status'] == 'to_pay'
+                          ? Checkbox(
+                              value: _picked.contains(id),
+                              onChanged: (v) => setState(() => v == true ? _picked.add(id) : _picked.remove(id)),
+                            )
+                          : null,
                       title: Text('№${p['order_number']} · ${p['driver_name'] ?? ''} · ${p['tractor_plate'] ?? ''}'),
                       subtitle: Text((prices && p['rate_amount'] != null
                               ? '${l.rate} ${fmtMoney(asNum(p['rate_amount']), lang)} + ${l.deposit} '

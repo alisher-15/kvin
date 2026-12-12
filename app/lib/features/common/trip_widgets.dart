@@ -279,7 +279,13 @@ class _VideoDialogState extends State<VideoDialog> {
 /// (A native dark tile style on our tileserver would be sharper; see docs/design-audit.)
 Widget tileLayer() => ColorFiltered(
       colorFilter: _noirTiles,
-      child: TileLayer(urlTemplate: Config.tileUrl, userAgentPackageName: 'kz.avtovoz.app'),
+      child: TileLayer(
+        urlTemplate: Config.tileUrl,
+        userAgentPackageName: 'kz.avtovoz.app',
+        // Review C-7: when our tile server or the network drops, failed tiles are dropped and loaded again as the map
+        // moves, instead of staying blank for the whole session. No third-party fallback host (web has no CDNs).
+        evictErrorTileStrategy: EvictErrorTileStrategy.notVisibleRespectMargin,
+      ),
     );
 
 // out = 171 − 0.6·luminance (+ a warm tint): white roads → near-black, dark labels → light grey.

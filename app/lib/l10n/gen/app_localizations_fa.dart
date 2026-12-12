@@ -1098,6 +1098,16 @@ class LFa extends L {
   String get errVideoTooLong => 'ویدئو بیش از ۱۵ ثانیه است';
 
   @override
+  String get errFileNotUploaded =>
+      'فایل هنوز بارگذاری نشده است، دوباره تلاش کنید';
+
+  @override
+  String get errFileTooSmall => 'فایل خالی یا خراب است، دوباره ضبط کنید';
+
+  @override
+  String get errInvalidFileType => 'نوع فایل نادرست است: ویدئو یا عکس لازم است';
+
+  @override
   String get errNoCars => 'در این سفر خودرویی نیست';
 
   @override
@@ -1114,6 +1124,12 @@ class LFa extends L {
 
   @override
   String get errPhoneTaken => 'این شماره قبلاً ثبت شده است';
+
+  @override
+  String get errPasswordNotChanged => 'رمز جدید باید با رمز موقت متفاوت باشد';
+
+  @override
+  String get errAccountNotSaved => 'حساب ذخیره نشد، دوباره تلاش کنید';
 
   @override
   String get errInvalidPhone => 'شماره تلفن نامعتبر است';
@@ -2212,4 +2228,136 @@ class LFa extends L {
   @override
   String get trkNoOrdersDriver =>
       'فعلاً سفارشی برای کامیون شما نیست. وقتی سفارش مناسبی بیاید اعلان دریافت می‌کنید؛ برای به‌روزرسانی به پایین بکشید.';
+
+  @override
+  String get errDeletionRequested =>
+      'کاربر درخواست حذف حساب داده است، رفع انسداد ممکن نیست';
+
+  @override
+  String get invalidPhoneOrPassword => 'شماره تلفن یا رمز عبور اشتباه است';
+
+  @override
+  String get driverLoginHint =>
+      'نام کاربری و رمز عبور را دیسپچر می‌دهد. رمز را فراموش کرده‌اید؟ از دیسپچر بخواهید آن را بازنشانی کند.';
+
+  @override
+  String get changePassword => 'تغییر رمز عبور';
+
+  @override
+  String get changeTempPasswordTitle => 'رمز عبور خود را انتخاب کنید';
+
+  @override
+  String get changeTempPasswordText =>
+      'اکنون رمز موقت دیسپچر را دارید. رمز خودتان را انتخاب کنید تا فقط شما بتوانید وارد شوید.';
+
+  @override
+  String get passwordChanged => 'رمز عبور تغییر کرد';
+
+  @override
+  String get addDriver => 'افزودن راننده';
+
+  @override
+  String get driverAccountCreated => 'حساب راننده ایجاد شد';
+
+  @override
+  String get driverPasswordReset => 'رمز عبور راننده بازنشانی شد';
+
+  @override
+  String get driverCredentialsText =>
+      'نام کاربری و رمز موقت را به راننده بدهید. در اولین ورود، برنامه رمز جدیدی می‌خواهد. رمز موقت دوباره نمایش داده نمی‌شود.';
+
+  @override
+  String get loginLabel => 'نام کاربری';
+
+  @override
+  String get tempPassword => 'رمز موقت';
+
+  @override
+  String get resetPassword => 'بازنشانی رمز عبور';
+
+  @override
+  String get resetPasswordConfirm =>
+      'رمز قبلی دیگر کار نمی‌کند و راننده از برنامه در همه گوشی‌ها خارج می‌شود.';
+
+  @override
+  String get tempPasswordNotChanged => 'رمز موقت تغییر نکرده است';
+
+  @override
+  String get copyLoginPassword => 'کپی نام کاربری و رمز';
+
+  @override
+  String credentialsCopyText(String login, String password) {
+    return 'ورود به KVIN: نام کاربری $login، رمز $password';
+  }
+
+  @override
+  String get newPasswordSame => 'رمز جدید باید با رمز قبلی متفاوت باشد';
+
+  @override
+  String get gpsSuspect => 'GPS مشکوک';
+
+  @override
+  String get gpsMocked => 'گوشی از برنامه جعل موقعیت خبر داد';
+
+  @override
+  String gpsSpeedJump(String kmh) {
+    return 'پرش نقطه: $kmh کیلومتر بر ساعت، کامیون این‌طور حرکت نمی‌کند';
+  }
+
+  @override
+  String get gpsChecked => 'بررسی شد';
+
+  @override
+  String get inbox => 'صندوق ورودی';
+
+  @override
+  String get inboxEmpty => 'همه بررسی شده، چیزی در انتظار نیست';
+
+  @override
+  String get inboxReceipt => 'رسید سپرده برای بررسی';
+
+  @override
+  String get inboxDriverDocs => 'مدارک راننده برای بررسی';
+
+  @override
+  String get inboxRefused => 'راننده پس از سپرده انصراف داد';
+
+  @override
+  String get inboxRefund => 'بازگرداندن سپرده به راننده';
+
+  @override
+  String get inboxDispute => 'اختلاف درباره سفر';
+
+  @override
+  String get inboxNoGps => 'موقعیت GPS از کامیون نمی‌رسد';
+
+  @override
+  String get tripNotes => 'یادداشت‌های اپراتور';
+
+  @override
+  String get addNote => 'افزودن یادداشت';
+
+  @override
+  String pickedCount(String n) {
+    return 'انتخاب‌شده: $n';
+  }
+
+  @override
+  String get etaLabel => 'رسیدن';
+
+  @override
+  String etaApprox(String time) {
+    return 'حدود $time';
+  }
+
+  @override
+  String kmLeft(String km) {
+    return '$km کیلومتر مانده';
+  }
+
+  @override
+  String get batterySettings => 'تنظیمات باتری';
+
+  @override
+  String get copyOrder => 'ایجاد سفارش مشابه';
 }

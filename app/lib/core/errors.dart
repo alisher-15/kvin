@@ -29,6 +29,8 @@ String errorText(L l, Object e) {
   if (e is AuthException) {
     if (e.code == 'invalid_credentials' || e.message.contains('Invalid login credentials')) return l.invalidCredentials;
     if (e.code == 'weak_password') return l.passwordTooShort;
+    if (e.code == 'same_password') return l.errPasswordNotChanged;
+    if (e.code == 'user_banned') return l.blockedText;
     return l.invalidCode;
   }
   if (e is FunctionException) {
@@ -71,6 +73,12 @@ String codeText(L l, String code) {
       return l.errVideoRequired;
     case 'VIDEO_TOO_LONG':
       return l.errVideoTooLong;
+    case 'FILE_NOT_UPLOADED':
+      return l.errFileNotUploaded;
+    case 'FILE_TOO_SMALL':
+      return l.errFileTooSmall;
+    case 'INVALID_FILE_TYPE':
+      return l.errInvalidFileType;
     case 'NO_CARS':
       return l.errNoCars;
     case 'TRIP_IN_PROGRESS':
@@ -83,6 +91,11 @@ String codeText(L l, String code) {
       return l.errReasonRequired;
     case 'PHONE_TAKEN':
       return l.errPhoneTaken;
+    case 'PASSWORD_NOT_CHANGED':
+      return l.errPasswordNotChanged;
+    case 'CREATE_FAILED':
+    case 'UPDATE_FAILED':
+      return l.errAccountNotSaved;
     case 'INVALID_PHONE':
       return l.errInvalidPhone;
     case 'CAPACITY_EXCEEDED':
@@ -149,6 +162,8 @@ String codeText(L l, String code) {
       return l.errLinkInvalid;
     case 'LINK_EXPIRED':
       return l.errLinkExpired;
+    case 'DELETION_REQUESTED':
+      return l.errDeletionRequested;
   }
   return l.errorGeneric;
 }

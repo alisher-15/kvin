@@ -6,18 +6,13 @@
 //    Storage objects). Receipts stay: they are financial records.
 // No external dependencies: plain fetch to PostgREST and Storage.
 
+import { corsHeaders, jsonResponse } from "../_shared/cors.ts";
+
 const URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const ANON = Deno.env.get("SUPABASE_ANON_KEY")!;
 const BUCKET = "driver-docs";
 
-const cors = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
-};
-const json = (status: number, body: unknown) =>
-  new Response(JSON.stringify(body), { status, headers: { ...cors, "Content-Type": "application/json" } });
 const service = { apikey: SERVICE, Authorization: `Bearer ${SERVICE}`, "Content-Type": "application/json" };
 
 // All object paths under a folder (Storage "list" is one level deep; folders have id = null).
@@ -41,7 +36,9 @@ async function listAll(prefix: string): Promise<string[]> {
 }
 
 Deno.serve(async (req) => {
-  if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
+  // CORS: only the web app's origin when ALLOWED_ORIGINS is set (review S-9)
+  const json = (status: number, body: unknown) => jsonResponse(req, status, body);
+  if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders(req) });
   try {
     const { user_id: userId } = await req.json().catch(() => ({}));
     if (!/^[0-9a-f-]{36}$/i.test(String(userId ?? ""))) return json(400, { error: "VALIDATION" });

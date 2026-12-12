@@ -1,16 +1,18 @@
 import 'package:flutter/foundation.dart';
-import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../core/config.dart';
 import '../../core/errors.dart';
+import '../../core/format.dart';
 import '../../core/supa.dart';
 import '../../core/theme.dart';
 import '../../core/widgets.dart';
 
 /// Sign-in by role (docs/GRILL_REVIEW.md):
-///   Driver — phone + SMS code (self sign-up).
+///   Driver — phone + password; the account is created by the dispatcher
+///   (Edge Function driver-account), the first password is temporary.
 ///   Client / staff — e-mail + password; accounts are created by the dispatcher,
 ///   the first password is set with a code from the e-mail ("First login").
 class LoginScreen extends StatefulWidget {
@@ -107,20 +109,31 @@ class _DriverLogin extends StatefulWidget {
   State<_DriverLogin> createState() => _DriverLoginState();
 }
 
+/// Phone + password. The account and the first password come from the
+/// dispatcher (Edge Function driver-account); no SMS, no self sign-up.
 class _DriverLoginState extends State<_DriverLogin> {
-  final _phone = TextEditingController(text: '+7');
-  final _code = TextEditingController();
-  bool _codeSent = false;
+  final _phone = TextEditingController(text: '+7 ');
+  final _password = TextEditingController();
   bool _busy = false;
+  bool _hide = true;
   String? _error;
 
-  String get _normalized => '+${_phone.text.replaceAll(RegExp(r'\D'), '')}';
+  @override
+  void dispose() {
+    _phone.dispose();
+    _password.dispose();
+    super.dispose();
+  }
 
-  Future<void> _send() async {
-    final digits = _normalized.substring(1);
-    // +7 (KZ/RU): exactly 11 digits, otherwise a typo silently creates a new account
-    if (digits.length < 10 || digits.length > 15 || (digits.startsWith('7') && digits.length != 11)) {
-      setState(() => _error = context.l.errInvalidPhone);
+  Future<void> _signIn() async {
+    final l = context.l;
+    final digits = phoneDigits(_phone.text);
+    if (!isValidPhoneDigits(digits)) {
+      setState(() => _error = l.errInvalidPhone);
+      return;
+    }
+    if (_password.text.isEmpty) {
+      setState(() => _error = l.invalidPhoneOrPassword);
       return;
     }
     setState(() {
@@ -128,25 +141,18 @@ class _DriverLoginState extends State<_DriverLogin> {
       _error = null;
     });
     try {
-      await sb.auth.signInWithOtp(phone: _normalized);
-      setState(() => _codeSent = true);
-    } catch (e) {
-      setState(() => _error = errorText(context.l, e));
-    } finally {
-      if (mounted) setState(() => _busy = false);
-    }
-  }
-
-  Future<void> _verify() async {
-    setState(() {
-      _busy = true;
-      _error = null;
-    });
-    try {
-      await sb.auth.verifyOTP(type: OtpType.sms, phone: _normalized, token: _code.text.trim());
+      await sb.auth.signInWithPassword(email: Config.driverLoginEmail(digits), password: _password.text);
       // Router redirect takes over once the session and profile are available.
+    } on AuthException catch (e) {
+      if (mounted) {
+        setState(() => _error = switch (e) {
+              _ when e.code == 'user_banned' => l.blockedText,
+              _ when isNetworkError(e) => l.errNetwork,
+              _ => l.invalidPhoneOrPassword,
+            });
+      }
     } catch (e) {
-      if (mounted) setState(() => _error = e is AuthException ? context.l.invalidCode : errorText(context.l, e));
+      if (mounted) setState(() => _error = errorText(l, e));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -156,56 +162,50 @@ class _DriverLoginState extends State<_DriverLogin> {
   Widget build(BuildContext context) {
     final l = context.l;
     final theme = Theme.of(context);
-    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      TextField(
-        controller: _phone,
-        enabled: !_codeSent && !_busy,
-        keyboardType: TextInputType.phone,
-        inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9+ ]'))],
-        textDirection: TextDirection.ltr,
-        decoration: InputDecoration(labelText: l.phoneLabel, prefixIcon: const Icon(Icons.phone)),
-        onSubmitted: (_) => _send(),
-      ),
-      if (_codeSent) ...[
-        const SizedBox(height: 8),
-        Text(l.codeSentTo(_normalized), style: theme.textTheme.bodySmall),
+    return AutofillGroup(
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        TextField(
+          controller: _phone,
+          enabled: !_busy,
+          keyboardType: TextInputType.phone,
+          inputFormatters: const [PhoneInputFormatter()],
+          textDirection: TextDirection.ltr,
+          autofillHints: const [AutofillHints.telephoneNumber, AutofillHints.username],
+          decoration: InputDecoration(labelText: l.phoneLabel, prefixIcon: const Icon(Icons.phone)),
+        ),
         const SizedBox(height: 12),
         TextField(
-          controller: _code,
-          autofocus: true,
-          keyboardType: TextInputType.number,
-          maxLength: 6,
+          controller: _password,
+          enabled: !_busy,
+          obscureText: _hide,
           textDirection: TextDirection.ltr,
-          autofillHints: const [AutofillHints.oneTimeCode],
-          inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-          decoration: InputDecoration(labelText: l.codeLabel, prefixIcon: const Icon(Icons.lock_outline)),
-          onSubmitted: (_) => _verify(),
+          autofillHints: const [AutofillHints.password],
+          decoration: InputDecoration(
+            labelText: l.passwordLabel,
+            prefixIcon: const Icon(Icons.lock_outline),
+            suffixIcon: IconButton(
+              icon: Icon(_hide ? Icons.visibility_outlined : Icons.visibility_off_outlined),
+              onPressed: () => setState(() => _hide = !_hide),
+            ),
+          ),
+          onSubmitted: (_) => _signIn(),
         ),
-      ],
-      if (_error != null) ...[
-        const SizedBox(height: 8),
-        Text(_error!, style: TextStyle(color: theme.colorScheme.error)),
-      ],
-      const SizedBox(height: 16),
-      FilledButton(
-        onPressed: _busy ? null : (_codeSent ? _verify : _send),
-        style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
-        child: Padding(
-          padding: EdgeInsets.zero,
+        if (_error != null) ...[
+          const SizedBox(height: 8),
+          Text(_error!, style: TextStyle(color: theme.colorScheme.error)),
+        ],
+        const SizedBox(height: 16),
+        FilledButton(
+          onPressed: _busy ? null : _signIn,
+          style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
           child: _busy
               ? const SizedBox(height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Kvin.onGold))
-              : Text(_codeSent ? l.signIn : l.sendCode),
+              : Text(l.signIn),
         ),
-      ),
-      if (_codeSent)
-        Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-          TextButton(
-            onPressed: _busy ? null : () => setState(() => _codeSent = false),
-            child: Text(l.changePhone),
-          ),
-          TextButton(onPressed: _busy ? null : _send, child: Text(l.resendCode)),
-        ]),
-    ]);
+        const SizedBox(height: 12),
+        Text(l.driverLoginHint, textAlign: TextAlign.center, style: theme.textTheme.bodySmall),
+      ]),
+    );
   }
 }
 

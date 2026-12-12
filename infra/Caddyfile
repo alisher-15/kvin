@@ -2,15 +2,41 @@
 	email {$ACME_EMAIL}
 }
 
-# Supabase API (Auth, REST, Realtime, Storage, Edge Functions) behind Kong
+# Security headers for every site (review S-9)
+(security) {
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()"
+		-Server
+	}
+}
+
+# Supabase API behind Kong. Only the public API paths go out; everything else (Studio: /, /project, /api/platform,
+# analytics) answers 404 here. Studio is opened through an SSH tunnel to 127.0.0.1:8000 (README, section 2b).
 api.{$DOMAIN} {
+	import security
 	encode gzip
-	reverse_proxy kong:8000
+	@api path /auth/v1/* /rest/v1/* /realtime/v1/* /storage/v1/* /functions/v1/*
+	handle @api {
+		reverse_proxy kong:8000
+	}
+	handle {
+		respond 404
+	}
 }
 
 # Flutter web: dispatcher panel + client cabinet
 app.{$DOMAIN} {
+	import security
 	encode gzip zstd
+	header {
+		# no framing by other sites (clickjacking); scripts, styles and wasm only from here (CanvasKit is local:
+		# the build uses --no-web-resources-cdn); data only from our API and tile server
+		X-Frame-Options "DENY"
+		Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://api.{$DOMAIN} https://tiles.{$DOMAIN}; media-src 'self' blob: https://api.{$DOMAIN}; connect-src 'self' https://api.{$DOMAIN} wss://api.{$DOMAIN} https://tiles.{$DOMAIN}; font-src 'self' data:; worker-src 'self' blob:; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'"
+	}
 	root * /srv/web
 	header /canvaskit/* Cache-Control "public, max-age=31536000, immutable"
 	header /assets/* Cache-Control "public, max-age=604800"
@@ -21,6 +47,7 @@ app.{$DOMAIN} {
 
 # Map tiles (OpenStreetMap data, self-hosted)
 tiles.{$DOMAIN} {
+	import security
 	encode gzip
 	header Cache-Control "public, max-age=86400"
 	reverse_proxy tileserver:8080

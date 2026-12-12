@@ -14,14 +14,17 @@ class LocalDb {
   static Future<LocalDb> open() async {
     if (_instance != null) return _instance!;
     final path = p.join(await getDatabasesPath(), 'avtovoz_driver.db');
-    final db = await openDatabase(path, version: 1, onCreate: (db, _) async {
+    // v2: points.mck = the OS reports a mock-location app (review S-7)
+    final db = await openDatabase(path, version: 2, onUpgrade: (db, from, _) async {
+      if (from < 2) await db.execute('alter table points add column mck integer');
+    }, onCreate: (db, _) async {
       await db.execute('''
         create table points (
           id integer primary key autoincrement,
           trip_id text not null,
           t text not null,
           lat real not null, lon real not null,
-          acc real, spd real, hdg real, bat integer
+          acc real, spd real, hdg real, bat integer, mck integer
         )''');
       await db.execute('create index points_trip on points(trip_id, id)');
       await db.execute('''

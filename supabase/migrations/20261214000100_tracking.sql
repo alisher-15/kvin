@@ -836,6 +836,8 @@ declare
   v_new jsonb;
   v_last record;
   v_eta jsonb;
+  v_reason text;
+  v_max numeric := app.setting_num('gps_max_speed_kmh', 200);
 begin
   perform app.require_role('driver');
   select * into v_t from public.trips where id = p_trip and driver_id = auth.uid() for update;
@@ -846,12 +848,12 @@ begin
   end if;
 
   with pts as (
-    select x.t, x.lat, x.lon, x.acc, x.spd, x.hdg, x.bat
+    select x.t, x.lat, x.lon, x.acc, x.spd, x.hdg, x.bat, x.mck
     from jsonb_to_recordset(p_points) as x(t timestamptz, lat double precision, lon double precision,
-                                           acc real, spd real, hdg real, bat smallint)
+                                           acc real, spd real, hdg real, bat smallint, mck boolean)
   ), ins as (
-    insert into public.location_points (trip_id, recorded_at, lat, lon, accuracy, speed, heading, battery)
-    select p_trip, least(pts.t, now()), pts.lat, pts.lon, pts.acc, pts.spd, pts.hdg, pts.bat
+    insert into public.location_points (trip_id, recorded_at, lat, lon, accuracy, speed, heading, battery, mocked)
+    select p_trip, least(pts.t, now()), pts.lat, pts.lon, pts.acc, pts.spd, pts.hdg, pts.bat, pts.mck
     from pts
     where pts.t is not null and pts.lat between -90 and 90 and pts.lon between -180 and 180
       and (v_t.unloaded_at is null or pts.t <= v_t.unloaded_at + interval '5 minutes')
@@ -861,6 +863,45 @@ begin
   select count(*), coalesce(jsonb_agg(jsonb_build_object('t', ins.recorded_at, 'lat', ins.lat, 'lon', ins.lon)), '[]')
     into v_count, v_new
   from ins;
+
+  -- S-7 (20261213000200_review_security): kept as is
+  -- A mock-location app, or a jump faster than a truck can go, between neighbouring points of this trip.
+  if v_t.gps_suspect_at is null and v_count > 0 then
+    if exists (select 1 from public.location_points lp
+               where lp.trip_id = p_trip and lp.received_at = now() and lp.mocked) then
+      v_reason := 'mocked';
+    else
+      select 'speed ' || round(max(s.kmh)) || ' km/h' into v_reason
+      from (
+        select app.km_between(l.prev_lat, l.prev_lon, l.lat, l.lon)
+               / greatest(extract(epoch from l.recorded_at - l.prev_at) / 3600, 1.0 / 60) as kmh
+        from (
+          select lp.recorded_at, lp.received_at, lp.lat, lp.lon,
+                 lag(lp.lat) over w as prev_lat, lag(lp.lon) over w as prev_lon, lag(lp.recorded_at) over w as prev_at
+          from public.location_points lp
+          where lp.trip_id = p_trip
+            -- coarse network fixes (accuracy in km) jump around: they say nothing about speed
+            and coalesce(lp.accuracy, 0) <= 500
+            -- only this batch and the day before it, not the whole trip's track
+            and lp.recorded_at >= (select min(n.recorded_at) - interval '1 day' from public.location_points n
+                                    where n.trip_id = p_trip and n.received_at = now())
+          window w as (order by lp.recorded_at)
+        ) l
+        where l.prev_at is not null
+          and l.received_at = now()
+          -- short hops are GPS noise, not driving
+          and app.km_between(l.prev_lat, l.prev_lon, l.lat, l.lon) > 5
+      ) s
+      having max(s.kmh) > v_max;
+    end if;
+    if v_reason is not null then
+      update public.trips set gps_suspect_at = now(), gps_suspect_reason = v_reason where id = p_trip;
+      perform app.notify_staff('gps_suspect', jsonb_build_object(
+        'trip_id', p_trip, 'order_id', v_t.order_id, 'order_number', app.order_number(v_t.order_id),
+        'plate', app.trip_plate(p_trip)));
+      perform app.audit('trip', p_trip::text, 'gps_suspect', jsonb_build_object('reason', v_reason));
+    end if;
+  end if;
 
   if v_count > 0 then
     perform app.process_geofence(p_trip, v_new);
@@ -1813,6 +1854,8 @@ select t.id, t.order_id, t.booking_id, t.driver_id, t.truck_id, trim_scale(t.cap
        (select count(*) from public.cars c where c.trip_id = t.id)::int as cars_count,
        case when app.is_staff() or t.driver_id = auth.uid() then app.trip_rate(t.id) end as rate,
        app.queue_no(t.booking_id) as queue_no,
+       app.trip_gps_suspect_at(t.id) as gps_suspect_at,
+       app.trip_gps_suspect_reason(t.id) as gps_suspect_reason,
        -- tracking (T-4, K-1, K-5, G-2)
        app.trip_stage(t.status, t.id) as client_stage,
        app.nearest_city(t.last_lat, t.last_lon) as near_city,

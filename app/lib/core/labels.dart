@@ -236,3 +236,10 @@ String orderClientStage(Map o) {
     _ => trips > 0 ? 'found' : 'searching',
   };
 }
+
+/// Reason of the S-7 mark in words: 'mocked' or 'speed N km/h'.
+String gpsSuspectText(L l, String? reason) {
+  if (reason == 'mocked') return l.gpsMocked;
+  final kmh = RegExp(r'\d+').firstMatch(reason ?? '')?.group(0);
+  return kmh == null ? (reason ?? '') : l.gpsSpeedJump(kmh);
+}

@@ -32,18 +32,19 @@ flowchart LR
     web[("Flutter web<br/>статикой, CanvasKit локально")]
     subgraph supa["Supabase self-hosted"]
       kong["Kong"]
-      auth["Auth<br/>SMS-хук, письма с кодом"]
+      auth["Auth<br/>пароли, письма с кодом"]
       rest["PostgREST<br/>RPC + views"]
       rt["Realtime<br/>живая карта"]
       storage[("Storage<br/>видео, фото накладных,<br/>документы")]
-      fn["Edge Functions<br/>send-sms · push ·<br/>invite-user · delete-account"]
+      fn["Edge Functions<br/>push · invite-user ·<br/>driver-account · delete-account<br/>(send-sms не подключён)"]
       pg[("PostgreSQL<br/>RLS, RPC, pg_cron<br/>supabase/migrations")]
     end
     tiles["tileserver-gl<br/>OSM-выгрузка"]
-    backup["infra/scripts/backup.sh<br/>purge_old_media.mjs (12 мес)"]
+    backup["infra/scripts: backup.sh (restic, шифрованный)<br/>restore_check.sh · healthcheck.sh<br/>purge_old_media.mjs (12 мес) · purge_orphans.mjs"]
   end
   subgraph ext["Внешние сервисы"]
-    sms["Mobizon / SMSC.kz<br/>SMS-коды"]
+    sms["Mobizon / SMSC.kz<br/>SMS-коды (пока не используются)"]
+    tg["Telegram Bot API<br/>оповещения админу"]
     fcm["FCM v1 → APNs<br/>push"]
     smtp["SMTP<br/>письма с кодом"]
   end
@@ -65,6 +66,7 @@ flowchart LR
   pg -->|"pg_net: события"| fn --> fcm --> driver
   backup --> pg
   backup --> storage
+  backup -->|"сбой, диск, бэкап"| tg
   git --> ci
   ci -->|"зелёный main, вручную по infra/README.md"| vps
   git -->|"flutter build ipa / appbundle, вручную"| stores --> driver
@@ -75,15 +77,15 @@ flowchart LR
 | Компонент | Где | Что делает |
 |---|---|---|
 | Приложение Flutter | `app/` | Один код для трёх ролей; роль определяет оболочку (`core/router.dart`) |
-| Водитель | `app/lib/features/driver/` | Регистрация и 6 документов, лента, бронь/чек/резерв, рейс, видео и накладные, офлайн-очередь SQLite |
+| Водитель | `app/lib/features/driver/` | Вход по телефону и паролю от диспетчера, профиль и 6 документов, лента, бронь/чек/резерв, рейс, видео и накладные, офлайн-очередь SQLite |
 | Клиент | `app/lib/features/client/` | Заказы, живая карта, рейс, приёмка и спор |
-| Диспетчер | `app/lib/features/staff/` | Сводка, водители, клиенты, заказы (Excel, очередь, план по машинам), мониторинг, споры, финансы, PDF, админка, журнал, удаление аккаунтов |
+| Диспетчер | `app/lib/features/staff/` | Сводка, «Входящие», водители (создание аккаунта и сброс пароля), клиенты, заказы (Excel, очередь, план по машинам), мониторинг, споры, финансы, PDF, админка, журнал, удаление аккаунтов |
 | Схема и логика | `supabase/migrations/` | Таблицы, RLS, RPC, триггеры, `pg_cron`-таймеры |
 | Отслеживание и границы | `supabase/migrations/20261214000100_tracking.sql`, [TRACKING_DESIGN.md](TRACKING_DESIGN.md) | Справочник КПП, маршрут заказа как список КПП, автоотметка границ по GPS, время на границе, ближайший город, стадии для клиента, срок прибытия, аналитика, ссылка-трекинг `/t/:token` без входа |
 | Тесты БД | `supabase/tests/database/` | pgTAP по правилам BR-n |
-| Edge Functions | `supabase/functions/` | `send-sms`, `push` (+ `_shared/notifications.json`), `invite-user`, `delete-account` |
+| Edge Functions | `supabase/functions/` | `push` (+ `_shared/notifications.json`), `invite-user`, `driver-account` (диспетчер создаёт водителя и сбрасывает пароль), `delete-account`, `send-sms` (не подключён); общий `_shared/cors.ts` (`ALLOWED_ORIGINS`) |
 | Сквозные тесты | `e2e/` | `scenario.mjs` (API, раздел 5 ТЗ), `ui_smoke.cjs` (Playwright по веб-сборке), демо-данные |
-| Инфраструктура | `infra/` | Caddy, tileserver, бэкапы, очистка медиа, инструкция деплоя |
+| Инфраструктура | `infra/` | Caddy (только пути API, заголовки, CSP), закрытые порты Supabase, tileserver, бэкап restic и проверка восстановления, оповещения, очистка медиа и осиротевших файлов, инструкция деплоя |
 | Переводы | `app/l10n/strings.csv` | Все тексты на RU/KZ/EN/FA в одном файле |
 
 ## 4. Внешние системы
@@ -91,8 +93,11 @@ flowchart LR
 | Система | Зачем | Переменные |
 |---|---|---|
 | VPS в РК | Прод: Supabase, веб, тайлы (ТЗ 9.5) | `DOMAIN`, `ACME_EMAIL` (Caddy) |
-| Mobizon / SMSC.kz | SMS-коды водителям | `SMS_PROVIDER`, `MOBIZON_API_KEY`, `MOBIZON_API_DOMAIN`, `MOBIZON_FROM`, `SMSC_LOGIN`, `SMSC_PASSWORD`, `SMSC_SENDER`, `SMS_TEMPLATE`, `SEND_SMS_HOOK_SECRET` |
+| Mobizon / SMSC.kz | SMS-коды водителям (пока не используются: вход по паролю) | `SMS_PROVIDER`, `MOBIZON_API_KEY`, `MOBIZON_API_DOMAIN`, `MOBIZON_FROM`, `SMSC_LOGIN`, `SMSC_PASSWORD`, `SMSC_SENDER`, `SMS_TEMPLATE`, `SEND_SMS_HOOK_SECRET` |
 | FCM v1 (+ APNs) | Push водителям и клиентам | `FCM_SERVICE_ACCOUNT`, `PUSH_WEBHOOK_SECRET` |
+| Telegram Bot API | Оповещения админу: сервис недоступен, диск, бэкап, ошибки `pg_cron`, очередь пушей | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` (`infra/.env`) |
+| restic-репозиторий в РК | Зашифрованные бэкапы БД и Storage | `RESTIC_REPOSITORY`, `RESTIC_PASSWORD` (`infra/.env`) |
+| Браузерные клиенты Edge Functions | Разрешённые источники CORS | `ALLOWED_ORIGINS` |
 | SMTP | Письма с кодом клиентам и сотрудникам | настройки Auth в `infra/README.md` §2a |
 | OpenStreetMap (свой tileserver) | Карты без Google | `TILE_URL`, `TILE_ATTRIBUTION` (dart-define) |
 | App Store / Google Play | Выпуск приложения | аккаунты заказчика, `docs/STORE_RELEASE.md` |
@@ -126,8 +131,10 @@ sequenceDiagram
 
 - **Заказ:** диспетчер создаёт заказ (Авто / Другой груз) или импортирует из Excel → публикация →
   push подходящим водителям (`push`) → очередь → распределение (8+2 или `planned_qty`).
-- **Вход:** водитель → SMS-код (`send-sms`); клиент и сотрудник → приглашение письмом с кодом
-  (`invite-user`).
+- **Вход:** водитель → телефон и пароль; аккаунт и временный пароль создаёт диспетчер (`driver-account`),
+  при первом входе водитель задаёт свой; клиент и сотрудник → приглашение письмом с кодом (`invite-user`).
+- **Оповещения:** `pg_cron` `avtovoz-alerts` (10 мин, `app.trip_alerts`) → пуши «нет GPS», «стоит», «не выехал»
+  владельцу заказа (и клиенту о стоянке); всё ждущее диспетчера собрано в «Входящих» (`staff_inbox`).
 - **Удаление аккаунта:** `request_account_deletion` → блокировка входа → экран «Удаление аккаунтов».
 - **Отчёт рейса:** PDF с векторной схемой трека и QR-кодом на страницу рейса.
 - **Границы:** `ingest_locations` сохраняет точки и сразу проверяет их по справочнику КПП

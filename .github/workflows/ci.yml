@@ -21,7 +21,7 @@ jobs:
       - name: Edge Functions type-check + tests
         working-directory: supabase/functions
         run: |
-          npx deno check push/index.ts send-sms/index.ts invite-user/index.ts
+          npx deno check */index.ts
           npx deno test -A _shared/render_test.ts
 
   app:

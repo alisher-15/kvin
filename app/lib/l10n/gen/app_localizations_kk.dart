@@ -1098,6 +1098,16 @@ class LKk extends L {
   String get errVideoTooLong => 'Видео 15 секундтан ұзақ';
 
   @override
+  String get errFileNotUploaded => 'Файл әлі жүктелмеді, қайта көріңіз';
+
+  @override
+  String get errFileTooSmall => 'Файл бос немесе бүлінген, қайта түсіріңіз';
+
+  @override
+  String get errInvalidFileType =>
+      'Файл түрі дұрыс емес: бейне немесе фото керек';
+
+  @override
   String get errNoCars => 'Рейсте көлік жоқ';
 
   @override
@@ -1114,6 +1124,13 @@ class LKk extends L {
 
   @override
   String get errPhoneTaken => 'Бұл нөмір тіркелген';
+
+  @override
+  String get errPasswordNotChanged =>
+      'Жаңа құпиясөз уақытшадан өзгеше болуы керек';
+
+  @override
+  String get errAccountNotSaved => 'Аккаунт сақталмады, қайталап көріңіз';
 
   @override
   String get errInvalidPhone => 'Телефон нөмірі қате';
@@ -2215,4 +2232,137 @@ class LKk extends L {
   @override
   String get trkNoOrdersDriver =>
       'Қазір көлігіңізге тапсырыс жоқ. Лайықтысы шыққанда хабарлама келеді; жаңарту үшін төмен тартыңыз.';
+
+  @override
+  String get errDeletionRequested =>
+      'Пайдаланушы аккаунтты жоюды сұрады, бұғаттан шығаруға болмайды';
+
+  @override
+  String get invalidPhoneOrPassword => 'Телефон немесе құпиясөз қате';
+
+  @override
+  String get driverLoginHint =>
+      'Логин мен құпиясөзді диспетчер береді. Құпиясөзді ұмыттыңыз ба? Диспетчерден оны қалпына келтіруді сұраңыз.';
+
+  @override
+  String get changePassword => 'Құпиясөзді ауыстыру';
+
+  @override
+  String get changeTempPasswordTitle => 'Өз құпиясөзіңізді ойлап табыңыз';
+
+  @override
+  String get changeTempPasswordText =>
+      'Қазір сізде диспетчер берген уақытша құпиясөз. Тек өзіңіз кіре алуыңыз үшін өз құпиясөзіңізді ойлап табыңыз.';
+
+  @override
+  String get passwordChanged => 'Құпиясөз өзгертілді';
+
+  @override
+  String get addDriver => 'Жүргізуші қосу';
+
+  @override
+  String get driverAccountCreated => 'Жүргізуші аккаунты құрылды';
+
+  @override
+  String get driverPasswordReset => 'Жүргізуші құпиясөзі қалпына келтірілді';
+
+  @override
+  String get driverCredentialsText =>
+      'Жүргізушіге логин мен уақытша құпиясөзді беріңіз. Алғаш кіргенде қолданба өз құпиясөзін ойлап табуды сұрайды. Уақытша құпиясөз қайта көрсетілмейді.';
+
+  @override
+  String get loginLabel => 'Логин';
+
+  @override
+  String get tempPassword => 'Уақытша құпиясөз';
+
+  @override
+  String get resetPassword => 'Құпиясөзді қалпына келтіру';
+
+  @override
+  String get resetPasswordConfirm =>
+      'Ескі құпиясөз жұмыс істемейді, жүргізуші барлық телефондағы қолданбадан шығады.';
+
+  @override
+  String get tempPasswordNotChanged => 'Уақытша құпиясөз ауыстырылмаған';
+
+  @override
+  String get copyLoginPassword => 'Логин мен құпиясөзді көшіру';
+
+  @override
+  String credentialsCopyText(String login, String password) {
+    return 'KVIN-ге кіру: логин $login, құпиясөз $password';
+  }
+
+  @override
+  String get newPasswordSame => 'Жаңа құпиясөз ескісінен өзгеше болуы керек';
+
+  @override
+  String get gpsSuspect => 'Күдікті GPS';
+
+  @override
+  String get gpsMocked =>
+      'Телефон геолокацияны алмастыру қолданбасы туралы хабарлады';
+
+  @override
+  String gpsSpeedJump(String kmh) {
+    return 'Нүкте секірісі: $kmh км/сағ, жүк көлігі бұлай жүрмейді';
+  }
+
+  @override
+  String get gpsChecked => 'Тексерілді';
+
+  @override
+  String get inbox => 'Кіріс';
+
+  @override
+  String get inboxEmpty => 'Бәрі қаралды, ештеңе күтпейді';
+
+  @override
+  String get inboxReceipt => 'Тексеруге кепілақы чегі';
+
+  @override
+  String get inboxDriverDocs => 'Жүргізуші құжаттары тексеруге';
+
+  @override
+  String get inboxRefused => 'Жүргізуші кепілақыдан кейін бас тартты';
+
+  @override
+  String get inboxRefund => 'Жүргізушіге кепілақыны қайтару';
+
+  @override
+  String get inboxDispute => 'Рейс бойынша дау';
+
+  @override
+  String get inboxNoGps => 'Көліктен GPS жоқ';
+
+  @override
+  String get tripNotes => 'Диспетчер жазбалары';
+
+  @override
+  String get addNote => 'Жазба қосу';
+
+  @override
+  String pickedCount(String n) {
+    return 'Таңдалды: $n';
+  }
+
+  @override
+  String get etaLabel => 'Келу';
+
+  @override
+  String etaApprox(String time) {
+    return 'шамамен $time';
+  }
+
+  @override
+  String kmLeft(String km) {
+    return '$km км қалды';
+  }
+
+  @override
+  String get batterySettings => 'Батарея баптаулары';
+
+  @override
+  String get copyOrder => 'Ұқсасын жасау';
 }

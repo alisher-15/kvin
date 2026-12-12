@@ -628,5 +628,95 @@
       "راننده سفارش №{order_number} را لغو کرد",
       "{driver_name} پس از پرداخت ودیعه انصراف داد. جای خالی دوباره برای رانندگان ارسال شد"
     ]
+  },
+  "gps_suspect": {
+    "ru": [
+      "Подозрительный GPS: заказ №{order_number}",
+      "{plate}: точки похожи на подмену геолокации. Проверьте рейс"
+    ],
+    "kk": [
+      "Күдікті GPS: №{order_number} тапсырыс",
+      "{plate}: нүктелер геолокацияны алмастыруға ұқсайды. Рейсті тексеріңіз"
+    ],
+    "en": [
+      "Suspicious GPS: order #{order_number}",
+      "{plate}: the points look like a faked location. Check the trip"
+    ],
+    "fa": [
+      "GPS مشکوک: سفارش №{order_number}",
+      "{plate}: نقاط شبیه موقعیت جعلی است. سفر را بررسی کنید"
+    ]
+  },
+  "trip_driver_found": {
+    "ru": [
+      "Машина найдена: заказ №{order_number}",
+      "{plate} везёт ваш груз. Статусы и карта — в рейсе"
+    ],
+    "kk": [
+      "Көлік табылды: №{order_number} тапсырыс",
+      "{plate} жүгіңізді тасиды. Мәртебелер мен карта — рейсте"
+    ],
+    "en": [
+      "Truck found: order #{order_number}",
+      "{plate} carries your cargo. Statuses and the map are in the trip"
+    ],
+    "fa": [
+      "کامیون پیدا شد: سفارش №{order_number}",
+      "{plate} بار شما را می‌برد. وضعیت و نقشه در سفر است"
+    ]
+  },
+  "trip_no_gps": {
+    "ru": [
+      "Нет GPS больше {hours} ч: заказ №{order_number}",
+      "{plate}: точки не приходят. Позвоните водителю"
+    ],
+    "kk": [
+      "{hours} сағаттан астам GPS жоқ: №{order_number}",
+      "{plate}: нүктелер келмейді. Жүргізушіге қоңырау шалыңыз"
+    ],
+    "en": [
+      "No GPS for over {hours} h: order #{order_number}",
+      "{plate}: no points arrive. Call the driver"
+    ],
+    "fa": [
+      "بیش از {hours} ساعت GPS نیست: سفارش №{order_number}",
+      "{plate}: نقطه‌ای نمی‌رسد. با راننده تماس بگیرید"
+    ]
+  },
+  "trip_standing": {
+    "ru": [
+      "Рейс стоит больше {hours} ч: заказ №{order_number}",
+      "{plate} не двигается. Возможно, очередь на границе"
+    ],
+    "kk": [
+      "Рейс {hours} сағаттан астам тұр: №{order_number}",
+      "{plate} қозғалмай тұр. Шекарада кезек болуы мүмкін"
+    ],
+    "en": [
+      "Trip standing for over {hours} h: order #{order_number}",
+      "{plate} is not moving. Maybe a border queue"
+    ],
+    "fa": [
+      "سفر بیش از {hours} ساعت متوقف است: سفارش №{order_number}",
+      "{plate} حرکت نمی‌کند. شاید صف مرز باشد"
+    ]
+  },
+  "trip_not_departed": {
+    "ru": [
+      "Водитель не выехал: заказ №{order_number}",
+      "{plate}: погрузка {loading_at}, а рейс ещё не начат"
+    ],
+    "kk": [
+      "Жүргізуші шықпады: №{order_number} тапсырыс",
+      "{plate}: тиеу {loading_at}, бірақ рейс әлі басталмады"
+    ],
+    "en": [
+      "Driver has not set off: order #{order_number}",
+      "{plate}: loading at {loading_at}, the trip has not started"
+    ],
+    "fa": [
+      "راننده حرکت نکرده: سفارش №{order_number}",
+      "{plate}: بارگیری {loading_at}، اما سفر هنوز شروع نشده"
+    ]
   }
 }

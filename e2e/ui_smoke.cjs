@@ -129,6 +129,9 @@ async function shot(page, name) {
   await staff.goto(`${BASE}/#/staff/finance`);
   await expectText(staff, /Залоги|Deposits/, 'finance opens');
   await shot(staff, '06_dispatcher_finance');
+  await staff.goto(`${BASE}/#/staff/inbox`);
+  await expectText(staff, /Вернуть залог водителю/, 'inbox lists the deposit to return (review P-1)');
+  await shot(staff, '06b_dispatcher_inbox');
   await staff.goto(`${BASE}/#/staff/drivers`);
   await staff.getByText(/Проверен/).first().click().catch(() => {});
   await expectText(staff, /Тент/, 'drivers list shows the body type');

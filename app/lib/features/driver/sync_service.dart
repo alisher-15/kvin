@@ -108,7 +108,10 @@ class TripSync {
       return AppleSettings(
         accuracy: LocationAccuracy.high,
         activityType: ActivityType.automotiveNavigation,
-        distanceFilter: 50,
+        // No distance filter: a truck standing still must keep sending a point every
+        // Config.trackInterval (throttled in _onPosition), otherwise staff see "no GPS"
+        // instead of "standing".
+        distanceFilter: 0,
         pauseLocationUpdatesAutomatically: false,
         showBackgroundLocationIndicator: true,
         allowBackgroundLocationUpdates: true,
@@ -155,6 +158,7 @@ class TripSync {
       'spd': pos.speed,
       'hdg': pos.heading,
       'bat': bat,
+      if (pos.isMocked) 'mck': 1,
     });
     await _refreshPending();
     if (_lastFlush == null || now.difference(_lastFlush!) >= Config.syncInterval) unawaited(flush());
@@ -316,6 +320,7 @@ class TripSync {
                     'spd': r['spd'],
                     'hdg': r['hdg'],
                     'bat': r['bat'],
+                    if (r['mck'] == 1) 'mck': true,
                   }
               ],
             });
@@ -372,7 +377,12 @@ class TripSync {
         } on StorageException catch (e) {
           // Uploaded by a previous attempt whose RPC call then failed: files are immutable, just register it.
           final duplicate = e.statusCode == '409' || e.message.toLowerCase().contains('exists');
-          if (!duplicate) rethrow;
+          // Storage refuses by policy (the trip left the upload window while the phone was offline, or the file
+          // limit is reached): retrying never helps, so drop the item instead of blocking the whole queue.
+          final refused = e.statusCode == '403' || e.message.toLowerCase().contains('row-level security');
+          // Storage may check the policy before it notices the file is already there: register it then.
+          if (refused && !await _alreadyUploaded(p['path'] as String)) throw const _PermanentError('INVALID_STATE');
+          if (!duplicate && !refused) rethrow;
         }
         await rpc('driver_add_media', {
           'p_trip': trip,
@@ -387,6 +397,15 @@ class TripSync {
         try {
           await file.delete();
         } catch (_) {}
+    }
+  }
+
+  Future<bool> _alreadyUploaded(String path) async {
+    try {
+      return await sb.storage.from('trip-media').exists(path);
+    } catch (e) {
+      if (isNetworkError(e)) rethrow; // offline: keep the item and retry later
+      return false;
     }
   }
 

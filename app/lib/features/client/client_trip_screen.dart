@@ -13,7 +13,14 @@ import '../../core/widgets.dart';
 import '../common/route_widgets.dart';
 import '../common/trip_data.dart';
 import '../common/trip_widgets.dart';
+import '../staff/reports.dart';
 import 'client_order_screen.dart';
+
+/// Review C-2: the approximate arrival time, only while the truck is on the road (and the setting is on).
+final tripEtaProvider = FutureProvider.autoDispose.family<Json?, String>((ref, id) async {
+  final r = await rpc('trip_eta', {'p_trip': id});
+  return r == null ? null : (r as Map).cast<String, dynamic>();
+});
 
 /// C-4..C-6: trip details, videos, documents and acceptance of the whole trip (BR-29).
 class ClientTripScreen extends ConsumerStatefulWidget {
@@ -37,7 +44,10 @@ class _ClientTripScreenState extends ConsumerState<ClientTripScreen> {
           schema: 'public',
           table: 'trips',
           filter: PostgresChangeFilter(type: PostgresChangeFilterType.eq, column: 'id', value: widget.tripId),
-          callback: (_) => invalidateTrip(ref, widget.tripId),
+          callback: (_) {
+            invalidateTrip(ref, widget.tripId);
+            ref.invalidate(tripEtaProvider(widget.tripId));
+          },
         )
         .subscribe();
   }
@@ -51,11 +61,25 @@ class _ClientTripScreenState extends ConsumerState<ClientTripScreen> {
   @override
   Widget build(BuildContext context) {
     final l = context.l;
+    final lang = context.lang;
     final trip = ref.watch(tripProvider(widget.tripId));
     final route = ref.watch(tripRouteProvider(widget.tripId)).value;
     final wide = MediaQuery.sizeOf(context).width >= 1000;
     return Scaffold(
-      appBar: AppBar(title: Text(l.tripTitle('${trip.value?['order_number'] ?? ''}'))),
+      appBar: AppBar(title: Text(l.tripTitle('${trip.value?['order_number'] ?? ''}')), actions: [
+        // Review C-5: the client downloads the trip report themselves.
+        IconButton(
+          tooltip: l.reportTrip,
+          icon: const Icon(Icons.picture_as_pdf),
+          onPressed: trip.value == null
+              ? null
+              : () => runAction(context, () async {
+                    final data = (await rpc('client_trip_report', {'p_trip': widget.tripId}) as Map).cast<String, dynamic>();
+                    final bytes = await Reports.trip(data, l, lang);
+                    await saveBytes('trip_${trip.value?['order_number'] ?? ''}.pdf', bytes, 'application/pdf');
+                  }),
+        ),
+      ]),
       body: RefreshIndicator(
         onRefresh: () async => invalidateTrip(ref, widget.tripId),
         child: AsyncBody(
