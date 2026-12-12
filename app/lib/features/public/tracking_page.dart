@@ -52,14 +52,19 @@ class _PublicTrackingScreenState extends ConsumerState<PublicTrackingScreen> {
     return Scaffold(
       appBar: AppBar(
         titleSpacing: 16,
-        title: Row(children: [
-          const KvinLogo(size: 30),
-          const SizedBox(width: 12),
-          Flexible(
-            child: Text(number == null ? 'KVIN' : l.trkPublicTitle('$number'),
-                maxLines: 1, overflow: TextOverflow.ellipsis),
-          ),
-        ]),
+        title: Row(
+          children: [
+            const KvinLogo(size: 30),
+            const SizedBox(width: 12),
+            Flexible(
+              child: Text(
+                number == null ? 'KVIN' : l.trkPublicTitle('$number'),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+          ],
+        ),
         actions: [
           IconButton(
             tooltip: l.refresh,
@@ -72,10 +77,10 @@ class _PublicTrackingScreenState extends ConsumerState<PublicTrackingScreen> {
       body: async.hasError && !async.hasValue
           ? _LinkError(error: async.error!, onRetry: () => ref.invalidate(publicTrackingProvider(widget.token)))
           : !async.hasValue
-              ? const Center(child: CircularProgressIndicator())
-              : data == null
-                  ? _LinkError(error: 'LINK_INVALID', onRetry: () => ref.invalidate(publicTrackingProvider(widget.token)))
-                  : _Body(data: data),
+          ? const Center(child: CircularProgressIndicator())
+          : data == null
+          ? _LinkError(error: 'LINK_INVALID', onRetry: () => ref.invalidate(publicTrackingProvider(widget.token)))
+          : _Body(data: data),
     );
   }
 }
@@ -103,65 +108,96 @@ class _Body extends StatelessWidget {
     final map = RouteMap(route: route, height: wide ? 620 : 300);
 
     final header = SectionCard(
-      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        if (stage != null)
-          Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: StatusChip(clientStageLabel(l, stage), toneColor(stageTone(stage))),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (stage != null)
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: StatusChip(clientStageLabel(l, stage), toneColor(stageTone(stage))),
+            ),
+          const SizedBox(height: 10),
+          Text(
+            '$origin ${context.arrow} $dest',
+            style: t.headlineSmall?.copyWith(fontWeight: FontWeight.w700, height: 1.15),
           ),
-        const SizedBox(height: 10),
-        Text('$origin ${context.arrow} $dest', style: t.headlineSmall?.copyWith(fontWeight: FontWeight.w700, height: 1.15)),
-        if (_map(data['order']) case final o?) ...[
+          if (_map(data['order']) case final o?) ...[
+            const SizedBox(height: 4),
+            Text(cargoLine(l, o, lang), style: t.bodyMedium?.copyWith(color: Kvin.textSecondary)),
+          ],
+          if (eta != null) ...[
+            const SizedBox(height: 6),
+            Row(
+              children: [
+                const Icon(Icons.schedule, size: 18, color: Kvin.textSecondary),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(eta, style: t.bodyMedium?.copyWith(color: Kvin.textSecondary)),
+                ),
+              ],
+            ),
+          ],
+          const SizedBox(height: 12),
+          const Divider(),
           const SizedBox(height: 4),
-          Text(cargoLine(l, o, lang), style: t.bodyMedium?.copyWith(color: Kvin.textSecondary)),
+          RouteScheme(route: route),
         ],
-        if (eta != null) ...[
-          const SizedBox(height: 6),
-          Row(children: [
-            const Icon(Icons.schedule, size: 18, color: Kvin.textSecondary),
-            const SizedBox(width: 8),
-            Expanded(child: Text(eta, style: t.bodyMedium?.copyWith(color: Kvin.textSecondary))),
-          ]),
-        ],
-        const SizedBox(height: 12),
-        const Divider(),
-        const SizedBox(height: 4),
-        RouteScheme(route: route),
-      ]),
+      ),
     );
     final trucksCard = trucks.isEmpty
-        ? SectionCard(child: Text(l.trkNoTrucksYet, style: const TextStyle(color: Kvin.textSecondary)))
+        ? SectionCard(
+            child: Text(l.trkNoTrucksYet, style: const TextStyle(color: Kvin.textSecondary)),
+          )
         : SectionCard(
             title: l.trucks,
-            child: Column(children: [
-              for (var i = 0; i < trucks.length; i++) ...[
-                if (i > 0) const Divider(height: 1),
-                _PublicTruck(truck: trucks[i]),
+            child: Column(
+              children: [
+                for (var i = 0; i < trucks.length; i++) ...[
+                  if (i > 0) const Divider(height: 1),
+                  _PublicTruck(truck: trucks[i]),
+                ],
               ],
-            ]),
+            ),
           );
     final hint = Padding(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-      child: Text(l.trkPublicHint, textAlign: TextAlign.center, style: t.bodySmall?.copyWith(color: Kvin.textMuted)),
+      child: Text(
+        l.trkPublicHint,
+        textAlign: TextAlign.center,
+        style: t.bodySmall?.copyWith(color: Kvin.textMuted),
+      ),
     );
     if (wide) {
       return Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 1400),
-          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Expanded(flex: 5, child: ListView(padding: const EdgeInsets.only(top: 6), children: [header, trucksCard, hint])),
-            Expanded(flex: 6, child: Padding(padding: const EdgeInsets.fromLTRB(4, 12, 16, 16), child: map)),
-          ]),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                flex: 5,
+                child: ListView(padding: const EdgeInsets.only(top: 6), children: [header, trucksCard, hint]),
+              ),
+              Expanded(
+                flex: 6,
+                child: Padding(padding: const EdgeInsetsDirectional.fromSTEB(4, 12, 16, 16), child: map),
+              ),
+            ],
+          ),
         ),
       );
     }
     return MaxWidth(
-        child: ListView(padding: const EdgeInsets.only(top: 6), children: [
-      Padding(padding: const EdgeInsets.fromLTRB(16, 6, 16, 6), child: map),
-      header,
-      trucksCard,
-      hint,
-    ]));
+      child: ListView(
+        padding: const EdgeInsets.only(top: 6),
+        children: [
+          Padding(padding: const EdgeInsets.fromLTRB(16, 6, 16, 6), child: map),
+          header,
+          trucksCard,
+          hint,
+        ],
+      ),
+    );
   }
 }
 
@@ -181,36 +217,44 @@ class _PublicTruck extends StatelessWidget {
     final border = _map(truck['last_border']);
     final borders = [
       for (final b in (truck['borders'] as List?) ?? const [])
-        if (b is Map && b['left_at'] != null) {...b.cast<String, dynamic>(), 'state': 'passed'}
+        if (b is Map && b['left_at'] != null) {...b.cast<String, dynamic>(), 'state': 'passed'},
     ];
     final eta = done ? null : etaLine(l, lang, truck['eta']);
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 12),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Wrap(spacing: 8, runSpacing: 6, crossAxisAlignment: WrapCrossAlignment.center, children: [
-          if (truck['plate'] != null) PlateBadge(truck['plate'] as String),
-          StatusChip(clientStageLabel(l, stage), toneColor(stale && !done ? Tone.problem : stageTone(stage))),
-        ]),
-        if (where != null) ...[
-          const SizedBox(height: 6),
-          Text(where, style: t.bodyMedium?.copyWith(color: stale ? Kvin.danger : Kvin.text)),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Wrap(
+            spacing: 8,
+            runSpacing: 6,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              if (truck['plate'] != null) PlateBadge(truck['plate'] as String),
+              StatusChip(clientStageLabel(l, stage), toneColor(stale && !done ? Tone.problem : stageTone(stage))),
+            ],
+          ),
+          if (where != null) ...[
+            const SizedBox(height: 6),
+            Text(where, style: t.bodyMedium?.copyWith(color: stale ? Kvin.danger : Kvin.text)),
+          ],
+          // K-2: every border the truck crossed, in words; the last mark when the list is not given
+          if (borders.isNotEmpty)
+            for (final b in borders)
+              Padding(
+                padding: const EdgeInsets.only(top: 2),
+                child: Text(borderLine(l, lang, b), style: t.bodySmall?.copyWith(color: Kvin.textSecondary)),
+              )
+          else if (border != null && border['country'] != null) ...[
+            const SizedBox(height: 2),
+            Text(borderLine(l, lang, border), style: t.bodySmall?.copyWith(color: Kvin.textSecondary)),
+          ],
+          if (eta != null) ...[
+            const SizedBox(height: 2),
+            Text(eta, style: t.bodySmall?.copyWith(color: Kvin.textSecondary)),
+          ],
         ],
-        // K-2: every border the truck crossed, in words; the last mark when the list is not given
-        if (borders.isNotEmpty)
-          for (final b in borders)
-            Padding(
-              padding: const EdgeInsets.only(top: 2),
-              child: Text(borderLine(l, lang, b), style: t.bodySmall?.copyWith(color: Kvin.textSecondary)),
-            )
-        else if (border != null && border['country'] != null) ...[
-          const SizedBox(height: 2),
-          Text(borderLine(l, lang, border), style: t.bodySmall?.copyWith(color: Kvin.textSecondary)),
-        ],
-        if (eta != null) ...[
-          const SizedBox(height: 2),
-          Text(eta, style: t.bodySmall?.copyWith(color: Kvin.textSecondary)),
-        ],
-      ]),
+      ),
     );
   }
 }
@@ -230,10 +274,13 @@ class _LinkError extends StatelessWidget {
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(32),
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          EmptyState(text, icon: code == 'LINK_EXPIRED' ? Icons.event_busy : Icons.link_off),
-          if (!known) OutlinedButton(onPressed: onRetry, child: Text(l.retry)),
-        ]),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            EmptyState(text, icon: code == 'LINK_EXPIRED' ? Icons.event_busy : Icons.link_off),
+            if (!known) OutlinedButton(onPressed: onRetry, child: Text(l.retry)),
+          ],
+        ),
       ),
     );
   }

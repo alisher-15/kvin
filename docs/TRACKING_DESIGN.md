@@ -128,11 +128,25 @@
 - Пуш водителю `border_near` — только если машина подъехала не раньше 2 ч назад (старая офлайн-пачка не будит водителя);
   `trip_at_border` клиенту — только за пересечения, которые после пачки ещё открыты (пачка «подъехал и проехал» даёт один `trip_border`).
   Ни того ни другого, если эта граница уже отмечена водителем (событие той же страны в пределах 12 ч).
-- КПП рядом с местом погрузки или выгрузки (в пределах 2 радиусов, не меньше 10 км) считается, только если его дальняя сторона
+- Учитываются только КПП, у которых **обе** страны есть в странах маршрута заказа (S1): точка в посёлке Кордай на рейсе
+  Алматы → Ташкент не «въезд в Киргизию». Другой КПП той же границы маршрута по-прежнему засчитывается (Жибек Жолы вместо Яллама).
+- КПП рядом с местом погрузки (в пределах 2 радиусов, не меньше 10 км) считается, только если его дальняя сторона
   есть в маршруте: погрузка в Хоргосе не «въезд в Китай».
+- КПП рядом с местом **выгрузки** (те же 2 радиуса, не меньше 10 км) считается, только когда машина уже на его дальней стороне (M5):
+  дальняя сторона — страна выгрузки, и точка ближе к месту выгрузки, чем сам КПП (минус 0,5 км на шум GPS). Стоять внутри радиуса
+  с ближней стороны — это может быть сама выгрузка, пересечение не открывается. Когда дальняя сторона достигнута, пишется сразу
+  закрытое пересечение: «подъехал» — первая точка этой стоянки внутри радиуса, «проехал» — точка за КПП; событие и пуш `trip_border`
+  как обычно, пуша «на границе» нет.
 - Повторный заезд на тот же КПП в пределах 12 ч до/после уже записанного пересечения не создаёт новое.
 - Отметка водителя, кроме своего КПП, закрывает открытое автопересечение той же границы на другом КПП
   (водитель сказал «прошёл» — машина больше не «на границе»).
+- Открытое пересечение закрывается, когда рейс уходит с дороги (M5): триггер на смену статуса `trips` → `arrived`, `unloaded`,
+  `disputed`, `closed` (сюда приходят `driver_set_status`, ручной статус диспетчера `staff_set_trip_status`, офлайн-синхронизация
+  и закрытие рейса). `left_at` — последняя точка GPS рейса (не раньше прибытия на КПП и не позже «сейчас»), событие `border`
+  пишется как обычно (или берётся событие водителя той же границы за 12 ч), пуш `trip_border`. Для `cancelled` — только `left_at`,
+  без события и пуша. Поздняя пачка точек, пришедшая после «Прибыл», тоже не оставляет машину «на границе».
+- Гонка (M6): `ingest_locations`, `process_geofence` и `driver_log_border` сначала блокируют строку рейса (`for update`),
+  две одновременные пачки одного рейса идут по очереди и не открывают два пересечения.
 
 **Пуши.** `trip_border`: текст `{plate}: {country}{checkpoint}`, где `checkpoint` — готовый хвост на 4 языках
 («, КПП Жибек Жолы – Гишт-Куприк»); у старых событий его нет, и текст прежний («777ABC02: Узбекистан»). Параметры всех трёх
@@ -158,13 +172,27 @@ last_border {country, from_country, checkpoint_name, at} | null, eta}`.
 **`public_tracking(p_token text) → jsonb`** (anon):
 `{order {number, status, client_stage, loading_at, cargo_kind, unit, cargo_name, quantity, cars_count, origin, destination},
 origin, destination, stops[], trucks[], eta, generated_at}`; `trucks[]` — как в `order_route` плюс
-`borders[] {checkpoint_id, name, from_country, to_country, arrived_at, left_at, hours}` и `track [[lat, lon, at], …]` (≤ 500 точек);
-`eta` — самое позднее `to` машин. Ошибки `LINK_INVALID` (нет / отозвана), `LINK_EXPIRED` (заказ отменён или все рейсы
-закрыты/отменены больше 7 дней назад).
+`borders[] {checkpoint_id, name, from_country, to_country, arrived_at, left_at, hours}` и `track [[lat, lon, at], …]` (≤ 300 точек);
+`eta` — самое позднее `to` машин. Ошибки `LINK_INVALID` (нет / отозвана), `LINK_EXPIRED` (заказ отменён или все рейсы,
+кроме отменённых, завершены больше 7 дней назад; M4: `unloaded`/`disputed` считаются завершёнными с `unloaded_at`, `closed` —
+с `closed_at`; если все рейсы отменены, а заказ нет — ссылка живёт, заказ ищет машины). Трек — не больше **300** точек на машину (M4):
+отрезок времени делится на 299 равных шагов, из каждого берётся первая точка (одна выборка по индексу `(trip_id, recorded_at)`),
+плюс последняя точка; все точки рейса не читаются.
 
 **Виды.** `v_trips` + `client_stage, near_city, at_checkpoint {checkpoint_id, code, name, arrived_at, from_country, to_country,
 hours, avg_hours}, last_border {country, from_country, checkpoint_id, checkpoint_name, at}, stale, eta_from, eta_to`;
 `v_orders` + `client_stage, trips_delivered, checkpoint_ids`. Всё в конце, старые колонки на месте.
+
+**Срок прибытия хранится (M3).** `v_trips` больше не считает ETA для каждой строки. Новая колонка `trips.eta_cache jsonb`
+(`{from, to, km, border_hours}`, nullable, `grant select` для `authenticated`) пишется: `ingest_locations` — тем же `update`,
+что и позиция (одна запись строки на пачку); триггер на смену статуса (`in_transit` — посчитать, иначе `null`); `driver_log_border`;
+`staff_set_order_route` (рейсы заказа в пути); триггер на `settings` при смене `trip_eta_enabled`, `eta_avg_kmh`, `eta_road_factor`,
+`eta_border_default_hours` (все рейсы в пути). Читают `v_trips.eta_from/eta_to`, `trip_route.eta`, `order_route.trucks[].eta`
+и публичная страница через `app.eta_now(eta_cache, status)`: `null`, если рейс не `in_transit` или переключатель выключен;
+`from` не в прошлом, `to` не меньше `from` + 1 ч (то же правило, что при расчёте, поэтому результат совпадает с живым расчётом
+на момент последней точки). Колонки `v_trips` и их порядок не изменились. `app.trip_eta(p_trip)` остался (живой расчёт из
+последней позиции), считает теперь `app.trip_eta_calc(p_trip, lat, lon, at)`. Пересчёт из настроек, маршрута и отметки водителя
+сдвигает `trips.updated_at`; «нет связи» от этого зависит только у рейса без единой точки GPS.
 
 **Остальные функции.**
 - `staff_set_order_route(p_order uuid, p_checkpoints uuid[])` — диспетчер/админ; повторы убираются, порядок сохраняется;
@@ -176,6 +204,7 @@ hours, avg_hours}, last_border {country, from_country, checkpoint_id, checkpoint
   checkpoint_name, country_a, country_b, from_country, to_country, arrived_at, hours, avg_hours, last_lat, last_lon, last_point_at`.
 - `checkpoint_stats(p_days int default 7)` → `checkpoint_id, code, name, country_a, country_b, lat, lon, radius_km, active,
   crossings, avg_hours, max_hours, open_now` (все КПП, и выключенные; любой вошедший; `p_days` 1…365).
+  `open_now` (сколько машин стоит сейчас) — сведения по всему парку, поэтому только персоналу; клиенту и водителю `null` (m8).
 - `staff_border_analytics(p_weeks int default 8)` → `week, checkpoint_id, code, name, crossings, avg_hours, median_hours, max_hours`;
   `staff_route_analytics(p_weeks int default 8)` → `week, origin_id, origin_name, destination_id, destination_name, trips,
   avg_days, min_days, max_days, avg_border_hours` (`p_weeks` 1…104).

@@ -37,10 +37,10 @@ import 'session.dart';
 import 'supa.dart';
 
 String homeFor(String role) => switch (role) {
-      'driver' => '/driver',
-      'client' => '/client',
-      _ => '/staff',
-    };
+  'driver' => '/driver',
+  'client' => '/client',
+  _ => '/staff',
+};
 
 final routerProvider = Provider<GoRouter>((ref) {
   final refresh = ValueNotifier<int>(0);
@@ -80,25 +80,35 @@ final routerProvider = Provider<GoRouter>((ref) {
     routes: [
       GoRoute(path: '/splash', builder: (_, _) => const SplashScreen()),
       GoRoute(path: '/login', builder: (_, _) => const LoginScreen()),
-      GoRoute(path: '/login/code', builder: (_, s) => CodeLoginScreen(initialEmail: s.extra as String?)),
+      GoRoute(
+        path: '/login/code',
+        builder: (_, s) => CodeLoginScreen(initialEmail: s.extra as String?),
+      ),
       GoRoute(path: '/blocked', builder: (_, _) => const BlockedScreen()),
       GoRoute(path: '/notifications', builder: (_, _) => const NotificationsScreen()),
-      GoRoute(path: '/t/:token', builder: (_, s) => PublicTrackingScreen(token: s.pathParameters['token']!)),
+      GoRoute(
+        path: '/t/:token',
+        builder: (_, s) => PublicTrackingScreen(token: s.pathParameters['token']!),
+      ),
       // ------------------------------------------------------------ driver
       GoRoute(
         path: '/driver',
         builder: (_, _) => const DriverDisplay(child: DriverHome()),
         routes: [
-          GoRoute(path: 'onboarding', builder: (_, _) => const DriverDisplay(child: DriverOnboardingScreen())),
+          // m10: registration (profile, truck, documents) keeps its own layout: no large text there.
+          GoRoute(path: 'onboarding', builder: (_, _) => const DriverOnboardingScreen()),
           GoRoute(
-              path: 'order/:id',
-              builder: (_, s) => DriverDisplay(child: DriverOrderScreen(orderId: s.pathParameters['id']!))),
+            path: 'order/:id',
+            builder: (_, s) => DriverDisplay(child: DriverOrderScreen(orderId: s.pathParameters['id']!)),
+          ),
           GoRoute(
-              path: 'booking/:id',
-              builder: (_, s) => DriverDisplay(child: DriverBookingScreen(bookingId: s.pathParameters['id']!))),
+            path: 'booking/:id',
+            builder: (_, s) => DriverDisplay(child: DriverBookingScreen(bookingId: s.pathParameters['id']!)),
+          ),
           GoRoute(
-              path: 'trip/:id',
-              builder: (_, s) => DriverDisplay(child: DriverTripScreen(tripId: s.pathParameters['id']!))),
+            path: 'trip/:id',
+            builder: (_, s) => DriverDisplay(child: DriverTripScreen(tripId: s.pathParameters['id']!)),
+          ),
         ],
       ),
       // ------------------------------------------------------------ client
@@ -106,8 +116,14 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/client',
         builder: (_, _) => const ClientHome(),
         routes: [
-          GoRoute(path: 'order/:id', builder: (_, s) => ClientOrderScreen(orderId: s.pathParameters['id']!)),
-          GoRoute(path: 'trip/:id', builder: (_, s) => ClientTripScreen(tripId: s.pathParameters['id']!)),
+          GoRoute(
+            path: 'order/:id',
+            builder: (_, s) => ClientOrderScreen(orderId: s.pathParameters['id']!),
+          ),
+          GoRoute(
+            path: 'trip/:id',
+            builder: (_, s) => ClientTripScreen(tripId: s.pathParameters['id']!),
+          ),
         ],
       ),
       // ------------------------------------------------------------ staff
@@ -117,17 +133,28 @@ final routerProvider = Provider<GoRouter>((ref) {
           GoRoute(path: '/staff', builder: (_, _) => const StaffDashboardScreen()),
           GoRoute(path: '/staff/orders', builder: (_, _) => const StaffOrdersScreen()),
           GoRoute(path: '/staff/orders/new', builder: (_, _) => const StaffOrderFormScreen()),
-          GoRoute(path: '/staff/orders/:id', builder: (_, s) => StaffOrderScreen(orderId: s.pathParameters['id']!)),
           GoRoute(
-              path: '/staff/orders/:id/edit',
-              builder: (_, s) => StaffOrderFormScreen(orderId: s.pathParameters['id'])),
-          GoRoute(path: '/staff/trips/:id', builder: (_, s) => StaffTripScreen(tripId: s.pathParameters['id']!)),
+            path: '/staff/orders/:id',
+            builder: (_, s) => StaffOrderScreen(orderId: s.pathParameters['id']!),
+          ),
+          GoRoute(
+            path: '/staff/orders/:id/edit',
+            builder: (_, s) => StaffOrderFormScreen(orderId: s.pathParameters['id']),
+          ),
+          GoRoute(
+            path: '/staff/trips/:id',
+            builder: (_, s) => StaffTripScreen(tripId: s.pathParameters['id']!),
+          ),
           GoRoute(path: '/staff/drivers', builder: (_, _) => const StaffDriversScreen()),
-          GoRoute(path: '/staff/drivers/:id', builder: (_, s) => StaffDriverScreen(driverId: s.pathParameters['id']!)),
+          GoRoute(
+            path: '/staff/drivers/:id',
+            builder: (_, s) => StaffDriverScreen(driverId: s.pathParameters['id']!),
+          ),
           GoRoute(path: '/staff/clients', builder: (_, _) => const StaffClientsScreen()),
           GoRoute(
-              path: '/staff/monitoring',
-              builder: (_, s) => StaffMonitoringScreen(byCheckpoint: s.uri.queryParameters['view'] == 'borders')),
+            path: '/staff/monitoring',
+            builder: (_, s) => StaffMonitoringScreen(byCheckpoint: s.uri.queryParameters['view'] == 'borders'),
+          ),
           GoRoute(path: '/staff/disputes', builder: (_, _) => const StaffDisputesScreen()),
           GoRoute(path: '/staff/finance', builder: (_, _) => const StaffFinanceScreen()),
           GoRoute(path: '/staff/admin', builder: (_, _) => const StaffAdminScreen()),

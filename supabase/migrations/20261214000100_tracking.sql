@@ -109,6 +109,12 @@ create index tracking_links_order_idx on public.tracking_links (order_id) where 
 alter table public.orders add column checkpoint_ids uuid[] not null default '{}';
 grant select (checkpoint_ids) on public.orders to authenticated;
 
+-- M3: the trip's ETA as last computed ({from, to, km, border_hours}; null = off or not on the road). Written by
+-- ingest_locations (with the position, one row update per batch), on status changes, border marks, route and
+-- ETA settings changes; v_trips / trip_route / order_route only read it (app.eta_now), never recompute.
+alter table public.trips add column eta_cache jsonb;
+grant select (eta_cache) on public.trips to authenticated;
+
 alter table public.trip_events
   add column checkpoint_id uuid references public.checkpoints (id) on delete set null,
   add column from_country  char(2),
@@ -642,12 +648,47 @@ begin
   return v_event;
 end $$;
 
+-- M5: crossings still open when the truck is no longer on the road (GPS stopped inside the geofence, or the
+-- unloading place is within radius × 1.5 of the checkpoint). Arrived / unloaded / disputed / closed: left_at is
+-- the trip's last GPS point (never before arrival, never after now) and the border event is written as usual
+-- (or the driver's event of the same border is reused). Cancelled: only left_at, no event and no push.
+create or replace function app.close_open_crossings(p_trip uuid, p_status public.trip_status) returns void
+language plpgsql security definer set search_path = '' as $$
+declare
+  v_last timestamptz;
+  b record;
+begin
+  select l.recorded_at into v_last from public.location_points l
+   where l.trip_id = p_trip order by l.recorded_at desc limit 1;
+  for b in
+    select bc.id, bc.arrived_at, c.lat, c.lon
+    from public.border_crossings bc join public.checkpoints c on c.id = bc.checkpoint_id
+    where bc.trip_id = p_trip and bc.left_at is null
+    order by bc.arrived_at
+  loop
+    if p_status = 'cancelled' then
+      update public.border_crossings
+         set left_at = least(greatest(coalesce(v_last, now()), arrived_at), now())
+       where id = b.id;
+    else
+      perform app.close_crossing(b.id, coalesce(v_last, now()), b.lat, b.lon, 'auto');
+    end if;
+  end loop;
+end $$;
+
 -- -----------------------------------------------------------------------------
 -- T-2: auto-detection from GPS points. Called by ingest_locations with the points stored by that call.
 --   inside radius_km of an active checkpoint, no open crossing  -> border_crossings (source auto)
 --   farther than radius_km * 1.5 while a crossing is open        -> left_at + border event + push
---   a checkpoint next to the loading / unloading place counts only if its far side is on the route
+--   S1: only checkpoints whose both countries are on the order's route (a point in Korday town on an
+--       Almaty → Tashkent trip is not a KZ → KG crossing); another checkpoint of a route border still counts
+--   a checkpoint next to the loading place counts only if its far side is on the route
 --   (a truck loading at Khorgos is not «crossing into China»)
+--   M5: a checkpoint next to the unloading place (within 2 radii, at least 10 km) counts only once the truck
+--       is past it on the far side, towards the unloading place across the border; standing inside its radius
+--       may simply be the unloading. The crossing is then recorded closed (arrived = first point of that stay
+--       inside the radius, left = the point past it)
+--   M6: the trip row is locked, so two concurrent batches of one trip never open two crossings
 -- -----------------------------------------------------------------------------
 create or replace function app.process_geofence(p_trip uuid, p_points jsonb) returns void
 language plpgsql security definer set search_path = '' as $$
@@ -661,17 +702,19 @@ declare
   v_from text;
   v_to text;
   v_id uuid;
+  v_arr timestamptz;
+  v_near_dest boolean;
   v_new uuid[] := '{}';
   b record;
 begin
   if not app.setting_flag('border_autodetect', true) then
     return;
   end if;
-  select * into v_t from public.trips where id = p_trip;
+  select * into v_t from public.trips where id = p_trip for update;
   if v_t.id is null or v_t.status not in ('in_transit', 'arrived') then
     return;
   end if;
-  select lo.lat as olat, lo.lon as olon, ld.lat as dlat, ld.lon as dlon into v_o
+  select lo.lat as olat, lo.lon as olon, ld.lat as dlat, ld.lon as dlon, ld.country_code::text as dc into v_o
   from public.orders o
   join public.locations lo on lo.id = o.origin_id
   join public.locations ld on ld.id = o.destination_id
@@ -696,10 +739,11 @@ begin
       end if;
     end if;
 
-    -- 2. arrived at a checkpoint?
+    -- 2. arrived at a checkpoint of a route border?
     if v_open.id is null then
       select c.* into v_cp from public.checkpoints c
        where c.active
+         and c.country_a::text = any (v_countries) and c.country_b::text = any (v_countries)
          and c.lat between p.lat - 0.3 and p.lat + 0.3 and c.lon between p.lon - 0.5 and p.lon + 0.5
          and app.distance_km(p.lat, p.lon, c.lat, c.lon) <= c.radius_km
        order by app.distance_km(p.lat, p.lon, c.lat, c.lon)
@@ -707,9 +751,17 @@ begin
       if v_cp.id is not null then
         select d.from_country, d.to_country into v_from, v_to
         from app.crossing_direction(p_trip, v_cp.id, p.t, v_countries) d;
-        if (app.distance_km(v_o.olat, v_o.olon, v_cp.lat, v_cp.lon) <= greatest(v_cp.radius_km * 2, 10)
-            or app.distance_km(v_o.dlat, v_o.dlon, v_cp.lat, v_cp.lon) <= greatest(v_cp.radius_km * 2, 10))
+        v_near_dest := app.distance_km(v_o.dlat, v_o.dlon, v_cp.lat, v_cp.lon) <= greatest(v_cp.radius_km * 2, 10);
+        if (app.distance_km(v_o.olat, v_o.olon, v_cp.lat, v_cp.lon) <= greatest(v_cp.radius_km * 2, 10) or v_near_dest)
            and not (v_to = any (v_countries)) then
+          continue;
+        end if;
+        -- next to the unloading place: only a point past the checkpoint, on its far side (the unloading country),
+        -- closer to the unloading place than the checkpoint is (0.5 km margin for GPS noise at the gate)
+        if v_near_dest
+           and (v_to is distinct from v_o.dc
+                or app.distance_km(p.lat, p.lon, v_o.dlat, v_o.dlon)
+                   >= app.distance_km(v_cp.lat, v_cp.lon, v_o.dlat, v_o.dlon) - 0.5) then
           continue;
         end if;
         -- recorded already around this time (driver's mark, or the truck came back to the gate)
@@ -719,17 +771,41 @@ begin
                                  and coalesce(bc.left_at, bc.arrived_at) + interval '12 hours') then
           continue;
         end if;
+        v_arr := p.t;
+        if v_near_dest then
+          -- the stay inside the radius started with the first point after the last one outside radius × 1.5
+          select coalesce(min(l.recorded_at), p.t) into v_arr
+          from public.location_points l
+          where l.trip_id = p_trip and l.recorded_at <= p.t
+            and l.recorded_at >= coalesce(v_t.loaded_at, '-infinity'::timestamptz)
+            and app.distance_km(l.lat, l.lon, v_cp.lat, v_cp.lon) <= v_cp.radius_km
+            and l.recorded_at > coalesce((
+                  select max(l2.recorded_at) from public.location_points l2
+                  where l2.trip_id = p_trip and l2.recorded_at < p.t
+                    and l2.recorded_at >= coalesce(v_t.loaded_at, '-infinity'::timestamptz)
+                    and app.distance_km(l2.lat, l2.lon, v_cp.lat, v_cp.lon) > v_cp.radius_km * 1.5),
+                  '-infinity'::timestamptz);
+        end if;
         v_id := null;
         insert into public.border_crossings (trip_id, checkpoint_id, arrived_at, from_country, to_country, source)
-        values (p_trip, v_cp.id, p.t, v_from, v_to, 'auto')
+        values (p_trip, v_cp.id, v_arr, v_from, v_to, 'auto')
         on conflict do nothing
         returning id into v_id;
         if v_id is not null then
-          v_new := v_new || v_id;
+          if v_near_dest then
+            perform app.close_crossing(v_id, p.t, p.lat, p.lon, 'auto');
+          else
+            v_new := v_new || v_id;
+          end if;
         end if;
       end if;
     end if;
   end loop;
+
+  -- M5: late points of a trip that has already arrived must not leave it «at the border»
+  if v_t.status = 'arrived' then
+    perform app.close_open_crossings(p_trip, v_t.status);
+  end if;
 
   -- pushes only for crossings still open after this batch (a batch that both arrives and leaves
   -- only tells the client the border is passed); none if the driver has already marked this border
@@ -750,16 +826,19 @@ begin
 end $$;
 
 -- BR-27, BR-28: batched GPS points from the offline buffer (signature and behaviour unchanged;
--- + border auto-detection on the points stored by this call)
+-- + border auto-detection on the points stored by this call, + the ETA stored with the position).
+-- M6: the trip row is locked first, so concurrent batches of one trip run one after the other.
 create or replace function public.ingest_locations(p_trip uuid, p_points jsonb) returns int
 language plpgsql security definer set search_path = '' as $$
 declare
   v_t public.trips;
   v_count int;
   v_new jsonb;
+  v_last record;
+  v_eta jsonb;
 begin
   perform app.require_role('driver');
-  select * into v_t from public.trips where id = p_trip and driver_id = auth.uid();
+  select * into v_t from public.trips where id = p_trip and driver_id = auth.uid() for update;
   if v_t.id is null then perform app.fail('NOT_FOUND'); end if;
   if v_t.status in ('formed', 'cancelled') then perform app.fail('TRACKING_INACTIVE'); end if;
   if jsonb_typeof(p_points) <> 'array' or jsonb_array_length(p_points) > 5000 then
@@ -783,14 +862,23 @@ begin
     into v_count, v_new
   from ins;
 
-  update public.trips tr
-     set last_lat = lp.lat, last_lon = lp.lon, last_point_at = lp.recorded_at, last_battery = lp.battery
-    from (select l.lat, l.lon, l.recorded_at, l.battery from public.location_points l
-          where l.trip_id = p_trip order by l.recorded_at desc limit 1) lp
-   where tr.id = p_trip and (tr.last_point_at is null or lp.recorded_at > tr.last_point_at);
-
   if v_count > 0 then
     perform app.process_geofence(p_trip, v_new);
+  end if;
+
+  select l.lat, l.lon, l.recorded_at, l.battery into v_last
+  from public.location_points l where l.trip_id = p_trip order by l.recorded_at desc limit 1;
+  if v_last.recorded_at is not null and (v_t.last_point_at is null or v_last.recorded_at > v_t.last_point_at) then
+    -- new position: one row update with the ETA from it (M3)
+    v_eta := case when v_t.status = 'in_transit'
+                  then app.trip_eta_calc(p_trip, v_last.lat, v_last.lon, v_last.recorded_at) end;
+    update public.trips
+       set last_lat = v_last.lat, last_lon = v_last.lon, last_point_at = v_last.recorded_at,
+           last_battery = v_last.battery, eta_cache = v_eta
+     where id = p_trip;
+  elsif v_count > 0 and v_t.status = 'in_transit' then
+    -- older points from the offline queue: the position stays, crossings may have changed the ETA
+    perform app.refresh_trip_eta(p_trip);
   end if;
   return v_count;
 end $$;
@@ -818,7 +906,8 @@ declare
   v_near uuid;
 begin
   perform app.require_role('driver');
-  select * into v_t from public.trips where id = p_trip and driver_id = auth.uid();
+  -- M6: one writer per trip (a mark racing a GPS batch must not open or close a crossing twice)
+  select * into v_t from public.trips where id = p_trip and driver_id = auth.uid() for update;
   if v_t.id is null then perform app.fail('NOT_FOUND'); end if;
   if v_t.status not in ('in_transit', 'arrived') then perform app.fail('INVALID_STATE', v_t.status::text); end if;
   if v_to is not null and v_to !~ '^[A-Z]{2}$' then perform app.fail('VALIDATION', 'country'); end if;
@@ -903,6 +992,11 @@ begin
      set left_at = least(greatest(v_at, arrived_at), now()), event_id = coalesce(event_id, v_event)
    where trip_id = p_trip and left_at is null and to_country = v_to
      and checkpoint_id is distinct from v_cp.id;
+
+  -- the border behind the truck changes the ETA (M3)
+  if v_t.status = 'in_transit' then
+    perform app.refresh_trip_eta(p_trip);
+  end if;
 end $$;
 
 -- -----------------------------------------------------------------------------
@@ -999,8 +1093,12 @@ $$;
 --   distance: last point -> checkpoints still ahead -> unloading place, × eta_road_factor, at eta_avg_kmh
 --   borders: average hours at each checkpoint ahead (eta_border_default_hours without history),
 --            the rest of the average at the checkpoint the truck stands at
+-- M3: computed when the position, the status, a border, the route or an ETA setting changes and kept in
+-- trips.eta_cache; readers (v_trips, trip_route, order_route, public page) take it through app.eta_now.
+-- app.trip_eta_calc: from a given position (any status; null while the switch is off)
 -- -----------------------------------------------------------------------------
-create or replace function app.trip_eta(p_trip uuid) returns jsonb
+create or replace function app.trip_eta_calc(p_trip uuid, p_lat double precision, p_lon double precision,
+                                             p_at timestamptz) returns jsonb
 language plpgsql stable security definer set search_path = '' as $$
 declare
   v_t public.trips;
@@ -1027,7 +1125,7 @@ begin
     return null;
   end if;
   select * into v_t from public.trips where id = p_trip;
-  if v_t.id is null or v_t.status <> 'in_transit' then
+  if v_t.id is null then
     return null;
   end if;
   select lo.lat as olat, lo.lon as olon, ld.lat as dlat, ld.lon as dlon into v_o
@@ -1036,8 +1134,8 @@ begin
   join public.locations ld on ld.id = o.destination_id
   where o.id = v_t.order_id;
 
-  v_lat := coalesce(v_t.last_lat, v_o.olat);
-  v_lon := coalesce(v_t.last_lon, v_o.olon);
+  v_lat := coalesce(p_lat, v_o.olat);
+  v_lon := coalesce(p_lon, v_o.olon);
   v_route := app.order_route_checkpoints(v_t.order_id);
   v_countries := app.route_countries(v_t.order_id, v_route);
   v_entered := array(select e.country_code::text from public.trip_events e
@@ -1071,28 +1169,103 @@ begin
   v_km := (v_km + app.distance_km(v_lat, v_lon, v_o.dlat, v_o.dlon)) * v_factor;
 
   v_hours := v_km::numeric / v_kmh + v_border;
-  v_base := least(coalesce(v_t.last_point_at, now()), now());
+  v_base := least(coalesce(p_at, now()), now());
   v_from := greatest(now(), v_base + make_interval(secs => (v_hours * 0.9 * 3600)::double precision));
   v_to := greatest(v_from + interval '1 hour', v_base + make_interval(secs => (v_hours * 1.3 * 3600)::double precision));
   return jsonb_build_object('from', v_from, 'to', v_to, 'km', round(v_km::numeric), 'border_hours', round(v_border, 1));
 end $$;
 
+-- Live ETA of a trip on the road from its last position (null otherwise)
+create or replace function app.trip_eta(p_trip uuid) returns jsonb
+language sql stable security definer set search_path = '' as $$
+  select app.trip_eta_calc(t.id, t.last_lat, t.last_lon, t.last_point_at)
+  from public.trips t where t.id = p_trip and t.status = 'in_transit'
+$$;
+
+-- Recompute trips.eta_cache (no row update when nothing changed)
+create or replace function app.refresh_trip_eta(p_trip uuid) returns void
+language plpgsql security definer set search_path = '' as $$
+declare
+  v_eta jsonb;
+begin
+  v_eta := app.trip_eta(p_trip);
+  update public.trips set eta_cache = v_eta where id = p_trip and eta_cache is distinct from v_eta;
+end $$;
+
+-- The stored ETA as of now: null unless the trip is on the road and the switch is on; «from» never in the
+-- past and «to» at least an hour after it (the same rule as at computation time)
+create or replace function app.eta_now(p_eta jsonb, p_status public.trip_status) returns jsonb
+language sql stable as $$
+  select case when p_status = 'in_transit' and p_eta is not null and app.setting_flag('trip_eta_enabled', false) then
+    p_eta || jsonb_build_object(
+      'from', greatest(now(), (p_eta ->> 'from')::timestamptz),
+      'to', greatest(greatest(now(), (p_eta ->> 'from')::timestamptz) + interval '1 hour', (p_eta ->> 'to')::timestamptz))
+  end
+$$;
+
+-- Status changes: the ETA goes with the status (computed on the way out to the road, cleared after it) ...
+create or replace function app.trips_eta_on_status() returns trigger
+language plpgsql security definer set search_path = '' as $$
+begin
+  new.eta_cache := case when new.status = 'in_transit'
+                        then app.trip_eta_calc(new.id, new.last_lat, new.last_lon, new.last_point_at) end;
+  return new;
+end $$;
+create trigger trips_eta_on_status before update of status on public.trips
+  for each row when (new.status is distinct from old.status) execute function app.trips_eta_on_status();
+
+-- ... and M5: a truck that is no longer on the road does not stand at a border (driver_set_status, the
+-- dispatcher's manual status, the offline sync and closing all come through here)
+create or replace function app.trips_close_crossings() returns trigger
+language plpgsql security definer set search_path = '' as $$
+begin
+  perform app.close_open_crossings(new.id, new.status);
+  return null;
+end $$;
+create trigger trips_close_crossings after update of status on public.trips
+  for each row when (new.status is distinct from old.status
+                     and new.status in ('arrived', 'unloaded', 'disputed', 'closed', 'cancelled'))
+  execute function app.trips_close_crossings();
+
+-- ETA settings changed (switch, speed, road factor, default border hours): recompute trips on the road
+create or replace function app.settings_refresh_eta() returns trigger
+language plpgsql security definer set search_path = '' as $$
+begin
+  perform app.refresh_trip_eta(t.id) from public.trips t where t.status = 'in_transit';
+  return null;
+end $$;
+create trigger settings_refresh_eta after insert or update on public.settings
+  for each row when (new.key in ('trip_eta_enabled', 'eta_avg_kmh', 'eta_road_factor', 'eta_border_default_hours'))
+  execute function app.settings_refresh_eta();
+
 -- -----------------------------------------------------------------------------
 -- Route of a trip / an order (shared by the RPCs and the public page)
 -- -----------------------------------------------------------------------------
+-- The track sampled to at most p_max_points points: the time span is cut into p_max_points - 1 equal steps
+-- and the first point of each step is taken with one index probe on (trip_id, recorded_at), plus the last
+-- point. Cheap for long trips: never reads every point (M4).
 create or replace function app.track_points(p_trip uuid, p_max_points int) returns jsonb
 language sql stable security definer set search_path = '' as $$
-  with pts as (
-    select lp.recorded_at, lp.lat, lp.lon,
-           row_number() over (order by lp.recorded_at) as rn,
-           count(*) over () as cnt
-    from public.location_points lp where lp.trip_id = p_trip
+  with span as (
+    select (select l.recorded_at from public.location_points l where l.trip_id = p_trip
+            order by l.recorded_at limit 1) as a,
+           (select l.recorded_at from public.location_points l where l.trip_id = p_trip
+            order by l.recorded_at desc limit 1) as z
+  ), pick as (
+    select lp.recorded_at, lp.lat, lp.lon
+    from span
+    cross join generate_series(0, greatest(p_max_points, 2) - 2) g
+    cross join lateral (
+      select l.recorded_at, l.lat, l.lon from public.location_points l
+      where l.trip_id = p_trip and l.recorded_at >= span.a + (span.z - span.a) * g / (greatest(p_max_points, 2) - 1)
+      order by l.recorded_at limit 1) lp
+    where span.a is not null
+    union
+    select l.recorded_at, l.lat, l.lon
+    from span join public.location_points l on l.trip_id = p_trip and l.recorded_at = span.z
   )
-  select coalesce(jsonb_agg(jsonb_build_array(pts.lat, pts.lon, pts.recorded_at) order by pts.recorded_at), '[]'::jsonb)
-  from pts
-  where pts.cnt <= p_max_points
-     or (pts.rn - 1) % ceil(pts.cnt::numeric / p_max_points)::int = 0
-     or pts.rn = pts.cnt
+  select coalesce(jsonb_agg(jsonb_build_array(pick.lat, pick.lon, pick.recorded_at) order by pick.recorded_at), '[]'::jsonb)
+  from pick
 $$;
 
 create or replace function app.place_json(p_location uuid) returns jsonb
@@ -1237,7 +1410,7 @@ begin
                  'stale', app.trip_stale(v_t.status, v_t.last_point_at, v_t.updated_at),
                  'city', app.nearest_city(v_t.last_lat, v_t.last_lon)) end,
     'stale', app.trip_stale(v_t.status, v_t.last_point_at, v_t.updated_at),
-    'eta', app.trip_eta(v_t.id));
+    'eta', app.eta_now(v_t.eta_cache, v_t.status));
 end $$;
 
 -- p_driver: only that driver's trucks (a driver looking at an order); null = all trucks of the order
@@ -1283,7 +1456,7 @@ begin
                'last_border', (select jsonb_build_object('country', lb ->> 'country', 'from_country', lb ->> 'from_country',
                                                          'checkpoint_name', lb -> 'checkpoint_name', 'at', lb ->> 'at')
                                from (select app.trip_last_border(t.id) as lb) z where z.lb is not null),
-               'eta', app.trip_eta(t.id))
+               'eta', app.eta_now(t.eta_cache, t.status))
              order by t.created_at)
       from public.trips t left join public.trucks tr on tr.id = t.truck_id
       where t.order_id = p_order and t.status <> 'cancelled'
@@ -1329,6 +1502,8 @@ begin
   update public.orders set checkpoint_ids = v_ids where id = p_order;
   perform app.unmark_rpc();
   perform app.audit('order', p_order::text, 'set_route', jsonb_build_object('checkpoint_ids', v_ids));
+  -- another route, another ETA (M3)
+  perform app.refresh_trip_eta(t.id) from public.trips t where t.order_id = p_order and t.status = 'in_transit';
 end $$;
 
 -- Admin: «Справочник КПП». p: {id?, code, name: {ru, kk, en, fa}, country_a, country_b, lat, lon, radius_km, active}
@@ -1439,7 +1614,7 @@ begin
   order by b.arrived_at;
 end $$;
 
--- Average / longest wait per checkpoint (every role; no personal data)
+-- Average / longest wait per checkpoint (every role; no personal data; open_now only for staff, m8)
 create or replace function public.checkpoint_stats(p_days int default 7)
 returns table (
   checkpoint_id uuid, code text, name jsonb, country_a text, country_b text, lat double precision,
@@ -1447,14 +1622,18 @@ returns table (
   open_now int
 )
 language plpgsql stable security definer set search_path = '' as $$
+declare
+  v_staff boolean := app.is_staff();
 begin
   if auth.uid() is null or app.current_role() is null then perform app.fail('NOT_ALLOWED'); end if;
   if p_days is null or p_days not between 1 and 365 then perform app.fail('VALIDATION', 'days'); end if;
   return query
   select c.id, c.code, c.name, c.country_a::text, c.country_b::text, c.lat, c.lon, c.radius_km, c.active,
          coalesce(s.n, 0)::int, s.avg_h, s.max_h,
-         (select count(*)::int from public.border_crossings b join public.trips t on t.id = b.trip_id
-          where b.checkpoint_id = c.id and b.left_at is null and t.status in ('in_transit', 'arrived'))
+         -- m8: trucks standing there now is fleet-wide information: staff only
+         case when v_staff then
+           (select count(*)::int from public.border_crossings b join public.trips t on t.id = b.trip_id
+            where b.checkpoint_id = c.id and b.left_at is null and t.status in ('in_transit', 'arrived')) end
   from public.checkpoints c
   left join lateral (
     select count(*) as n,
@@ -1560,7 +1739,7 @@ begin
 end $$;
 
 -- Public page /t/:token (anon). Order number, route, schema, trucks (plate, status, stage, position, town,
--- borders), track (<= 500 points per truck), ETA. Never: money, deposit, phones, driver or client names,
+-- borders), track (<= 300 sampled points per truck), ETA. Never: money, deposit, phones, driver or client names,
 -- documents, media.
 create or replace function public.public_tracking(p_token text) returns jsonb
 language plpgsql stable security definer set search_path = '' as $$
@@ -1578,11 +1757,14 @@ begin
     into o from public.orders ord where ord.id = v_link.order_id;
   if o.id is null then perform app.fail('LINK_INVALID'); end if;
   if o.status = 'cancelled' then perform app.fail('LINK_EXPIRED'); end if;
-  -- every trip accepted / closed / cancelled more than 7 days ago
-  if exists (select 1 from public.trips t where t.order_id = o.id)
-     and not exists (select 1 from public.trips t where t.order_id = o.id and t.status not in ('closed', 'cancelled')) then
-    select max(coalesce(t.closed_at, t.decided_at, t.updated_at)) into v_last_done
-    from public.trips t where t.order_id = o.id;
+  -- M4: every trip (cancelled ones aside) finished more than 7 days ago: delivered (unloaded, disputed — from
+  -- the unloading time) or closed (from closing). Only cancelled trips: the order is still looking for trucks.
+  if exists (select 1 from public.trips t where t.order_id = o.id and t.status <> 'cancelled')
+     and not exists (select 1 from public.trips t where t.order_id = o.id
+                     and t.status not in ('unloaded', 'disputed', 'closed', 'cancelled')) then
+    select max(case t.status when 'closed' then coalesce(t.closed_at, t.unloaded_at, t.updated_at)
+                             else coalesce(t.unloaded_at, t.updated_at) end) into v_last_done
+    from public.trips t where t.order_id = o.id and t.status <> 'cancelled';
     if v_last_done < now() - interval '7 days' then perform app.fail('LINK_EXPIRED'); end if;
   end if;
 
@@ -1606,7 +1788,7 @@ begin
                           order by tc.arrived_at)
                  from app.trip_crossings((tk ->> 'trip_id')::uuid) tc
                  join public.checkpoints c on c.id = tc.checkpoint_id), '[]'::jsonb),
-               'track', app.track_points((tk ->> 'trip_id')::uuid, 500)))
+               'track', app.track_points((tk ->> 'trip_id')::uuid, 300)))
       from jsonb_array_elements(v_route -> 'trucks') tk), '[]'::jsonb),
     'eta', (select max((tk -> 'eta' ->> 'to')::timestamptz) from jsonb_array_elements(v_route -> 'trucks') tk),
     'generated_at', now());
@@ -1637,15 +1819,14 @@ select t.id, t.order_id, t.booking_id, t.driver_id, t.truck_id, trim_scale(t.cap
        app.trip_at_checkpoint(t.id) as at_checkpoint,
        app.trip_last_border(t.id) as last_border,
        app.trip_stale(t.status, t.last_point_at, t.updated_at) as stale,
-       (eta.v ->> 'from')::timestamptz as eta_from,
-       (eta.v ->> 'to')::timestamptz as eta_to
+       (app.eta_now(t.eta_cache, t.status) ->> 'from')::timestamptz as eta_from,
+       (app.eta_now(t.eta_cache, t.status) ->> 'to')::timestamptz as eta_to
 from public.trips t
 join public.orders o on o.id = t.order_id
 join public.locations lo on lo.id = o.origin_id
 join public.locations ld on ld.id = o.destination_id
 left join public.trucks tr on tr.id = t.truck_id
-left join public.body_types bt on bt.id = tr.body_type_id
-left join lateral (select app.trip_eta(t.id) as v offset 0) eta on true;
+left join public.body_types bt on bt.id = tr.body_type_id;
 
 create or replace view public.v_orders as
  SELECT o.id,
@@ -1766,17 +1947,23 @@ grant execute on function
   app.checkpoint_avg_hours(uuid, int), app.hours_between(timestamptz, timestamptz), app.checkpoint_suffix(jsonb),
   app.trip_stage(public.trip_status, uuid), app.client_trip_stage(uuid), app.client_order_stage(uuid),
   app.trip_stale(public.trip_status, timestamptz, timestamptz), app.trip_at_checkpoint(uuid),
-  app.trip_last_border(uuid), app.trip_crossings(uuid), app.trip_eta(uuid), app.place_json(uuid)
+  app.trip_last_border(uuid), app.trip_crossings(uuid), app.trip_eta(uuid), app.place_json(uuid),
+  app.eta_now(jsonb, public.trip_status)
   to authenticated, service_role;
 
 -- internal: writes or unfiltered reads, only through the RPCs above
 revoke execute on function
   app.process_geofence(uuid, jsonb), app.close_crossing(uuid, timestamptz, double precision, double precision, text, uuid),
   app.crossing_direction(uuid, uuid, timestamptz, text[]), app.border_params(uuid, text, text, uuid),
-  app.track_points(uuid, int), app.trip_route_json(uuid), app.order_route_json(uuid, uuid)
+  app.track_points(uuid, int), app.trip_route_json(uuid), app.order_route_json(uuid, uuid),
+  app.close_open_crossings(uuid, public.trip_status),
+  app.trip_eta_calc(uuid, double precision, double precision, timestamptz), app.refresh_trip_eta(uuid),
+  app.trips_eta_on_status(), app.trips_close_crossings(), app.settings_refresh_eta()
   from public, anon, authenticated;
 grant execute on function
   app.process_geofence(uuid, jsonb), app.close_crossing(uuid, timestamptz, double precision, double precision, text, uuid),
   app.crossing_direction(uuid, uuid, timestamptz, text[]), app.border_params(uuid, text, text, uuid),
-  app.track_points(uuid, int), app.trip_route_json(uuid), app.order_route_json(uuid, uuid)
+  app.track_points(uuid, int), app.trip_route_json(uuid), app.order_route_json(uuid, uuid),
+  app.close_open_crossings(uuid, public.trip_status),
+  app.trip_eta_calc(uuid, double precision, double precision, timestamptz), app.refresh_trip_eta(uuid)
   to service_role;

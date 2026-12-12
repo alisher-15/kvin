@@ -19,6 +19,7 @@ insert into fx values
   ('client2', tests.client('tr_client2', 'TR Client Two')),
   ('a', tests.verified_driver('77812000001', 8)),
   ('b', tests.verified_driver('77812000002', 8)),
+  ('g', tests.verified_body_driver('77812000003', 'tent', 22, 82, 33)),
   ('zh', tests.checkpoint('kz_uz_zhibek_zholy')),
   ('al', tests.checkpoint('uz_tm_alat_farap')),
   ('sa', tests.checkpoint('tm_ir_sarakhs'));
@@ -406,6 +407,94 @@ select is((select array_agg((s ->> 'code') || ':' || (s ->> 'state') order by or
           'trip_route: the checkpoint actually used replaces the route checkpoint of the same border');
 reset role;
 
+-- ---------------------------------------------------------------- trip G: general cargo Almaty → Tashkent (route KZ, UZ)
+select tests.as_user(pg_temp.fx('disp'));
+select lives_ok($$ select public.staff_publish_order(pg_temp.fx('o_gen')) $$, 'general order Almaty → Tashkent published');
+reset role;
+select tests.as_user(pg_temp.fx('g'));
+select lives_ok($$ select public.driver_book(pg_temp.fx('o_gen')) $$, 'tent driver G takes the general order');
+select lives_ok($$ select public.driver_submit_receipt(tests.booking_of(pg_temp.fx('o_gen'), auth.uid()), auth.uid()::text || '/rg.jpg') $$,
+                'driver G sends the receipt');
+reset role;
+select tests.as_user(pg_temp.fx('disp'));
+select lives_ok($$ select public.staff_review_receipt(tests.booking_of(pg_temp.fx('o_gen'), pg_temp.fx('g')), true) $$, 'trip G formed');
+reset role;
+insert into fx values ('tG', tests.trip_of(tests.booking_of(pg_temp.fx('o_gen'), pg_temp.fx('g'))));
+select tests.trip_status_at(pg_temp.fx('tG'), 'to_loading', now() - interval '20 hours');
+select tests.trip_status_at(pg_temp.fx('tG'), 'at_loading', now() - interval '19 hours');
+select tests.trip_status_at(pg_temp.fx('tG'), 'in_transit', now() - interval '18 hours');
+select tests.as_user(pg_temp.fx('cu'));
+insert into tok values ('tg', public.create_tracking_link(pg_temp.fx('o_gen')));
+reset role;
+
+-- S1: the road Almaty → Tashkent runs through Korday town, next to the KZ–KG checkpoint; KG is not on the route
+select tests.as_user(pg_temp.fx('g'));
+select is(public.ingest_locations(pg_temp.fx('tG'), jsonb_build_array(
+            tests.cp_point('kz_kg_korday', 1.9, now() - interval '15 hours'),
+            tests.cp_point('kz_kg_korday', 0.5, now() - interval '14 hours 50 minutes'),
+            tests.cp_point('kz_kg_korday', 30, now() - interval '14 hours'))), 3,
+          'points in Korday town and away from it are stored');
+reset role;
+select is((select count(*)::int from border_crossings where trip_id = pg_temp.fx('tG')), 0,
+          'S1: a point in Korday on a KZ → UZ route opens no crossing (KG is not on the route)');
+select is((select count(*)::int from trip_events where trip_id = pg_temp.fx('tG') and type = 'border'), 0,
+          'S1: and writes no border event');
+select is(tests.notified_about(pg_temp.fx('g'), 'border_near', pg_temp.fx('tG')), 0, 'S1: no border_near push to the driver');
+select is(tests.notified_about(pg_temp.fx('cu'), 'trip_at_border', pg_temp.fx('tG'))
+          + tests.notified_about(pg_temp.fx('cu'), 'trip_border', pg_temp.fx('tG')), 0, 'S1: no border push to the client');
+
+-- the KZ–UZ border of the same route is still detected; GPS stops inside the geofence
+select tests.as_user(pg_temp.fx('g'));
+select is(public.ingest_locations(pg_temp.fx('tG'), jsonb_build_array(
+            tests.cp_point('kz_uz_zhibek_zholy', 20, now() - interval '3 hours'),
+            tests.cp_point('kz_uz_zhibek_zholy', 0.5, now() - interval '2 hours'))), 2, 'trip G reaches Zhibek Zholy');
+reset role;
+select results_eq(
+  $$ select checkpoint_id, from_country::text, to_country::text, left_at from border_crossings
+     where trip_id = pg_temp.fx('tG') and checkpoint_id = pg_temp.fx('zh') $$,
+  $$ values (pg_temp.fx('zh'), 'KZ', 'UZ', null::timestamptz) $$,
+  'the KZ–UZ checkpoint of a KZ → UZ route still opens a crossing');
+
+-- m8: «open now» is fleet-wide information: staff only
+select tests.as_user(pg_temp.fx('disp'));
+select cmp_ok((select open_now from public.checkpoint_stats(7) where checkpoint_id = pg_temp.fx('zh')), '>=', 1,
+              'checkpoint_stats: the dispatcher sees the truck standing at Zhibek Zholy (open_now)');
+reset role;
+select tests.as_user(pg_temp.fx('cu'));
+select is((select open_now from public.checkpoint_stats(7) where checkpoint_id = pg_temp.fx('zh')), null,
+          'm8: a client gets open_now = null');
+select ok((select count(*) >= 10 and bool_and(open_now is null) from public.checkpoint_stats(7)),
+          'm8: open_now is null on every checkpoint for a client');
+reset role;
+select tests.as_user(pg_temp.fx('g'));
+select is((select open_now from public.checkpoint_stats(7) where checkpoint_id = pg_temp.fx('zh')), null,
+          'm8: a driver gets open_now = null');
+reset role;
+
+-- M5: the trip arrives while the crossing is still open (GPS stopped at the geofence): the crossing is closed
+select tests.as_user(pg_temp.fx('disp'));
+select lives_ok($$ select public.staff_set_trip_status(pg_temp.fx('tG'), 'arrived', 'test: arrived') $$,
+                'dispatcher sets trip G «arrived» by hand');
+reset role;
+select is((select count(*)::int from border_crossings
+           where trip_id = pg_temp.fx('tG') and checkpoint_id = pg_temp.fx('zh') and left_at is null), 0,
+          'M5: arrival closes the open crossing');
+select ok((select left_at >= arrived_at from border_crossings where trip_id = pg_temp.fx('tG') and checkpoint_id = pg_temp.fx('zh')),
+          'M5: left_at of the closed crossing is not before its arrival');
+select results_eq(
+  $$ select country_code::text, from_country::text, checkpoint_id from trip_events
+     where trip_id = pg_temp.fx('tG') and type = 'border' and checkpoint_id = pg_temp.fx('zh') $$,
+  $$ values ('UZ', 'KZ', pg_temp.fx('zh')) $$,
+  'M5: the closed crossing writes its border event (into UZ at Zhibek Zholy)');
+select is((select event_id from border_crossings where trip_id = pg_temp.fx('tG') and checkpoint_id = pg_temp.fx('zh')),
+          (select id from trip_events where trip_id = pg_temp.fx('tG') and type = 'border' and checkpoint_id = pg_temp.fx('zh')),
+          'M5: the crossing links its event');
+select tests.as_user(pg_temp.fx('disp'));
+select lives_ok($$ select public.staff_set_trip_status(pg_temp.fx('tG'), 'unloaded', 'test: unloaded') $$, 'trip G unloaded');
+reset role;
+select is((select count(*)::int from trip_events where trip_id = pg_temp.fx('tG') and type = 'border' and checkpoint_id = pg_temp.fx('zh')), 1,
+          'M5: unloading after arrival writes no second border event');
+
 -- ---------------------------------------------------------------- statistics and analytics (T-3, T-10)
 select tests.as_user(pg_temp.fx('a'));
 select ok((select crossings >= 1 and max_hours >= 0.3 from public.checkpoint_stats(7) where checkpoint_id = pg_temp.fx('zh')),
@@ -512,6 +601,37 @@ reset role;
 update trips set closed_at = now() - interval '2 days' where id = pg_temp.fx('tA');
 select tests.as_anon();
 select lives_ok($$ select public.public_tracking(pg_temp.tok('t2')) $$, 'closed 2 days ago: the page still opens');
+reset role;
+
+-- M4: the track is sampled to at most 300 points per truck
+insert into location_points (trip_id, recorded_at, lat, lon)
+select pg_temp.fx('tA'), now() - interval '20 days' + g * interval '1 minute', 40 + g * 0.001, 62 + g * 0.001
+from generate_series(1, 400) g;
+select cmp_ok((select count(*)::int from location_points where trip_id = pg_temp.fx('tA')), '>', 400, 'trip A has over 400 GPS points');
+select tests.as_anon();
+select cmp_ok(jsonb_array_length(public.public_tracking(pg_temp.tok('t2')) -> 'trucks' -> 0 -> 'track'), '<=', 300,
+              'M4: public page track has at most 300 points per truck');
+select cmp_ok(jsonb_array_length(public.public_tracking(pg_temp.tok('t2')) -> 'trucks' -> 0 -> 'track'), '>', 0,
+              'M4: and still has a track');
+reset role;
+
+-- M4: an unloaded or disputed trip counts as finished from its unloading time
+select tests.as_anon();
+select lives_ok($$ select public.public_tracking(pg_temp.tok('tg')) $$, 'trip G unloaded just now: the page opens');
+reset role;
+update trips set unloaded_at = now() - interval '8 days' where id = pg_temp.fx('tG');
+select tests.as_anon();
+select throws_ok($$ select public.public_tracking(pg_temp.tok('tg')) $$, 'P0001', 'LINK_EXPIRED',
+                 'M4: the only trip unloaded 8 days ago: LINK_EXPIRED');
+reset role;
+update trips set unloaded_at = now() - interval '2 days' where id = pg_temp.fx('tG');
+select tests.as_anon();
+select lives_ok($$ select public.public_tracking(pg_temp.tok('tg')) $$, 'M4: unloaded 2 days ago: the page still opens');
+reset role;
+update trips set status = 'disputed', unloaded_at = now() - interval '8 days' where id = pg_temp.fx('tG');
+select tests.as_anon();
+select throws_ok($$ select public.public_tracking(pg_temp.tok('tg')) $$, 'P0001', 'LINK_EXPIRED',
+                 'M4: a disputed trip unloaded 8 days ago: LINK_EXPIRED');
 reset role;
 
 -- expired: the order is cancelled
