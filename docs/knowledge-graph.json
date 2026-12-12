@@ -1,7 +1,7 @@
 {
  "name": "KVIN knowledge graph",
  "description": "Components, external systems and data flows of KVIN. Human-readable version: docs/ARCHITECTURE.md. No secrets: env var names only.",
- "updated": "2026-12-08",
+ "updated": "2026-12-12",
  "nodes": [
   {
    "id": "app",
@@ -117,7 +117,7 @@
    "id": "fn_send_sms",
    "type": "component",
    "label": "Edge Function send-sms",
-   "description": "Auth SMS hook → Mobizon or SMSC.kz",
+   "description": "Auth SMS hook → Mobizon or SMSC.kz Not wired since Dec 2026: drivers sign in with a password from staff.",
    "paths": [
     "supabase/functions/send-sms/"
    ],
@@ -178,7 +178,7 @@
    "id": "caddy",
    "type": "component",
    "label": "Caddy",
-   "description": "HTTPS for api., app., tiles.",
+   "description": "HTTPS for api., app., tiles. Proxies only the API paths, sets security headers and CSP; Supabase ports bound to 127.0.0.1 (docker-compose.supabase-ports.yml).",
    "paths": [
     "infra/Caddyfile",
     "infra/docker-compose.edge.yml"
@@ -201,9 +201,14 @@
    "id": "backup",
    "type": "component",
    "label": "Backups and media purge",
-   "description": "backup.sh, purge_old_media.mjs (12 months)",
+   "description": "Encrypted restic backups of Postgres and Storage (backup.sh), restore check (restore_check.sh), health alerts (healthcheck.sh), media purge after 12 months and orphan purge (purge_orphans.mjs)",
    "paths": [
-    "infra/scripts/"
+    "infra/scripts/",
+    "infra/scripts/backup.sh",
+    "infra/scripts/healthcheck.sh",
+    "infra/scripts/notify.sh",
+    "infra/scripts/purge_orphans.mjs",
+    "infra/scripts/restore_check.sh"
    ]
   },
   {
@@ -264,6 +269,40 @@
    "description": "Manual releases, TestFlight",
    "paths": [
     "docs/STORE_RELEASE.md"
+   ]
+  },
+  {
+   "id": "fn_driver_account",
+   "type": "edge_function",
+   "label": "Edge Function driver-account",
+   "description": "Staff create a driver account (login = phone) and reset its password; returns an 8-digit temporary password",
+   "paths": [
+    "supabase/functions/driver-account/",
+    "supabase/functions/_shared/cors.ts",
+    "supabase/migrations/20261213000100_driver_password_login.sql"
+   ],
+   "env": [
+    "ALLOWED_ORIGINS"
+   ]
+  },
+  {
+   "id": "alerts",
+   "type": "component",
+   "label": "Trip alerts and staff inbox",
+   "description": "pg_cron avtovoz-alerts every 10 min: no GPS, standing, not departed; staff_inbox lists what waits for staff",
+   "paths": [
+    "supabase/migrations/20261213000300_review_ux.sql",
+    "app/lib/features/staff/inbox_screen.dart"
+   ]
+  },
+  {
+   "id": "telegram",
+   "type": "external",
+   "label": "Telegram Bot API",
+   "description": "Admin alerts from healthcheck.sh and backup.sh",
+   "env": [
+    "TELEGRAM_BOT_TOKEN",
+    "TELEGRAM_CHAT_ID"
    ]
   }
  ],
@@ -432,6 +471,31 @@
    "source": "github",
    "target": "stores",
    "label": "manual builds"
+  },
+  {
+   "source": "staff",
+   "target": "fn_driver_account",
+   "label": "creates drivers"
+  },
+  {
+   "source": "fn_driver_account",
+   "target": "auth",
+   "label": "admin API"
+  },
+  {
+   "source": "alerts",
+   "target": "postgres",
+   "label": "part of"
+  },
+  {
+   "source": "alerts",
+   "target": "fn_push",
+   "label": "notifications"
+  },
+  {
+   "source": "backup",
+   "target": "telegram",
+   "label": "alerts"
   }
  ]
 }
