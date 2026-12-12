@@ -1126,6 +1126,13 @@ class LKk extends L {
   String get errPhoneTaken => 'Бұл нөмір тіркелген';
 
   @override
+  String get errPasswordNotChanged =>
+      'Жаңа құпиясөз уақытшадан өзгеше болуы керек';
+
+  @override
+  String get errAccountNotSaved => 'Аккаунт сақталмады, қайталап көріңіз';
+
+  @override
   String get errInvalidPhone => 'Телефон нөмірі қате';
 
   @override

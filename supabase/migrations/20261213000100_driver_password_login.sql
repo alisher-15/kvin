@@ -35,10 +35,12 @@ create or replace function app.driver_login_domain() returns text
 language sql immutable as $$ select 'drivers.kvin.invalid' $$;
 
 -- +7 (KZ/RU) must have exactly 11 digits: a typo would otherwise create another account.
+-- "8 700 ..." (11 digits starting with 8) is the local form of +7 and becomes 7700...
 create or replace function app.normalize_driver_phone(p text) returns text
 language plpgsql immutable as $$
 declare v text := regexp_replace(coalesce(p, ''), '\D', '', 'g');
 begin
+  if v ~ '^8[0-9]{10}$' then v := '7' || substr(v, 2); end if;
   if v !~ '^[0-9]{10,15}$' or (v like '7%' and length(v) <> 11) then
     perform app.fail('INVALID_PHONE');
   end if;
@@ -72,7 +74,8 @@ begin
     insert into public.profiles (id, role, phone, full_name, must_change_password)
     values (new.id, 'driver', v_inv_d.phone, v_inv_d.full_name, true);
     insert into public.driver_profiles (driver_id) values (new.id);
-    update public.driver_invites set accepted_at = now(), accepted_by = new.id where id = v_inv_d.id;
+    -- The token is used up: the row (name, phone) is not kept.
+    delete from public.driver_invites where id = v_inv_d.id;
     return new;
   end if;
 
@@ -130,7 +133,8 @@ begin
   perform app.require_role('dispatcher', 'admin');
   v_phone := app.normalize_driver_phone(p_phone);
   if exists (select 1 from public.profiles p where p.phone = v_phone) then perform app.fail('PHONE_TAKEN'); end if;
-  delete from public.driver_invites where phone = v_phone and accepted_at is null;
+  -- Expired tokens of any phone and an older token of this phone are not kept.
+  delete from public.driver_invites where phone = v_phone or expires_at < now();
   insert into public.driver_invites (phone, full_name, token_hash, created_by)
   values (v_phone, nullif(left(trim(coalesce(p_full_name, '')), 200), ''),
           encode(extensions.digest(v_token, 'sha256'), 'hex'), auth.uid());
@@ -149,6 +153,15 @@ begin
   return v_phone;
 end $$;
 
+-- The hash of the temporary password staff handed out, so me_password_changed can check it was replaced.
+-- Only SECURITY DEFINER functions read it; deleted when the driver sets their own password.
+create table app.temp_passwords (
+  user_id    uuid primary key references public.profiles (id) on delete cascade,
+  pw_hash    text not null,
+  created_at timestamptz not null default now()
+);
+revoke all on app.temp_passwords from public, anon, authenticated;
+
 -- Step 2: after the auth user was created or its password was reset. Audit; a reset ends the driver's sessions
 -- and makes them choose a new password at the next sign-in.
 create or replace function public.staff_driver_account_event(p_driver uuid, p_action text) returns void
@@ -163,6 +176,9 @@ begin
     update public.profiles set must_change_password = true where id = p_driver;
     perform app.revoke_sessions(p_driver);
   end if;
+  insert into app.temp_passwords (user_id, pw_hash)
+  select u.id, u.encrypted_password from auth.users u where u.id = p_driver and u.encrypted_password is not null
+  on conflict (user_id) do update set pw_hash = excluded.pw_hash, created_at = now();
   perform app.audit('profile', p_driver::text, 'driver_' || p_action, jsonb_build_object('phone', v_p.phone));
 end $$;
 
@@ -171,6 +187,12 @@ create or replace function public.me_password_changed() returns void
 language plpgsql security definer set search_path = '' as $$
 begin
   if auth.uid() is null then perform app.fail('NOT_ALLOWED'); end if;
+  -- Still the temporary password staff handed out: nothing changed, keep asking for a new one.
+  if exists (select 1 from app.temp_passwords t join auth.users u on u.id = t.user_id
+              where t.user_id = auth.uid() and u.encrypted_password = t.pw_hash) then
+    perform app.fail('PASSWORD_NOT_CHANGED');
+  end if;
+  delete from app.temp_passwords where user_id = auth.uid();
   update public.profiles set must_change_password = false where id = auth.uid();
 end $$;
 

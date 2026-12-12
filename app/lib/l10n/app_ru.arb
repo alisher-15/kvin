@@ -562,6 +562,8 @@
   "errCommentRequired": "Нужен комментарий",
   "errReasonRequired": "Укажите причину",
   "errPhoneTaken": "Этот номер уже зарегистрирован",
+  "errPasswordNotChanged": "Новый пароль должен отличаться от временного",
+  "errAccountNotSaved": "Аккаунт не сохранён, попробуйте ещё раз",
   "errInvalidPhone": "Неверный номер телефона",
   "errCapacityExceeded": "В автовозе нет свободного места",
   "errCarLocked": "Авто уже погружено — менять нельзя",

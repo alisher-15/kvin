@@ -16,6 +16,14 @@ insert into public.settings (key, value) values
   ('trip_eta_enabled', '0')  -- C-2 arrival time for the client: off until the customer decides (not in the TZ)
 on conflict (key) do nothing;
 
+-- Last sign of life of a trip: its last GPS point, otherwise its last event (status, border), otherwise its creation.
+-- Not updated_at: writing an alert mark touches updated_at and would re-arm the alert every run.
+create or replace function app.trip_last_sign(p_trip uuid) returns timestamptz
+language sql stable security definer set search_path = '' as $$
+  select coalesce(t.last_point_at, (select max(e.at) from public.trip_events e where e.trip_id = t.id), t.created_at)
+  from public.trips t where t.id = p_trip
+$$;
+
 -- =============================================================================
 -- P-1. Inbox: one list of what waits for staff, newest problems first
 -- =============================================================================
@@ -23,7 +31,7 @@ create or replace function public.staff_inbox() returns jsonb
 language plpgsql stable security definer set search_path = '' as $$
 declare
   v jsonb;
-  v_no_gps interval := make_interval(hours => app.setting_num('alert_no_gps_hours', 2)::int);
+  v_no_gps interval := make_interval(mins => (app.setting_num('alert_no_gps_hours', 2) * 60)::int);
 begin
   perform app.require_role('dispatcher', 'admin');
   with items as (
@@ -56,11 +64,11 @@ begin
     where t.status = 'disputed'
     union all
     -- trips on the road without GPS
-    select 'no_gps', coalesce(t.last_point_at, t.updated_at), null, t.order_id, t.id, t.driver_id, o.number,
+    select 'no_gps', app.trip_last_sign(t.id), null, t.order_id, t.id, t.driver_id, o.number,
            p.full_name, app.trip_plate(t.id), null
     from public.trips t join public.orders o on o.id = t.order_id join public.profiles p on p.id = t.driver_id
     where t.status in ('to_loading', 'at_loading', 'in_transit', 'arrived')
-      and coalesce(t.last_point_at, t.updated_at) < now() - v_no_gps
+      and app.trip_last_sign(t.id) < now() - v_no_gps
     union all
     -- review S-7: suspicious GPS
     select 'gps_suspect', t.gps_suspect_at, null, t.order_id, t.id, t.driver_id, o.number, p.full_name,
@@ -108,11 +116,11 @@ declare
 begin
   -- no GPS: alert once; the mark clears as soon as points come again
   update public.trips set alert_no_gps_at = null
-   where alert_no_gps_at is not null and coalesce(last_point_at, updated_at) >= now() - v_no_gps;
+   where alert_no_gps_at is not null and app.trip_last_sign(id) >= now() - v_no_gps;
   for r in
     update public.trips t set alert_no_gps_at = now()
      where t.status in ('to_loading', 'at_loading', 'in_transit', 'arrived') and t.alert_no_gps_at is null
-       and coalesce(t.last_point_at, t.updated_at) < now() - v_no_gps
+       and app.trip_last_sign(t.id) < now() - v_no_gps
     returning t.id, t.order_id, t.last_point_at
   loop
     perform app.notify_owner(r.order_id, 'trip_no_gps', jsonb_build_object(
@@ -175,7 +183,9 @@ begin
   perform app.require_role('dispatcher', 'admin');
   if p_payouts is null or cardinality(p_payouts) = 0 then perform app.fail('VALIDATION', 'payouts'); end if;
   if cardinality(p_payouts) > 200 then perform app.fail('VALIDATION', 'too_many'); end if;
-  foreach v_id in array (select array_agg(distinct x) from unnest(p_payouts) x) loop
+  -- A stale list (another dispatcher already paid some): skip what is no longer to pay, count what was marked.
+  foreach v_id in array (select coalesce(array_agg(distinct x), '{}') from unnest(p_payouts) x
+                          where exists (select 1 from public.payouts p where p.id = x and p.status = 'to_pay')) loop
     if app.prices_enabled() then
       perform public.staff_mark_payout_paid(v_id, p_comment);
     else
@@ -304,5 +314,6 @@ revoke execute on function public.staff_inbox(), public.staff_mark_payouts(uuid[
 grant execute on function public.staff_inbox(), public.staff_mark_payouts(uuid[], text),
   public.staff_add_trip_note(uuid, text), public.trip_eta(uuid), public.client_trip_report(uuid)
   to authenticated, service_role;
+revoke execute on function app.trip_last_sign(uuid) from public, anon, authenticated;
 revoke execute on function app.trip_alerts(), app.trip_found_notify(), app.trip_standing(uuid, numeric)
   from public, anon, authenticated;

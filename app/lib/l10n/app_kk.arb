@@ -349,6 +349,8 @@
   "errCommentRequired": "Түсініктеме қажет",
   "errReasonRequired": "Себебін көрсетіңіз",
   "errPhoneTaken": "Бұл нөмір тіркелген",
+  "errPasswordNotChanged": "Жаңа құпиясөз уақытшадан өзгеше болуы керек",
+  "errAccountNotSaved": "Аккаунт сақталмады, қайталап көріңіз",
   "errInvalidPhone": "Телефон нөмірі қате",
   "errCapacityExceeded": "Автовозда бос орын жоқ",
   "errCarLocked": "Көлік тиелген — өзгертуге болмайды",

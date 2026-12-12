@@ -18,8 +18,10 @@ psql "$admin_url" -qc "drop database $scratch"
 [[ -n "$counts" ]]
 
 tmp=$(mktemp -d)
-restic restore latest --host avtovoz-prod --tag storage --target "$tmp" --include "*/trip-media/*" --quiet \
-  && found=$(find "$tmp" -type f | head -1)
-rm -rf "$tmp"
-"$here/notify.sh" "пробное восстановление прошло: $counts${found:+, файлы читаются}"
+trap 'rm -rf "$tmp"' EXIT
+# A failed restore or an empty one is a failure too (ERR trap above sends the alert).
+restic restore latest --host avtovoz-prod --tag storage --target "$tmp" --include "*/trip-media/*" --quiet
+found=$(find "$tmp" -type f -size +0 | head -1)
+[[ -n "$found" ]]
+"$here/notify.sh" "пробное восстановление прошло: $counts, файлы читаются"
 echo "$(date -Is) restore check ok: $counts"

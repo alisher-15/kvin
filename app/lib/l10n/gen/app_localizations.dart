@@ -2192,6 +2192,18 @@ abstract class L {
   /// **'Этот номер уже зарегистрирован'**
   String get errPhoneTaken;
 
+  /// No description provided for @errPasswordNotChanged.
+  ///
+  /// In ru, this message translates to:
+  /// **'Новый пароль должен отличаться от временного'**
+  String get errPasswordNotChanged;
+
+  /// No description provided for @errAccountNotSaved.
+  ///
+  /// In ru, this message translates to:
+  /// **'Аккаунт не сохранён, попробуйте ещё раз'**
+  String get errAccountNotSaved;
+
   /// No description provided for @errInvalidPhone.
   ///
   /// In ru, this message translates to:

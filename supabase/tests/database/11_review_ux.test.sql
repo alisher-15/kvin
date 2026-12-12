@@ -100,6 +100,16 @@ select tests.set_loading(pg_temp.fx('o2'), '90 minutes');
 select app.trip_alerts();
 select is(tests.notified(pg_temp.fx('admin'), 'trip_not_departed'), 1, 'P-5: loading in 1.5 h and not on the way: admin notified');
 select is(tests.notified(pg_temp.fx('cu'), 'trip_not_departed'), 0, 'P-5: the client is not bothered with it');
+select tests.as_user(pg_temp.fx('staff'));
+select public.staff_set_trip_status(pg_temp.fx('t2'), 'to_loading', 'test');
+reset role;
+update trip_events set at = now() - interval '3 hours' where trip_id = pg_temp.fx('t2');
+update trips set created_at = now() - interval '3 hours' where id = pg_temp.fx('t2');
+select app.trip_alerts();
+select app.trip_alerts();
+select is((select count(*)::int from notifications n where n.user_id = pg_temp.fx('admin') and n.type = 'trip_no_gps'
+           and n.params->>'trip_id' = pg_temp.fx('t2')::text), 1,
+          'P-5: a trip that never sent a point is alerted once, not every run');
 
 -- ------------------------------------------------------------------ C-2 arrival time
 select tests.as_user(pg_temp.fx('cu'));
@@ -144,8 +154,9 @@ select is(public.staff_mark_payouts(array(select id from payouts where trip_id i
           'P-7: two payouts marked at once');
 select is((select count(*)::int from payouts where trip_id in (pg_temp.fx('t'), pg_temp.fx('t2')) and status = 'paid'), 2, 'P-7: both are paid');
 select is(tests.notified(pg_temp.fx('a'), 'payout_paid') + tests.notified(pg_temp.fx('b'), 'payout_paid'), 2, 'P-7: each driver notified');
-select throws_ok($$ select public.staff_mark_payouts(array(select id from payouts where trip_id = pg_temp.fx('t'))) $$,
-                 'P0001', 'INVALID_STATE', 'P-7: a paid payout is not paid twice');
+select is(public.staff_mark_payouts(array(select id from payouts where trip_id = pg_temp.fx('t'))), 0,
+          'P-7: a paid payout is skipped, not paid twice');
+select is(tests.notified(pg_temp.fx('a'), 'payout_paid'), 1, 'P-7: ...and the driver is not notified again');
 
 select * from finish();
 rollback;

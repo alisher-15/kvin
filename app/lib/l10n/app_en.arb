@@ -349,6 +349,8 @@
   "errCommentRequired": "A comment is required",
   "errReasonRequired": "Please give a reason",
   "errPhoneTaken": "This number is already registered",
+  "errPasswordNotChanged": "The new password must differ from the temporary one",
+  "errAccountNotSaved": "The account was not saved, please try again",
   "errInvalidPhone": "Invalid phone number",
   "errCapacityExceeded": "No free space on this car carrier",
   "errCarLocked": "Car already loaded — cannot change",

@@ -55,8 +55,14 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
       final forced =
           ref.read(profileProvider).value?.mustChangePassword ?? false;
       ref.invalidate(profileProvider);
-      // A forced change: the router opens the home screen once the profile reloads.
-      if (!forced && context.canPop()) context.pop();
+      if (!forced && context.canPop()) {
+        context.pop();
+      } else {
+        // A forced change came here by redirect, so there is nothing to pop: wait for the profile without the flag,
+        // then go home (the router sends '/' to the role's home screen).
+        await ref.read(profileProvider.future);
+        if (mounted) context.go('/');
+      }
     } on AuthException catch (e) {
       // "same_password": the new one must differ from the temporary one.
       if (mounted) {

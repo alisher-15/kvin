@@ -1131,6 +1131,14 @@ class LEn extends L {
   String get errPhoneTaken => 'This number is already registered';
 
   @override
+  String get errPasswordNotChanged =>
+      'The new password must differ from the temporary one';
+
+  @override
+  String get errAccountNotSaved =>
+      'The account was not saved, please try again';
+
+  @override
   String get errInvalidPhone => 'Invalid phone number';
 
   @override

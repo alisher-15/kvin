@@ -348,6 +348,8 @@ errTripCancelled,Рейс отменён,Рейс тоқтатылды,Trip canc
 errCommentRequired,Нужен комментарий,Түсініктеме қажет,A comment is required,توضیح الزامی است
 errReasonRequired,Укажите причину,Себебін көрсетіңіз,Please give a reason,لطفاً دلیل را بنویسید
 errPhoneTaken,Этот номер уже зарегистрирован,Бұл нөмір тіркелген,This number is already registered,این شماره قبلاً ثبت شده است
+errPasswordNotChanged,Новый пароль должен отличаться от временного,Жаңа құпиясөз уақытшадан өзгеше болуы керек,The new password must differ from the temporary one,رمز جدید باید با رمز موقت متفاوت باشد
+errAccountNotSaved,"Аккаунт не сохранён, попробуйте ещё раз","Аккаунт сақталмады, қайталап көріңіз","The account was not saved, please try again","حساب ذخیره نشد، دوباره تلاش کنید"
 errInvalidPhone,Неверный номер телефона,Телефон нөмірі қате,Invalid phone number,شماره تلفن نامعتبر است
 errCapacityExceeded,В автовозе нет свободного места,Автовозда бос орын жоқ,No free space on this car carrier,در این خودروبر جای خالی نیست
 errCarLocked,Авто уже погружено — менять нельзя,Көлік тиелген — өзгертуге болмайды,Car already loaded — cannot change,خودرو بارگیری شده — قابل تغییر نیست

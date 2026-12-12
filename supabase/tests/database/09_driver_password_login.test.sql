@@ -58,8 +58,17 @@ select is((select phone from profiles where id = pg_temp.fx('new')), '7780000002
 select is((select full_name from profiles where id = pg_temp.fx('new')), 'Сергей Иванов', 'name taken from the invitation');
 select ok((select must_change_password from profiles where id = pg_temp.fx('new')), 'temporary password must be changed');
 select ok((select exists (select 1 from driver_profiles where driver_id = pg_temp.fx('new'))), 'driver profile created');
-select ok((select accepted_by = pg_temp.fx('new') from driver_invites where phone = '77800000021'),
-          'the token is used up (works once)');
+select is((select count(*)::int from driver_invites where phone = '77800000021'), 0,
+          'the token is used up (works once) and the invitation row is not kept');
+select tests.as_user(pg_temp.fx('disp'));
+select is((public.staff_prepare_driver('8 780 000 00 22', 'Local form'))->>'phone', '77800000022',
+          'a phone typed as 8 7xx… is the same login as +7 7xx…');
+reset role;
+update driver_invites set expires_at = now() - interval '1 minute' where phone = '77800000022';
+select tests.as_user(pg_temp.fx('disp'));
+select lives_ok($$ select public.staff_prepare_driver('+7 780 000 00 23') $$, 'another driver prepared');
+reset role;
+select is((select count(*)::int from driver_invites where phone = '77800000022'), 0, 'expired invitations are removed');
 
 -- 4. Clients and staff cannot be invited with a driver login address
 select tests.as_user(pg_temp.fx('disp'));
@@ -72,6 +81,7 @@ select throws_ok(format($$ select public.staff_driver_login(%L) $$, pg_temp.fx('
                  'a client is not a driver login');
 reset role;
 update profiles set must_change_password = false where id = pg_temp.fx('new');
+update auth.users set encrypted_password = 'hash-of-temporary-password' where id = pg_temp.fx('new');
 insert into auth.sessions (id, user_id, created_at, updated_at) values (gen_random_uuid(), pg_temp.fx('new'), now(), now());
 select tests.as_user(pg_temp.fx('drv'));
 select throws_ok(format($$ select public.staff_driver_login(%L) $$, pg_temp.fx('new')), 'P0001', 'NOT_ALLOWED',
@@ -87,9 +97,16 @@ select ok(exists (select 1 from audit_log where entity_id = pg_temp.fx('new')::t
 
 -- 6. The driver changes the password
 select tests.as_user(pg_temp.fx('new'));
+select throws_ok($$ select public.me_password_changed() $$, 'P0001', 'PASSWORD_NOT_CHANGED',
+                 'the temporary password cannot be confirmed as a new one');
+reset role;
+select ok((select must_change_password from profiles where id = pg_temp.fx('new')), 'flag stays while the password is temporary');
+update auth.users set encrypted_password = 'hash-of-own-password' where id = pg_temp.fx('new');
+select tests.as_user(pg_temp.fx('new'));
 select lives_ok($$ select public.me_password_changed() $$, 'driver confirms the new password');
 reset role;
 select ok(not (select must_change_password from profiles where id = pg_temp.fx('new')), 'flag cleared');
+select is((select count(*)::int from app.temp_passwords where user_id = pg_temp.fx('new')), 0, 'temporary password hash removed');
 
 -- 7. Block = no sign-in: ban in auth, sessions ended; unblock lifts the ban
 insert into auth.sessions (id, user_id, created_at, updated_at) values (gen_random_uuid(), pg_temp.fx('new'), now(), now());

@@ -1125,6 +1125,13 @@ class LRu extends L {
   String get errPhoneTaken => 'Этот номер уже зарегистрирован';
 
   @override
+  String get errPasswordNotChanged =>
+      'Новый пароль должен отличаться от временного';
+
+  @override
+  String get errAccountNotSaved => 'Аккаунт не сохранён, попробуйте ещё раз';
+
+  @override
   String get errInvalidPhone => 'Неверный номер телефона';
 
   @override

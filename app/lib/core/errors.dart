@@ -29,6 +29,7 @@ String errorText(L l, Object e) {
   if (e is AuthException) {
     if (e.code == 'invalid_credentials' || e.message.contains('Invalid login credentials')) return l.invalidCredentials;
     if (e.code == 'weak_password') return l.passwordTooShort;
+    if (e.code == 'same_password') return l.errPasswordNotChanged;
     if (e.code == 'user_banned') return l.blockedText;
     return l.invalidCode;
   }
@@ -90,6 +91,11 @@ String codeText(L l, String code) {
       return l.errReasonRequired;
     case 'PHONE_TAKEN':
       return l.errPhoneTaken;
+    case 'PASSWORD_NOT_CHANGED':
+      return l.errPasswordNotChanged;
+    case 'CREATE_FAILED':
+    case 'UPDATE_FAILED':
+      return l.errAccountNotSaved;
     case 'INVALID_PHONE':
       return l.errInvalidPhone;
     case 'CAPACITY_EXCEEDED':

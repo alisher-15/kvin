@@ -349,6 +349,8 @@
   "errCommentRequired": "توضیح الزامی است",
   "errReasonRequired": "لطفاً دلیل را بنویسید",
   "errPhoneTaken": "این شماره قبلاً ثبت شده است",
+  "errPasswordNotChanged": "رمز جدید باید با رمز موقت متفاوت باشد",
+  "errAccountNotSaved": "حساب ذخیره نشد، دوباره تلاش کنید",
   "errInvalidPhone": "شماره تلفن نامعتبر است",
   "errCapacityExceeded": "در این خودروبر جای خالی نیست",
   "errCarLocked": "خودرو بارگیری شده — قابل تغییر نیست",

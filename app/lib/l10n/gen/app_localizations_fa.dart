@@ -1126,6 +1126,12 @@ class LFa extends L {
   String get errPhoneTaken => 'این شماره قبلاً ثبت شده است';
 
   @override
+  String get errPasswordNotChanged => 'رمز جدید باید با رمز موقت متفاوت باشد';
+
+  @override
+  String get errAccountNotSaved => 'حساب ذخیره نشد، دوباره تلاش کنید';
+
+  @override
   String get errInvalidPhone => 'شماره تلفن نامعتبر است';
 
   @override

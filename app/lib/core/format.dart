@@ -57,7 +57,12 @@ String fmtPhone(String? digits) {
 const countryCodes = ['KZ', 'UZ', 'KG', 'TM', 'IR', 'CN', 'RU', 'TJ', 'AZ', 'GE', 'TR', 'AF'];
 
 /// Digits of a phone typed by hand ("+7 (700) 123-45-67" -> "77001234567").
-String phoneDigits(String text) => text.replaceAll(RegExp(r'\D'), '');
+/// An 11-digit number that starts with 8 is the local form of +7 ("8 700 ..."),
+/// same rule as app.normalize_driver_phone, so both forms give one login.
+String phoneDigits(String text) {
+  final d = text.replaceAll(RegExp(r'\D'), '');
+  return d.length == 11 && d.startsWith('8') ? '7${d.substring(1)}' : d;
+}
 
 /// Same rule as app.normalize_driver_phone in the database: 10–15 digits,
 /// and a +7 (Kazakhstan/Russia) number has exactly 11, otherwise a typo

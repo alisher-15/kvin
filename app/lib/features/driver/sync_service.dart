@@ -108,7 +108,10 @@ class TripSync {
       return AppleSettings(
         accuracy: LocationAccuracy.high,
         activityType: ActivityType.automotiveNavigation,
-        distanceFilter: 50,
+        // No distance filter: a truck standing still must keep sending a point every
+        // Config.trackInterval (throttled in _onPosition), otherwise staff see "no GPS"
+        // instead of "standing".
+        distanceFilter: 0,
         pauseLocationUpdatesAutomatically: false,
         showBackgroundLocationIndicator: true,
         allowBackgroundLocationUpdates: true,
@@ -360,6 +363,10 @@ class TripSync {
         } on StorageException catch (e) {
           // Uploaded by a previous attempt whose RPC call then failed: files are immutable, just register it.
           final duplicate = e.statusCode == '409' || e.message.toLowerCase().contains('exists');
+          // Storage refuses by policy (the trip left the upload window while the phone was offline, or the file
+          // limit is reached): retrying never helps, so drop the item instead of blocking the whole queue.
+          final refused = e.statusCode == '403' || e.message.toLowerCase().contains('row-level security');
+          if (refused) throw const _PermanentError('INVALID_STATE');
           if (!duplicate) rethrow;
         }
         await rpc('driver_add_media', {
