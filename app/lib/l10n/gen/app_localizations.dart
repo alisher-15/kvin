@@ -1463,7 +1463,7 @@ abstract class L {
   /// No description provided for @dashStale.
   ///
   /// In ru, this message translates to:
-  /// **'Нет данных более 2 ч'**
+  /// **'Нет связи с машиной'**
   String get dashStale;
 
   /// No description provided for @dashOpenOrders.
@@ -3163,6 +3163,876 @@ abstract class L {
   /// In ru, this message translates to:
   /// **'Залог вернётся: диспетчер разрешил отказ без потерь.'**
   String get cancelRefundGranted;
+
+  /// No description provided for @stgSearching.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ищем машины'**
+  String get stgSearching;
+
+  /// No description provided for @stgFound.
+  ///
+  /// In ru, this message translates to:
+  /// **'Машины найдены'**
+  String get stgFound;
+
+  /// No description provided for @stgToLoading.
+  ///
+  /// In ru, this message translates to:
+  /// **'Едет на погрузку'**
+  String get stgToLoading;
+
+  /// No description provided for @stgInTransit.
+  ///
+  /// In ru, this message translates to:
+  /// **'В пути'**
+  String get stgInTransit;
+
+  /// No description provided for @stgAtBorder.
+  ///
+  /// In ru, this message translates to:
+  /// **'На границе'**
+  String get stgAtBorder;
+
+  /// No description provided for @stgUnloading.
+  ///
+  /// In ru, this message translates to:
+  /// **'На выгрузке'**
+  String get stgUnloading;
+
+  /// No description provided for @stgDelivered.
+  ///
+  /// In ru, this message translates to:
+  /// **'Доставлено'**
+  String get stgDelivered;
+
+  /// No description provided for @stgCancelled.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отменён'**
+  String get stgCancelled;
+
+  /// No description provided for @ctyKZ.
+  ///
+  /// In ru, this message translates to:
+  /// **'Казахстан'**
+  String get ctyKZ;
+
+  /// No description provided for @ctyUZ.
+  ///
+  /// In ru, this message translates to:
+  /// **'Узбекистан'**
+  String get ctyUZ;
+
+  /// No description provided for @ctyKG.
+  ///
+  /// In ru, this message translates to:
+  /// **'Кыргызстан'**
+  String get ctyKG;
+
+  /// No description provided for @ctyTM.
+  ///
+  /// In ru, this message translates to:
+  /// **'Туркменистан'**
+  String get ctyTM;
+
+  /// No description provided for @ctyIR.
+  ///
+  /// In ru, this message translates to:
+  /// **'Иран'**
+  String get ctyIR;
+
+  /// No description provided for @ctyCN.
+  ///
+  /// In ru, this message translates to:
+  /// **'Китай'**
+  String get ctyCN;
+
+  /// No description provided for @ctyRU.
+  ///
+  /// In ru, this message translates to:
+  /// **'Россия'**
+  String get ctyRU;
+
+  /// No description provided for @ctyTJ.
+  ///
+  /// In ru, this message translates to:
+  /// **'Таджикистан'**
+  String get ctyTJ;
+
+  /// No description provided for @ctyAZ.
+  ///
+  /// In ru, this message translates to:
+  /// **'Азербайджан'**
+  String get ctyAZ;
+
+  /// No description provided for @ctyGE.
+  ///
+  /// In ru, this message translates to:
+  /// **'Грузия'**
+  String get ctyGE;
+
+  /// No description provided for @ctyTR.
+  ///
+  /// In ru, this message translates to:
+  /// **'Турция'**
+  String get ctyTR;
+
+  /// No description provided for @ctyAF.
+  ///
+  /// In ru, this message translates to:
+  /// **'Афганистан'**
+  String get ctyAF;
+
+  /// No description provided for @trkWhereNow.
+  ///
+  /// In ru, this message translates to:
+  /// **'{country}, около {city}, {ago}'**
+  String trkWhereNow(String ago, String city, String country);
+
+  /// No description provided for @trkLastPointAgo.
+  ///
+  /// In ru, this message translates to:
+  /// **'Последняя точка: {ago}'**
+  String trkLastPointAgo(String ago);
+
+  /// No description provided for @trkNoSignalSince.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нет связи с {time}, последняя точка: {city}'**
+  String trkNoSignalSince(String city, String time);
+
+  /// No description provided for @trkNoSignalSinceShort.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нет связи с {time}'**
+  String trkNoSignalSinceShort(String time);
+
+  /// No description provided for @trkAtCheckpointSince.
+  ///
+  /// In ru, this message translates to:
+  /// **'На КПП {name} с {time}'**
+  String trkAtCheckpointSince(String name, String time);
+
+  /// No description provided for @trkCrossedInto.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пересёк границу: {country}'**
+  String trkCrossedInto(String country);
+
+  /// No description provided for @trkCheckpoint.
+  ///
+  /// In ru, this message translates to:
+  /// **'КПП {name}'**
+  String trkCheckpoint(String name);
+
+  /// No description provided for @trkHoursAtBorder.
+  ///
+  /// In ru, this message translates to:
+  /// **'на границе {hours}'**
+  String trkHoursAtBorder(String hours);
+
+  /// No description provided for @trkHoursShort.
+  ///
+  /// In ru, this message translates to:
+  /// **'{n} ч'**
+  String trkHoursShort(String n);
+
+  /// No description provided for @trkMinShort.
+  ///
+  /// In ru, this message translates to:
+  /// **'{n} мин'**
+  String trkMinShort(String n);
+
+  /// No description provided for @trkLoadingPoint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Погрузка'**
+  String get trkLoadingPoint;
+
+  /// No description provided for @trkUnloadingPoint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выгрузка'**
+  String get trkUnloadingPoint;
+
+  /// No description provided for @trkPassedAt.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пройден {time}'**
+  String trkPassedAt(String time);
+
+  /// No description provided for @trkWaitingSince.
+  ///
+  /// In ru, this message translates to:
+  /// **'Стоит с {time}'**
+  String trkWaitingSince(String time);
+
+  /// No description provided for @trkNext.
+  ///
+  /// In ru, this message translates to:
+  /// **'Следующий'**
+  String get trkNext;
+
+  /// No description provided for @trkUsually.
+  ///
+  /// In ru, this message translates to:
+  /// **'обычно {hours}'**
+  String trkUsually(String hours);
+
+  /// No description provided for @trkEta.
+  ///
+  /// In ru, this message translates to:
+  /// **'Прибудет примерно {dates}'**
+  String trkEta(String dates);
+
+  /// No description provided for @trkNextBorder.
+  ///
+  /// In ru, this message translates to:
+  /// **'Дальше: граница {dir}, {checkpoint}'**
+  String trkNextBorder(String checkpoint, String dir);
+
+  /// No description provided for @trkNextUnloading.
+  ///
+  /// In ru, this message translates to:
+  /// **'Дальше: выгрузка, {city}'**
+  String trkNextUnloading(String city);
+
+  /// No description provided for @trkRouteNotReady.
+  ///
+  /// In ru, this message translates to:
+  /// **'Маршрут ещё не построен'**
+  String get trkRouteNotReady;
+
+  /// No description provided for @trkNoEvents.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отметок пока нет'**
+  String get trkNoEvents;
+
+  /// No description provided for @trkSearching.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ищем машины…'**
+  String get trkSearching;
+
+  /// No description provided for @trkAtCheckpointNow.
+  ///
+  /// In ru, this message translates to:
+  /// **'На КПП'**
+  String get trkAtCheckpointNow;
+
+  /// No description provided for @navBack.
+  ///
+  /// In ru, this message translates to:
+  /// **'Назад'**
+  String get navBack;
+
+  /// No description provided for @analytics.
+  ///
+  /// In ru, this message translates to:
+  /// **'Аналитика'**
+  String get analytics;
+
+  /// No description provided for @tripCrumb.
+  ///
+  /// In ru, this message translates to:
+  /// **'Рейс {plate}'**
+  String tripCrumb(String plate);
+
+  /// No description provided for @checkpointsDirectory.
+  ///
+  /// In ru, this message translates to:
+  /// **'Справочник КПП'**
+  String get checkpointsDirectory;
+
+  /// No description provided for @orderNeed.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нужно'**
+  String get orderNeed;
+
+  /// No description provided for @orderTakenCount.
+  ///
+  /// In ru, this message translates to:
+  /// **'Взяли'**
+  String get orderTakenCount;
+
+  /// No description provided for @orderMoving.
+  ///
+  /// In ru, this message translates to:
+  /// **'В пути'**
+  String get orderMoving;
+
+  /// No description provided for @onTrucks.
+  ///
+  /// In ru, this message translates to:
+  /// **'на {n} машинах'**
+  String onTrucks(String n);
+
+  /// No description provided for @moreActions.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ещё'**
+  String get moreActions;
+
+  /// No description provided for @searchTripsHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Номер, водитель, заказ, клиент'**
+  String get searchTripsHint;
+
+  /// No description provided for @sortProblemsFirst.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сначала проблемы'**
+  String get sortProblemsFirst;
+
+  /// No description provided for @byCheckpoint.
+  ///
+  /// In ru, this message translates to:
+  /// **'По КПП'**
+  String get byCheckpoint;
+
+  /// No description provided for @onMap.
+  ///
+  /// In ru, this message translates to:
+  /// **'На карте'**
+  String get onMap;
+
+  /// No description provided for @longAtBorder.
+  ///
+  /// In ru, this message translates to:
+  /// **'Долго на границе'**
+  String get longAtBorder;
+
+  /// No description provided for @hoursAtCheckpoint.
+  ///
+  /// In ru, this message translates to:
+  /// **'{h} на КПП'**
+  String hoursAtCheckpoint(String h);
+
+  /// No description provided for @usuallyHours.
+  ///
+  /// In ru, this message translates to:
+  /// **'обычно {h}'**
+  String usuallyHours(String h);
+
+  /// No description provided for @sinceTime.
+  ///
+  /// In ru, this message translates to:
+  /// **'с {time}'**
+  String sinceTime(String time);
+
+  /// No description provided for @nobodyAtBorder.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сейчас на границе никого нет. Машины появятся здесь, когда подъедут к КПП.'**
+  String get nobodyAtBorder;
+
+  /// No description provided for @noTripsMatch.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ничего не нашлось. Сбросьте фильтры или измените поиск.'**
+  String get noTripsMatch;
+
+  /// No description provided for @clearFilters.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сбросить фильтры'**
+  String get clearFilters;
+
+  /// No description provided for @dashAtBorder.
+  ///
+  /// In ru, this message translates to:
+  /// **'На границе сейчас'**
+  String get dashAtBorder;
+
+  /// No description provided for @dashAtBorderLongest.
+  ///
+  /// In ru, this message translates to:
+  /// **'дольше всех {h} на {checkpoint}'**
+  String dashAtBorderLongest(String checkpoint, String h);
+
+  /// No description provided for @routeAuto.
+  ///
+  /// In ru, this message translates to:
+  /// **'Автоматически по странам маршрута'**
+  String get routeAuto;
+
+  /// No description provided for @routeEdit.
+  ///
+  /// In ru, this message translates to:
+  /// **'Изменить маршрут'**
+  String get routeEdit;
+
+  /// No description provided for @routePickHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отметьте КПП в порядке проезда. Ничего не отмечено — подберём автоматически.'**
+  String get routePickHint;
+
+  /// No description provided for @routeResetAuto.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сбросить на авто'**
+  String get routeResetAuto;
+
+  /// No description provided for @bordersTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Границы'**
+  String get bordersTitle;
+
+  /// No description provided for @colCheckpoint.
+  ///
+  /// In ru, this message translates to:
+  /// **'КПП'**
+  String get colCheckpoint;
+
+  /// No description provided for @colDirection.
+  ///
+  /// In ru, this message translates to:
+  /// **'Откуда → куда'**
+  String get colDirection;
+
+  /// No description provided for @borderArrived.
+  ///
+  /// In ru, this message translates to:
+  /// **'Прибыл'**
+  String get borderArrived;
+
+  /// No description provided for @borderLeft.
+  ///
+  /// In ru, this message translates to:
+  /// **'Убыл'**
+  String get borderLeft;
+
+  /// No description provided for @hoursOnBorder.
+  ///
+  /// In ru, this message translates to:
+  /// **'Часов на границе'**
+  String get hoursOnBorder;
+
+  /// No description provided for @exportBorders.
+  ///
+  /// In ru, this message translates to:
+  /// **'Границы в Excel'**
+  String get exportBorders;
+
+  /// No description provided for @noBordersYet.
+  ///
+  /// In ru, this message translates to:
+  /// **'Границ пока нет'**
+  String get noBordersYet;
+
+  /// No description provided for @weeksN.
+  ///
+  /// In ru, this message translates to:
+  /// **'{n} нед.'**
+  String weeksN(String n);
+
+  /// No description provided for @weekCol.
+  ///
+  /// In ru, this message translates to:
+  /// **'Неделя'**
+  String get weekCol;
+
+  /// No description provided for @crossingsCol.
+  ///
+  /// In ru, this message translates to:
+  /// **'Переходов'**
+  String get crossingsCol;
+
+  /// No description provided for @avgHoursCol.
+  ///
+  /// In ru, this message translates to:
+  /// **'Среднее, ч'**
+  String get avgHoursCol;
+
+  /// No description provided for @maxHoursCol.
+  ///
+  /// In ru, this message translates to:
+  /// **'Максимум, ч'**
+  String get maxHoursCol;
+
+  /// No description provided for @tripsCol.
+  ///
+  /// In ru, this message translates to:
+  /// **'Рейсов'**
+  String get tripsCol;
+
+  /// No description provided for @avgTransitCol.
+  ///
+  /// In ru, this message translates to:
+  /// **'В пути, дн.'**
+  String get avgTransitCol;
+
+  /// No description provided for @avgBorderCol.
+  ///
+  /// In ru, this message translates to:
+  /// **'На границах, ч'**
+  String get avgBorderCol;
+
+  /// No description provided for @analyticsByRoute.
+  ///
+  /// In ru, this message translates to:
+  /// **'По маршрутам'**
+  String get analyticsByRoute;
+
+  /// No description provided for @analyticsEmpty.
+  ///
+  /// In ru, this message translates to:
+  /// **'Данных пока мало: нужно около месяца рейсов.'**
+  String get analyticsEmpty;
+
+  /// No description provided for @addCheckpoint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Добавить КПП'**
+  String get addCheckpoint;
+
+  /// No description provided for @countryA.
+  ///
+  /// In ru, this message translates to:
+  /// **'Страна A'**
+  String get countryA;
+
+  /// No description provided for @countryB.
+  ///
+  /// In ru, this message translates to:
+  /// **'Страна B'**
+  String get countryB;
+
+  /// No description provided for @radiusKm.
+  ///
+  /// In ru, this message translates to:
+  /// **'Радиус, км'**
+  String get radiusKm;
+
+  /// No description provided for @checkpointActive.
+  ///
+  /// In ru, this message translates to:
+  /// **'Активен'**
+  String get checkpointActive;
+
+  /// No description provided for @checkpointInactive.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выключен'**
+  String get checkpointInactive;
+
+  /// No description provided for @noCheckpoints.
+  ///
+  /// In ru, this message translates to:
+  /// **'КПП ещё нет. Добавьте первый — от него зависят схема маршрута и автоотметка границ.'**
+  String get noCheckpoints;
+
+  /// No description provided for @settingBorderAutodetect.
+  ///
+  /// In ru, this message translates to:
+  /// **'Автоотметка границ по GPS'**
+  String get settingBorderAutodetect;
+
+  /// No description provided for @settingBorderAutodetectHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Машина в радиусе КПП — отмечаем прибытие, отъехала — переход границы'**
+  String get settingBorderAutodetectHint;
+
+  /// No description provided for @settingEtaEnabled.
+  ///
+  /// In ru, this message translates to:
+  /// **'Примерный срок прибытия'**
+  String get settingEtaEnabled;
+
+  /// No description provided for @settingEtaEnabledHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вне ТЗ: включает заказчик. Видят клиент и диспетчер'**
+  String get settingEtaEnabledHint;
+
+  /// No description provided for @settingEtaKmh.
+  ///
+  /// In ru, this message translates to:
+  /// **'Средняя скорость для срока, км/ч'**
+  String get settingEtaKmh;
+
+  /// No description provided for @settingEtaBorderHours.
+  ///
+  /// In ru, this message translates to:
+  /// **'Часов на границе по умолчанию'**
+  String get settingEtaBorderHours;
+
+  /// No description provided for @settingStaleMinutes.
+  ///
+  /// In ru, this message translates to:
+  /// **'«Нет связи» через, мин'**
+  String get settingStaleMinutes;
+
+  /// No description provided for @trackingSettings.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отслеживание и границы'**
+  String get trackingSettings;
+
+  /// No description provided for @mediaTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Фото и видео'**
+  String get mediaTitle;
+
+  /// No description provided for @trkShareLink.
+  ///
+  /// In ru, this message translates to:
+  /// **'Поделиться ссылкой'**
+  String get trkShareLink;
+
+  /// No description provided for @trkRevokeLink.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отозвать ссылку'**
+  String get trkRevokeLink;
+
+  /// No description provided for @trkShareTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ссылка для отслеживания'**
+  String get trkShareTitle;
+
+  /// No description provided for @trkShareText.
+  ///
+  /// In ru, this message translates to:
+  /// **'По ссылке без входа видно маршрут, машины и границы заказа. Цены, телефоны и документы не показываются.'**
+  String get trkShareText;
+
+  /// No description provided for @trkLinkCopied.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ссылка скопирована'**
+  String get trkLinkCopied;
+
+  /// No description provided for @trkLinkRevoked.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ссылка отозвана, она больше не откроется'**
+  String get trkLinkRevoked;
+
+  /// No description provided for @trkRevokeConfirm.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отозвать ссылку? По ней больше нельзя будет открыть заказ.'**
+  String get trkRevokeConfirm;
+
+  /// No description provided for @trkDeliveredOf.
+  ///
+  /// In ru, this message translates to:
+  /// **'Доставлено {n} из {total}'**
+  String trkDeliveredOf(String n, String total);
+
+  /// No description provided for @trkMovingN.
+  ///
+  /// In ru, this message translates to:
+  /// **'В пути: {n}'**
+  String trkMovingN(String n);
+
+  /// No description provided for @trkPublicTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отслеживание заказа №{number}'**
+  String trkPublicTitle(String number);
+
+  /// No description provided for @trkPublicHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Страница обновляется сама каждые несколько минут'**
+  String get trkPublicHint;
+
+  /// No description provided for @errLinkInvalid.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ссылка не найдена или отозвана. Попросите отправителя прислать новую.'**
+  String get errLinkInvalid;
+
+  /// No description provided for @errLinkExpired.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ссылка больше не действует: заказ завершён.'**
+  String get errLinkExpired;
+
+  /// No description provided for @trkSelectOrder.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выберите заказ слева, чтобы увидеть карту и машины'**
+  String get trkSelectOrder;
+
+  /// No description provided for @trkNoOrdersClient.
+  ///
+  /// In ru, this message translates to:
+  /// **'Заказов пока нет. Когда диспетчер оформит ваш заказ, он появится здесь.'**
+  String get trkNoOrdersClient;
+
+  /// No description provided for @trkNoTrucksYet.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ищем машины — как только водитель возьмёт заказ, он появится здесь'**
+  String get trkNoTrucksYet;
+
+  /// No description provided for @trkNoMediaYet.
+  ///
+  /// In ru, this message translates to:
+  /// **'Видео и фото накладной появятся после погрузки'**
+  String get trkNoMediaYet;
+
+  /// No description provided for @trkLastBorder.
+  ///
+  /// In ru, this message translates to:
+  /// **'Последняя граница'**
+  String get trkLastBorder;
+
+  /// No description provided for @trkAtCheckpointQ.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вы на КПП {name}?'**
+  String trkAtCheckpointQ(String name);
+
+  /// No description provided for @trkMarkPassed.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отметить прохождение'**
+  String get trkMarkPassed;
+
+  /// No description provided for @trkOtherBorder.
+  ///
+  /// In ru, this message translates to:
+  /// **'Другая граница'**
+  String get trkOtherBorder;
+
+  /// No description provided for @trkRouteCheckpoints.
+  ///
+  /// In ru, this message translates to:
+  /// **'КПП по маршруту'**
+  String get trkRouteCheckpoints;
+
+  /// No description provided for @trkBorderMarked.
+  ///
+  /// In ru, this message translates to:
+  /// **'Граница отмечена: {name}'**
+  String trkBorderMarked(String name);
+
+  /// No description provided for @trkBorderSheetTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Какую границу прошли?'**
+  String get trkBorderSheetTitle;
+
+  /// No description provided for @trkCondDeposit.
+  ///
+  /// In ru, this message translates to:
+  /// **'Залог {amount} — переведите по реквизитам после принятия'**
+  String trkCondDeposit(String amount);
+
+  /// No description provided for @trkCondTime.
+  ///
+  /// In ru, this message translates to:
+  /// **'{minutes} мин на перевод и загрузку чека'**
+  String trkCondTime(String minutes);
+
+  /// No description provided for @trkCondForfeit.
+  ///
+  /// In ru, this message translates to:
+  /// **'Откажетесь после проверки чека — залог не вернётся'**
+  String get trkCondForfeit;
+
+  /// No description provided for @trkHoldToAccept.
+  ///
+  /// In ru, this message translates to:
+  /// **'Удерживайте — принять заказ'**
+  String get trkHoldToAccept;
+
+  /// No description provided for @trkHoldHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Удерживайте кнопку секунду'**
+  String get trkHoldHint;
+
+  /// No description provided for @trkDisplay.
+  ///
+  /// In ru, this message translates to:
+  /// **'Экран'**
+  String get trkDisplay;
+
+  /// No description provided for @trkBigFont.
+  ///
+  /// In ru, this message translates to:
+  /// **'Крупный шрифт'**
+  String get trkBigFont;
+
+  /// No description provided for @trkHighContrast.
+  ///
+  /// In ru, this message translates to:
+  /// **'Высокий контраст'**
+  String get trkHighContrast;
+
+  /// No description provided for @trkBigFontHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Текст и кнопки крупнее — удобно в кабине'**
+  String get trkBigFontHint;
+
+  /// No description provided for @trkHighContrastHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ярче второстепенный текст — лучше видно на солнце'**
+  String get trkHighContrastHint;
+
+  /// No description provided for @trkImportant.
+  ///
+  /// In ru, this message translates to:
+  /// **'Важное'**
+  String get trkImportant;
+
+  /// No description provided for @trkGeneral.
+  ///
+  /// In ru, this message translates to:
+  /// **'Общие'**
+  String get trkGeneral;
+
+  /// No description provided for @trkNoNotifications.
+  ///
+  /// In ru, this message translates to:
+  /// **'Уведомлений пока нет. Здесь появятся новости о ваших заказах и рейсах.'**
+  String get trkNoNotifications;
+
+  /// No description provided for @trkNoTripsDriver.
+  ///
+  /// In ru, this message translates to:
+  /// **'Рейсов пока нет. Возьмите заказ во вкладке «Заказы».'**
+  String get trkNoTripsDriver;
+
+  /// No description provided for @trkNoCarsYet.
+  ///
+  /// In ru, this message translates to:
+  /// **'Список авто появится, когда диспетчер распределит машины'**
+  String get trkNoCarsYet;
+
+  /// No description provided for @trkWhereNowTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Где сейчас'**
+  String get trkWhereNowTitle;
+
+  /// No description provided for @trkOpenOrder.
+  ///
+  /// In ru, this message translates to:
+  /// **'Открыть заказ'**
+  String get trkOpenOrder;
+
+  /// No description provided for @trkShowMore.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ещё {n}'**
+  String trkShowMore(String n);
 }
 
 class _LDelegate extends LocalizationsDelegate<L> {

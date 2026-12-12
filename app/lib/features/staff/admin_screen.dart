@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/cargo.dart';
@@ -58,6 +59,11 @@ class _SettingsTabState extends ConsumerState<_SettingsTab> {
   bool _prices = true;
   bool _firstCome = true;
   bool _loadingLock = false;
+  bool _borderAuto = true;
+  bool _eta = false;
+
+  /// Tracking settings (T-2, T-5, K-5) with their defaults when the row is missing.
+  static const _tracking = {'eta_avg_kmh': 45, 'eta_border_default_hours': 6, 'stale_after_minutes': 120};
 
   static const _numeric = ['deposit_default', 'free_cancel_hours', 'hold_minutes', 'reserve_offer_hours', 'video_retention_months',
     'waybill_photos_max'];
@@ -86,6 +92,11 @@ class _SettingsTabState extends ConsumerState<_SettingsTab> {
           _prices = s['prices_enabled'] != false;
           _firstCome = isFirstCome(s);
           _loadingLock = s['loading_time_lock'] == true;
+          _borderAuto = s['border_autodetect'] != false;
+          _eta = s['eta_enabled'] == true;
+          for (final e in _tracking.entries) {
+            c(e.key).text = '${s[e.key] ?? e.value}';
+          }
           final pay = (s['payment_details'] as Map?) ?? const {};
           for (final lang in ['ru', 'kk', 'en', 'fa']) {
             c('pay_$lang').text = '${pay[lang] ?? ''}';
@@ -130,6 +141,45 @@ class _SettingsTabState extends ConsumerState<_SettingsTab> {
               TextField(controller: c(k), keyboardType: TextInputType.number, decoration: InputDecoration(labelText: labels[k])),
               const SizedBox(height: 12),
             ],
+            const SizedBox(height: 8),
+            Text(l.trackingSettings, style: Theme.of(context).textTheme.titleMedium),
+            const SizedBox(height: 8),
+            Card(
+              child: Column(children: [
+                SwitchListTile(
+                  secondary: const Icon(Icons.flag_outlined),
+                  title: Text(l.settingBorderAutodetect),
+                  subtitle: Text(l.settingBorderAutodetectHint),
+                  value: _borderAuto,
+                  onChanged: (v) => setState(() => _borderAuto = v),
+                ),
+                const Divider(height: 1),
+                // ❓ outside the TZ (section 12): off by default, the customer decides.
+                SwitchListTile(
+                  secondary: const Icon(Icons.schedule_send_outlined),
+                  title: Text(l.settingEtaEnabled),
+                  subtitle: Text(l.settingEtaEnabledHint),
+                  value: _eta,
+                  onChanged: (v) => setState(() => _eta = v),
+                ),
+                const Divider(height: 1),
+                ListTile(
+                  leading: const Icon(Icons.share_location_outlined),
+                  title: Text(l.checkpointsDirectory),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => context.go('/staff/admin/checkpoints'),
+                ),
+              ]),
+            ),
+            const SizedBox(height: 12),
+            for (final (k, label) in [
+              ('stale_after_minutes', l.settingStaleMinutes),
+              if (_eta) ('eta_avg_kmh', l.settingEtaKmh),
+              if (_eta) ('eta_border_default_hours', l.settingEtaBorderHours),
+            ]) ...[
+              TextField(controller: c(k), keyboardType: TextInputType.number, decoration: InputDecoration(labelText: label)),
+              const SizedBox(height: 12),
+            ],
             TextField(
               controller: c('dispatcher_phone'),
               keyboardType: TextInputType.phone,
@@ -155,6 +205,10 @@ class _SettingsTabState extends ConsumerState<_SettingsTab> {
                       {'key': 'prices_enabled', 'value': _prices},
                       {'key': 'order_mode', 'value': _firstCome ? 'first_come' : 'queue'},
                       {'key': 'loading_time_lock', 'value': _loadingLock},
+                      {'key': 'border_autodetect', 'value': _borderAuto},
+                      {'key': 'eta_enabled', 'value': _eta},
+                      for (final k in _tracking.keys)
+                        if (num.tryParse(c(k).text.trim()) case final v? when v > 0) {'key': k, 'value': v},
                       for (final k in _numeric)
                         if (num.tryParse(c(k).text.trim()) != null) {'key': k, 'value': num.parse(c(k).text.trim())},
                       {'key': 'dispatcher_phone', 'value': c('dispatcher_phone').text.replaceAll(RegExp(r'\D'), '')},

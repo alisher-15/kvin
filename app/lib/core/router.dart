@@ -10,12 +10,16 @@ import '../features/client/client_trip_screen.dart';
 import '../features/common/simple_screens.dart';
 import '../features/common/notifications_screen.dart';
 import '../features/driver/booking_screen.dart';
+import '../features/driver/display_prefs.dart';
 import '../features/driver/driver_home.dart';
 import '../features/driver/onboarding_screen.dart';
 import '../features/driver/order_screen.dart';
 import '../features/driver/trip_screen.dart';
+import '../features/public/tracking_page.dart';
 import '../features/staff/admin_screen.dart';
+import '../features/staff/analytics_screen.dart';
 import '../features/staff/audit_screen.dart';
+import '../features/staff/checkpoints_screen.dart';
 import '../features/staff/clients_screen.dart';
 import '../features/staff/dashboard_screen.dart';
 import '../features/staff/deletions_screen.dart';
@@ -50,6 +54,8 @@ final routerProvider = Provider<GoRouter>((ref) {
     errorBuilder: (_, _) => const NotFoundScreen(),
     redirect: (context, state) {
       final loc = state.matchedLocation;
+      // T-6: the public tracking page opens for anyone, signed in or not.
+      if (loc.startsWith('/t/')) return null;
       final session = sb.auth.currentSession;
       if (session == null) return loc.startsWith('/login') ? null : '/login';
 
@@ -77,15 +83,22 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/login/code', builder: (_, s) => CodeLoginScreen(initialEmail: s.extra as String?)),
       GoRoute(path: '/blocked', builder: (_, _) => const BlockedScreen()),
       GoRoute(path: '/notifications', builder: (_, _) => const NotificationsScreen()),
+      GoRoute(path: '/t/:token', builder: (_, s) => PublicTrackingScreen(token: s.pathParameters['token']!)),
       // ------------------------------------------------------------ driver
       GoRoute(
         path: '/driver',
-        builder: (_, _) => const DriverHome(),
+        builder: (_, _) => const DriverDisplay(child: DriverHome()),
         routes: [
-          GoRoute(path: 'onboarding', builder: (_, _) => const DriverOnboardingScreen()),
-          GoRoute(path: 'order/:id', builder: (_, s) => DriverOrderScreen(orderId: s.pathParameters['id']!)),
-          GoRoute(path: 'booking/:id', builder: (_, s) => DriverBookingScreen(bookingId: s.pathParameters['id']!)),
-          GoRoute(path: 'trip/:id', builder: (_, s) => DriverTripScreen(tripId: s.pathParameters['id']!)),
+          GoRoute(path: 'onboarding', builder: (_, _) => const DriverDisplay(child: DriverOnboardingScreen())),
+          GoRoute(
+              path: 'order/:id',
+              builder: (_, s) => DriverDisplay(child: DriverOrderScreen(orderId: s.pathParameters['id']!))),
+          GoRoute(
+              path: 'booking/:id',
+              builder: (_, s) => DriverDisplay(child: DriverBookingScreen(bookingId: s.pathParameters['id']!))),
+          GoRoute(
+              path: 'trip/:id',
+              builder: (_, s) => DriverDisplay(child: DriverTripScreen(tripId: s.pathParameters['id']!))),
         ],
       ),
       // ------------------------------------------------------------ client
@@ -112,10 +125,14 @@ final routerProvider = Provider<GoRouter>((ref) {
           GoRoute(path: '/staff/drivers', builder: (_, _) => const StaffDriversScreen()),
           GoRoute(path: '/staff/drivers/:id', builder: (_, s) => StaffDriverScreen(driverId: s.pathParameters['id']!)),
           GoRoute(path: '/staff/clients', builder: (_, _) => const StaffClientsScreen()),
-          GoRoute(path: '/staff/monitoring', builder: (_, _) => const StaffMonitoringScreen()),
+          GoRoute(
+              path: '/staff/monitoring',
+              builder: (_, s) => StaffMonitoringScreen(byCheckpoint: s.uri.queryParameters['view'] == 'borders')),
           GoRoute(path: '/staff/disputes', builder: (_, _) => const StaffDisputesScreen()),
           GoRoute(path: '/staff/finance', builder: (_, _) => const StaffFinanceScreen()),
           GoRoute(path: '/staff/admin', builder: (_, _) => const StaffAdminScreen()),
+          GoRoute(path: '/staff/admin/checkpoints', builder: (_, _) => const StaffCheckpointsScreen()),
+          GoRoute(path: '/staff/analytics', builder: (_, _) => const StaffAnalyticsScreen()),
           GoRoute(path: '/staff/audit', builder: (_, _) => const StaffAuditScreen()),
           GoRoute(path: '/staff/deletions', builder: (_, _) => const StaffDeletionsScreen()),
         ],

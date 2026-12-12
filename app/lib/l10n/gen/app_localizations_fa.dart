@@ -746,7 +746,7 @@ class LFa extends L {
   String get dashActiveTrips => 'سفرهای فعال';
 
   @override
-  String get dashStale => 'بیش از ۲ ساعت بدون داده';
+  String get dashStale => 'بدون اتصال با کامیون';
 
   @override
   String get dashOpenOrders => 'سفارش‌های باز';
@@ -1654,4 +1654,519 @@ class LFa extends L {
   @override
   String get cancelRefundGranted =>
       'ودیعه بازگردانده می‌شود: اپراتور انصراف بدون ضرر را مجاز کرده است.';
+
+  @override
+  String get stgSearching => 'در جستجوی کامیون';
+
+  @override
+  String get stgFound => 'کامیون‌ها پیدا شدند';
+
+  @override
+  String get stgToLoading => 'در راه بارگیری';
+
+  @override
+  String get stgInTransit => 'در مسیر';
+
+  @override
+  String get stgAtBorder => 'در مرز';
+
+  @override
+  String get stgUnloading => 'در حال تخلیه';
+
+  @override
+  String get stgDelivered => 'تحویل شد';
+
+  @override
+  String get stgCancelled => 'لغو شد';
+
+  @override
+  String get ctyKZ => 'قزاقستان';
+
+  @override
+  String get ctyUZ => 'ازبکستان';
+
+  @override
+  String get ctyKG => 'قرقیزستان';
+
+  @override
+  String get ctyTM => 'ترکمنستان';
+
+  @override
+  String get ctyIR => 'ایران';
+
+  @override
+  String get ctyCN => 'چین';
+
+  @override
+  String get ctyRU => 'روسیه';
+
+  @override
+  String get ctyTJ => 'تاجیکستان';
+
+  @override
+  String get ctyAZ => 'آذربایجان';
+
+  @override
+  String get ctyGE => 'گرجستان';
+
+  @override
+  String get ctyTR => 'ترکیه';
+
+  @override
+  String get ctyAF => 'افغانستان';
+
+  @override
+  String trkWhereNow(String ago, String city, String country) {
+    return '$country، نزدیک $city، $ago';
+  }
+
+  @override
+  String trkLastPointAgo(String ago) {
+    return 'آخرین نقطه: $ago';
+  }
+
+  @override
+  String trkNoSignalSince(String city, String time) {
+    return 'از $time ارتباطی نیست، آخرین نقطه: $city';
+  }
+
+  @override
+  String trkNoSignalSinceShort(String time) {
+    return 'از $time ارتباطی نیست';
+  }
+
+  @override
+  String trkAtCheckpointSince(String name, String time) {
+    return 'در گذرگاه $name از $time';
+  }
+
+  @override
+  String trkCrossedInto(String country) {
+    return 'ورود به $country';
+  }
+
+  @override
+  String trkCheckpoint(String name) {
+    return 'گذرگاه $name';
+  }
+
+  @override
+  String trkHoursAtBorder(String hours) {
+    return '$hours در مرز';
+  }
+
+  @override
+  String trkHoursShort(String n) {
+    return '$n ساعت';
+  }
+
+  @override
+  String trkMinShort(String n) {
+    return '$n دقیقه';
+  }
+
+  @override
+  String get trkLoadingPoint => 'بارگیری';
+
+  @override
+  String get trkUnloadingPoint => 'تخلیه';
+
+  @override
+  String trkPassedAt(String time) {
+    return 'عبور $time';
+  }
+
+  @override
+  String trkWaitingSince(String time) {
+    return 'در انتظار از $time';
+  }
+
+  @override
+  String get trkNext => 'بعدی';
+
+  @override
+  String trkUsually(String hours) {
+    return 'معمولاً $hours';
+  }
+
+  @override
+  String trkEta(String dates) {
+    return 'رسیدن حدوداً $dates';
+  }
+
+  @override
+  String trkNextBorder(String checkpoint, String dir) {
+    return 'بعدی: مرز $dir، $checkpoint';
+  }
+
+  @override
+  String trkNextUnloading(String city) {
+    return 'بعدی: تخلیه، $city';
+  }
+
+  @override
+  String get trkRouteNotReady => 'مسیر هنوز آماده نیست';
+
+  @override
+  String get trkNoEvents => 'هنوز علامتی ثبت نشده';
+
+  @override
+  String get trkSearching => 'در جستجوی کامیون…';
+
+  @override
+  String get trkAtCheckpointNow => 'در گذرگاه';
+
+  @override
+  String get navBack => 'بازگشت';
+
+  @override
+  String get analytics => 'تحلیل';
+
+  @override
+  String tripCrumb(String plate) {
+    return 'سفر $plate';
+  }
+
+  @override
+  String get checkpointsDirectory => 'فهرست گذرگاه‌های مرزی';
+
+  @override
+  String get orderNeed => 'لازم';
+
+  @override
+  String get orderTakenCount => 'گرفته شده';
+
+  @override
+  String get orderMoving => 'در راه';
+
+  @override
+  String onTrucks(String n) {
+    return 'روی $n کامیون';
+  }
+
+  @override
+  String get moreActions => 'بیشتر';
+
+  @override
+  String get searchTripsHint => 'پلاک، راننده، سفارش، مشتری';
+
+  @override
+  String get sortProblemsFirst => 'اول مشکلات';
+
+  @override
+  String get byCheckpoint => 'بر اساس گذرگاه';
+
+  @override
+  String get onMap => 'روی نقشه';
+
+  @override
+  String get longAtBorder => 'مدت طولانی در مرز';
+
+  @override
+  String hoursAtCheckpoint(String h) {
+    return '$h در گذرگاه';
+  }
+
+  @override
+  String usuallyHours(String h) {
+    return 'معمولاً $h';
+  }
+
+  @override
+  String sinceTime(String time) {
+    return 'از $time';
+  }
+
+  @override
+  String get nobodyAtBorder =>
+      'اکنون کسی در مرز نیست. کامیون‌ها هنگام رسیدن به گذرگاه اینجا نمایش داده می‌شوند.';
+
+  @override
+  String get noTripsMatch =>
+      'چیزی پیدا نشد. فیلترها را پاک کنید یا جستجو را تغییر دهید.';
+
+  @override
+  String get clearFilters => 'پاک کردن فیلترها';
+
+  @override
+  String get dashAtBorder => 'اکنون در مرز';
+
+  @override
+  String dashAtBorderLongest(String checkpoint, String h) {
+    return 'طولانی‌ترین $h در $checkpoint';
+  }
+
+  @override
+  String get routeAuto => 'خودکار بر اساس کشورهای مسیر';
+
+  @override
+  String get routeEdit => 'ویرایش مسیر';
+
+  @override
+  String get routePickHint =>
+      'گذرگاه‌ها را به ترتیب عبور علامت بزنید. اگر چیزی علامت نخورد، خودکار انتخاب می‌کنیم.';
+
+  @override
+  String get routeResetAuto => 'بازگشت به خودکار';
+
+  @override
+  String get bordersTitle => 'مرزها';
+
+  @override
+  String get colCheckpoint => 'گذرگاه';
+
+  @override
+  String get colDirection => 'از ← به';
+
+  @override
+  String get borderArrived => 'رسید';
+
+  @override
+  String get borderLeft => 'خارج شد';
+
+  @override
+  String get hoursOnBorder => 'ساعت در مرز';
+
+  @override
+  String get exportBorders => 'مرزها به اکسل';
+
+  @override
+  String get noBordersYet => 'هنوز مرزی نیست';
+
+  @override
+  String weeksN(String n) {
+    return '$n هفته';
+  }
+
+  @override
+  String get weekCol => 'هفته';
+
+  @override
+  String get crossingsCol => 'عبورها';
+
+  @override
+  String get avgHoursCol => 'میانگین، ساعت';
+
+  @override
+  String get maxHoursCol => 'بیشینه، ساعت';
+
+  @override
+  String get tripsCol => 'سفرها';
+
+  @override
+  String get avgTransitCol => 'در راه، روز';
+
+  @override
+  String get avgBorderCol => 'در مرزها، ساعت';
+
+  @override
+  String get analyticsByRoute => 'بر اساس مسیر';
+
+  @override
+  String get analyticsEmpty => 'هنوز داده کافی نیست: حدود یک ماه سفر لازم است.';
+
+  @override
+  String get addCheckpoint => 'افزودن گذرگاه';
+
+  @override
+  String get countryA => 'کشور الف';
+
+  @override
+  String get countryB => 'کشور ب';
+
+  @override
+  String get radiusKm => 'شعاع، کیلومتر';
+
+  @override
+  String get checkpointActive => 'فعال';
+
+  @override
+  String get checkpointInactive => 'غیرفعال';
+
+  @override
+  String get noCheckpoints =>
+      'هنوز گذرگاهی نیست. اولین را اضافه کنید: طرح مسیر و ثبت خودکار مرز به آن وابسته است.';
+
+  @override
+  String get settingBorderAutodetect => 'ثبت خودکار مرز با GPS';
+
+  @override
+  String get settingBorderAutodetectHint =>
+      'کامیون در شعاع گذرگاه: رسیدن ثبت می‌شود؛ هنگام خروج: عبور از مرز';
+
+  @override
+  String get settingEtaEnabled => 'زمان تقریبی رسیدن';
+
+  @override
+  String get settingEtaEnabledHint =>
+      'خارج از مشخصات: تصمیم با کارفرماست. مشتری و توزیع‌کننده می‌بینند';
+
+  @override
+  String get settingEtaKmh => 'سرعت میانگین برای برآورد، کیلومتر بر ساعت';
+
+  @override
+  String get settingEtaBorderHours => 'ساعت پیش‌فرض در مرز';
+
+  @override
+  String get settingStaleMinutes => '«بدون اتصال» پس از، دقیقه';
+
+  @override
+  String get trackingSettings => 'ردیابی و مرزها';
+
+  @override
+  String get mediaTitle => 'عکس و ویدئو';
+
+  @override
+  String get trkShareLink => 'اشتراک‌گذاری پیوند';
+
+  @override
+  String get trkRevokeLink => 'لغو پیوند';
+
+  @override
+  String get trkShareTitle => 'پیوند پیگیری';
+
+  @override
+  String get trkShareText =>
+      'هر کسی با این پیوند بدون ورود، مسیر، کامیون‌ها و مرزهای سفارش را می‌بیند. قیمت‌ها، تلفن‌ها و اسناد نمایش داده نمی‌شوند.';
+
+  @override
+  String get trkLinkCopied => 'پیوند کپی شد';
+
+  @override
+  String get trkLinkRevoked => 'پیوند لغو شد و دیگر باز نمی‌شود';
+
+  @override
+  String get trkRevokeConfirm =>
+      'پیوند لغو شود؟ دیگر نمی‌توان با آن سفارش را باز کرد.';
+
+  @override
+  String trkDeliveredOf(String n, String total) {
+    return '$n از $total تحویل شد';
+  }
+
+  @override
+  String trkMovingN(String n) {
+    return 'در راه: $n';
+  }
+
+  @override
+  String trkPublicTitle(String number) {
+    return 'پیگیری سفارش $number';
+  }
+
+  @override
+  String get trkPublicHint => 'صفحه هر چند دقیقه خودکار به‌روز می‌شود';
+
+  @override
+  String get errLinkInvalid =>
+      'پیوند پیدا نشد یا لغو شده است. از فرستنده پیوند جدید بخواهید.';
+
+  @override
+  String get errLinkExpired =>
+      'این پیوند دیگر معتبر نیست: سفارش به پایان رسیده است.';
+
+  @override
+  String get trkSelectOrder =>
+      'برای دیدن نقشه و کامیون‌ها یک سفارش را انتخاب کنید';
+
+  @override
+  String get trkNoOrdersClient =>
+      'هنوز سفارشی نیست. وقتی توزیع‌کننده سفارش شما را ثبت کند، اینجا نمایش داده می‌شود.';
+
+  @override
+  String get trkNoTrucksYet =>
+      'در جستجوی کامیون — به محض اینکه راننده سفارش را بپذیرد اینجا نمایش داده می‌شود';
+
+  @override
+  String get trkNoMediaYet =>
+      'ویدئو و عکس بارنامه پس از بارگیری نمایش داده می‌شوند';
+
+  @override
+  String get trkLastBorder => 'آخرین مرز';
+
+  @override
+  String trkAtCheckpointQ(String name) {
+    return 'آیا در گذرگاه $name هستید؟';
+  }
+
+  @override
+  String get trkMarkPassed => 'ثبت عبور';
+
+  @override
+  String get trkOtherBorder => 'مرز دیگر';
+
+  @override
+  String get trkRouteCheckpoints => 'گذرگاه‌های مسیر';
+
+  @override
+  String trkBorderMarked(String name) {
+    return 'مرز ثبت شد: $name';
+  }
+
+  @override
+  String get trkBorderSheetTitle => 'از کدام مرز عبور کردید؟';
+
+  @override
+  String trkCondDeposit(String amount) {
+    return 'ودیعه $amount — پس از پذیرش واریز کنید';
+  }
+
+  @override
+  String trkCondTime(String minutes) {
+    return '$minutes دقیقه برای واریز و بارگذاری رسید';
+  }
+
+  @override
+  String get trkCondForfeit =>
+      'اگر پس از بررسی رسید انصراف دهید، ودیعه بازگردانده نمی‌شود';
+
+  @override
+  String get trkHoldToAccept => 'برای پذیرش نگه دارید';
+
+  @override
+  String get trkHoldHint => 'دکمه را یک ثانیه نگه دارید';
+
+  @override
+  String get trkDisplay => 'نمایش';
+
+  @override
+  String get trkBigFont => 'متن بزرگ';
+
+  @override
+  String get trkHighContrast => 'کنتراست بالا';
+
+  @override
+  String get trkBigFontHint => 'متن و دکمه‌های بزرگ‌تر — راحت‌تر در کابین';
+
+  @override
+  String get trkHighContrastHint => 'متن‌های فرعی روشن‌تر — خواناتر زیر آفتاب';
+
+  @override
+  String get trkImportant => 'مهم';
+
+  @override
+  String get trkGeneral => 'عمومی';
+
+  @override
+  String get trkNoNotifications =>
+      'هنوز اعلانی نیست. اخبار سفارش‌ها و سفرهای شما اینجا نمایش داده می‌شود.';
+
+  @override
+  String get trkNoTripsDriver =>
+      'هنوز سفری نیست. از زبانه «سفارش‌ها» سفارش بگیرید.';
+
+  @override
+  String get trkNoCarsYet =>
+      'فهرست خودروها پس از تخصیص توسط توزیع‌کننده نمایش داده می‌شود';
+
+  @override
+  String get trkWhereNowTitle => 'اکنون کجاست';
+
+  @override
+  String get trkOpenOrder => 'باز کردن سفارش';
+
+  @override
+  String trkShowMore(String n) {
+    return '$n مورد دیگر';
+  }
 }

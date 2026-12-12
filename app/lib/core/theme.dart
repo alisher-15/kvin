@@ -60,6 +60,47 @@ abstract final class Kvin {
   static const tabular = [FontFeature.tabularFigures()];
 }
 
+/// G-6: brighter secondary and muted text for drivers in the sun. Off by default; the driver
+/// turns it on in the profile and [HighContrast] carries it down the driver's screens.
+class HighContrast extends InheritedWidget {
+  const HighContrast({super.key, required this.enabled, required super.child});
+  final bool enabled;
+
+  static const secondary = Color(0xFFDAD7CF); // 12:1 on surface
+  static const muted = Color(0xFFC2BEB5); // 9:1
+
+  static bool of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<HighContrast>()?.enabled ?? false;
+
+  @override
+  bool updateShouldNotify(HighContrast old) => old.enabled != enabled;
+}
+
+/// Secondary text colour, brighter under [HighContrast].
+Color secondaryText(BuildContext context) => HighContrast.of(context) ? HighContrast.secondary : Kvin.textSecondary;
+
+/// Muted (metadata) text colour, brighter under [HighContrast].
+Color mutedText(BuildContext context) => HighContrast.of(context) ? HighContrast.muted : Kvin.textMuted;
+
+/// The theme with brighter secondary text (G-6), for the driver's screens.
+ThemeData highContrastTheme(ThemeData t) => t.copyWith(
+      colorScheme: t.colorScheme.copyWith(onSurfaceVariant: HighContrast.secondary, outline: Kvin.silver),
+      textTheme: t.textTheme.copyWith(
+        bodySmall: t.textTheme.bodySmall?.copyWith(color: HighContrast.secondary),
+        labelMedium: t.textTheme.labelMedium?.copyWith(color: HighContrast.secondary),
+      ),
+      listTileTheme: t.listTileTheme.copyWith(
+        iconColor: HighContrast.secondary,
+        subtitleTextStyle: const TextStyle(color: HighContrast.secondary),
+      ),
+      iconTheme: t.iconTheme.copyWith(color: HighContrast.secondary),
+      dividerTheme: t.dividerTheme.copyWith(color: Kvin.hairlineStrong),
+      inputDecorationTheme: t.inputDecorationTheme.copyWith(
+        labelStyle: const TextStyle(color: HighContrast.secondary),
+        hintStyle: const TextStyle(color: HighContrast.muted),
+      ),
+    );
+
 ThemeData kvinTheme(String lang) {
   // Vazirmatn renders Persian; Noto Sans covers Latin + Cyrillic (incl. Kazakh letters).
   final family = lang == 'fa' ? 'Vazirmatn' : 'NotoSans';

@@ -14,6 +14,7 @@ import '../../core/session.dart';
 import '../../core/supa.dart';
 import '../../core/widgets.dart';
 import '../../l10n/gen/app_localizations.dart';
+import '../common/route_widgets.dart';
 import '../common/trip_data.dart';
 import '../common/trip_widgets.dart';
 import 'driver_data.dart';
@@ -36,6 +37,7 @@ class DriverTripScreen extends ConsumerStatefulWidget {
 class _DriverTripScreenState extends ConsumerState<DriverTripScreen> {
   final sync = TripSync.instance;
   String? _queued;
+  Set<String> _queuedCps = const {};
   LocationPermission? _perm;
   bool _busy = false;
 
@@ -71,10 +73,12 @@ class _DriverTripScreenState extends ConsumerState<DriverTripScreen> {
   Future<void> _refreshLocal() async {
     if (kIsWeb) return;
     final q = await sync.queuedStatus(widget.tripId);
+    final cps = await sync.queuedCheckpoints(widget.tripId);
     final perm = await Geolocator.checkPermission();
     if (mounted) {
       setState(() {
         _queued = q;
+        _queuedCps = cps;
         _perm = perm;
       });
     }
@@ -177,26 +181,39 @@ class _DriverTripScreenState extends ConsumerState<DriverTripScreen> {
     return (q != null && q > 0 ? q : null, seal.text.trim().isEmpty ? null : seal.text.trim());
   }
 
-  Future<void> _border(Json trip) async {
+  /// V-1: the route's checkpoints with names and countries first, any country as a fallback.
+  Future<void> _border(Json trip, Json? route) async {
     final l = context.l;
+    final stops = routeStops(route).where((s) => s['state'] != 'passed' && !_queuedCps.contains(s['checkpoint_id'])).toList();
     final transit = ((trip['transit_countries'] as List?) ?? const []).cast<String>();
-    final options = {...transit, ...countryCodes}.toList();
-    final code = await showDialog<String>(
+    final countries = {...transit, ...countryCodes}.toList();
+    final picked = await showModalBottomSheet<(String, Json?)>(
       context: context,
-      builder: (c) => SimpleDialog(
-        title: Text(l.chooseCountry),
-        children: [for (final o in options) SimpleDialogOption(onPressed: () => Navigator.pop(c, o), child: Text(o))],
-      ),
+      isScrollControlled: true,
+      builder: (c) => _BorderSheet(stops: stops, countries: countries),
     );
-    if (code == null) return;
-    await sync.queueBorder(widget.tripId, code);
-    if (mounted) showSnack(context, l.borderEvent(code));
+    if (picked == null) return;
+    final (country, stop) = picked;
+    await _markBorder(country, stop);
+    if (!mounted) return;
+    showSnack(
+        context,
+        stop == null
+            ? l.trkBorderMarked(countryName(l, country))
+            : l.trkBorderMarked(l.trkCheckpoint(locName(stop['name'], context.lang))));
+  }
+
+  Future<void> _markBorder(String country, Json? stop) async {
+    HapticFeedback.mediumImpact();
+    await sync.queueBorder(widget.tripId, country, checkpointId: stop?['checkpoint_id'] as String?);
+    await _refreshLocal();
   }
 
   @override
   Widget build(BuildContext context) {
     final l = context.l;
     final tripAsync = ref.watch(tripProvider(widget.tripId));
+    final route = ref.watch(tripRouteProvider(widget.tripId)).value;
     final settings = ref.watch(settingsProvider).value ?? const {};
     // The order's manager (shown after the deposit is confirmed); the general
     // dispatcher number when the order has no manager with a phone.
@@ -220,6 +237,8 @@ class _DriverTripScreenState extends ConsumerState<DriverTripScreen> {
           ? BottomActionBar(
               label: _actionLabel(l, curStatus!),
               busy: _busy,
+              // V-2: what comes after this step on the road
+              caption: curStatus == 'in_transit' ? nextStopLine(l, context.lang, route) : null,
               onPressed: () => _advance(current, curStatus),
             )
           : null,
@@ -250,7 +269,7 @@ class _DriverTripScreenState extends ConsumerState<DriverTripScreen> {
             return ListView(padding: const EdgeInsets.only(top: 8, bottom: 24), children: [
               SectionCard(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                  Align(alignment: AlignmentDirectional.centerStart, child: TripStatusChip(status)),
+                  Align(alignment: AlignmentDirectional.centerStart, child: TripStatusChip(status, role: 'driver')),
                   const SizedBox(height: 10),
                   Text(
                     '${locName(trip['origin_name'], context.lang)} ${context.arrow} ${locName(trip['destination_name'], context.lang)}',
@@ -259,6 +278,10 @@ class _DriverTripScreenState extends ConsumerState<DriverTripScreen> {
                   if (idx >= 0) ...[
                     const SizedBox(height: 16),
                     _TripProgress(step: idx, total: _flow.length),
+                  ],
+                  if (route != null && routeStops(route).isNotEmpty) ...[
+                    const SizedBox(height: 14),
+                    RouteScheme(route: route, compact: true),
                   ],
                   const SizedBox(height: 12),
                   const Divider(),
@@ -286,18 +309,31 @@ class _DriverTripScreenState extends ConsumerState<DriverTripScreen> {
                   await Geolocator.openAppSettings();
                   await _refreshLocal();
                 }),
-                if (status == 'in_transit' || status == 'arrived')
+                if (status == 'in_transit' || status == 'arrived') ...[
+                  if (routeStops(route)
+                          .where((s) => s['state'] == 'at' && !_queuedCps.contains(s['checkpoint_id']))
+                          .firstOrNull
+                      case final open?)
+                    _AtCheckpointCard(
+                        stop: open,
+                        onMark: () async {
+                          await _markBorder(stopDir(open).$2 ?? '', open);
+                          if (context.mounted) {
+                            showSnack(context, l.trkBorderMarked(l.trkCheckpoint(locName(open['name'], context.lang))));
+                          }
+                        }),
                   Padding(
                     padding: const EdgeInsets.fromLTRB(16, 6, 16, 6),
                     child: OutlinedButton.icon(
                       icon: const Icon(Icons.flag_outlined),
                       label: Text(l.actBorder),
-                      onPressed: () => _border(trip),
+                      onPressed: () => _border(trip, route),
                     ),
                   ),
+                ],
               ],
               if (!isGeneral(trip)) SectionCard(title: l.cars, child: TripCars(widget.tripId)),
-              SectionCard(title: '${l.videos} · ${l.waybillPhotos}', child: TripMediaList(widget.tripId)),
+              SectionCard(title: l.mediaTitle, child: TripMediaList(widget.tripId)),
               SectionCard(title: l.timeline, child: TripTimeline(widget.tripId)),
             ]);
           },
@@ -314,6 +350,107 @@ class _DriverTripScreenState extends ConsumerState<DriverTripScreen> {
         'arrived' => l.actUnloaded,
         _ => '',
       };
+}
+
+/// V-1: the server saw the truck at a checkpoint (auto mark, T-2): one tap confirms the crossing.
+class _AtCheckpointCard extends StatelessWidget {
+  const _AtCheckpointCard({required this.stop, required this.onMark});
+  final Json stop;
+  final VoidCallback onMark;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l;
+    final t = Theme.of(context).textTheme;
+    final (a, b) = stopDir(stop);
+    return SectionCard(
+      highlight: true,
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Row(children: [
+          const Icon(Icons.flag, color: Kvin.goldLight),
+          const SizedBox(width: 10),
+          Expanded(child: Text(l.trkAtCheckpointQ(locName(stop['name'], context.lang)), style: t.titleMedium)),
+        ]),
+        const SizedBox(height: 6),
+        Row(children: [
+          CodeBadge(countryDir(a, b)),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text('${countryName(l, a)} ${context.arrow} ${countryName(l, b)}',
+                style: t.bodyMedium?.copyWith(color: secondaryText(context))),
+          ),
+        ]),
+        const SizedBox(height: 14),
+        FilledButton.icon(
+          style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
+          icon: const Icon(Icons.check_rounded),
+          label: Text(l.trkMarkPassed),
+          onPressed: onMark,
+        ),
+      ]),
+    );
+  }
+}
+
+/// Border picker: route checkpoints (name, «KZ → UZ», country names), then any other country.
+class _BorderSheet extends StatefulWidget {
+  const _BorderSheet({required this.stops, required this.countries});
+  final List<Json> stops;
+  final List<String> countries;
+
+  @override
+  State<_BorderSheet> createState() => _BorderSheetState();
+}
+
+class _BorderSheetState extends State<_BorderSheet> {
+  late bool _other = widget.stops.isEmpty;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l;
+    final t = Theme.of(context).textTheme;
+    return SafeArea(
+      child: ConstrainedBox(
+        constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.8),
+        child: ListView(shrinkWrap: true, padding: const EdgeInsets.fromLTRB(8, 0, 8, 16), children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
+            child: Text(l.trkBorderSheetTitle, style: t.titleLarge),
+          ),
+          if (widget.stops.isNotEmpty) ...[
+            Padding(padding: const EdgeInsets.fromLTRB(12, 8, 12, 4), child: Overline(l.trkRouteCheckpoints)),
+            for (final s in widget.stops)
+              ListTile(
+                minTileHeight: 64,
+                leading: Icon(Icons.flag, color: s['state'] == 'at' ? Kvin.goldLight : Kvin.gold),
+                title: Text(l.trkCheckpoint(locName(s['name'], context.lang)),
+                    style: const TextStyle(fontWeight: FontWeight.w700)),
+                subtitle: Text('${countryName(l, stopDir(s).$1)} ${context.arrow} ${countryName(l, stopDir(s).$2)}'),
+                trailing: CodeBadge(countryDir(stopDir(s).$1, stopDir(s).$2)),
+                onTap: () => Navigator.pop(context, (stopDir(s).$2 ?? '', s)),
+              ),
+            const Divider(),
+          ],
+          if (!_other)
+            ListTile(
+              leading: const Icon(Icons.public),
+              title: Text(l.trkOtherBorder),
+              trailing: const Icon(Icons.expand_more),
+              onTap: () => setState(() => _other = true),
+            )
+          else ...[
+            Padding(padding: const EdgeInsets.fromLTRB(12, 8, 12, 4), child: Overline(l.chooseCountry)),
+            for (final c in widget.countries)
+              ListTile(
+                leading: CodeBadge(c),
+                title: Text(countryName(l, c)),
+                onTap: () => Navigator.pop(context, (c, null)),
+              ),
+          ],
+        ]),
+      ),
+    );
+  }
 }
 
 class _TrackingCard extends StatelessWidget {

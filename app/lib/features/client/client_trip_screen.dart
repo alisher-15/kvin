@@ -5,10 +5,12 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../core/cargo.dart';
 import '../../core/format.dart';
+import '../../core/labels.dart';
 import '../../core/storage.dart';
 import '../../core/supa.dart';
 import '../../core/theme.dart';
 import '../../core/widgets.dart';
+import '../common/route_widgets.dart';
 import '../common/trip_data.dart';
 import '../common/trip_widgets.dart';
 import 'client_order_screen.dart';
@@ -49,8 +51,9 @@ class _ClientTripScreenState extends ConsumerState<ClientTripScreen> {
   @override
   Widget build(BuildContext context) {
     final l = context.l;
-    final lang = context.lang;
     final trip = ref.watch(tripProvider(widget.tripId));
+    final route = ref.watch(tripRouteProvider(widget.tripId)).value;
+    final wide = MediaQuery.sizeOf(context).width >= 1000;
     return Scaffold(
       appBar: AppBar(title: Text(l.tripTitle('${trip.value?['order_number'] ?? ''}'))),
       body: RefreshIndicator(
@@ -60,62 +63,152 @@ class _ClientTripScreenState extends ConsumerState<ClientTripScreen> {
           onRetry: () => invalidateTrip(ref, widget.tripId),
           data: (t) {
             if (t == null) return EmptyState(l.errNotFound);
-            return ListView(padding: const EdgeInsets.only(bottom: 32), children: [
-              Padding(padding: const EdgeInsets.all(12), child: TripTrackMap(trip: t)),
-              SectionCard(
-                child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                  Row(children: [
-                    TripStatusChip(t['status'] as String?),
-                    const Spacer(),
-                    if (updatedLine(l, parseTs(t['last_point_at'])) case final u?)
-                      Text(u, style: const TextStyle(color: Kvin.textMuted, fontSize: 12)),
-                  ]),
-                  const SizedBox(height: 10),
-                  Text('${locName(t['origin_name'], lang)} ${context.arrow} ${locName(t['destination_name'], lang)}',
-                      style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w700, height: 1.15)),
-                  if (t['tractor_plate'] != null) ...[
-                    const SizedBox(height: 12),
-                    Wrap(spacing: 8, runSpacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
-                      PlateBadge(t['tractor_plate'] as String),
-                      if (t['trailer_plate'] != null) ...[
-                        const Icon(Icons.link, size: 16, color: Kvin.textMuted),
-                        PlateBadge(t['trailer_plate'] as String),
-                      ],
-                    ]),
-                  ],
-                  const SizedBox(height: 12),
-                  const Divider(),
-                  const SizedBox(height: 8),
-                  InfoRow(l.driver, t['driver_name'] as String? ?? '—',
-                      trailing: t['driver_phone'] == null
-                          ? null
-                          : IconButton(
-                              tooltip: l.driver,
-                              color: Kvin.goldLight,
-                              icon: const Icon(Icons.call),
-                              onPressed: () => callPhone(t['driver_phone'] as String),
-                            )),
-                  if (isGeneral(t)) ...[
-                    InfoRow(l.cargo, '${t['cargo_name'] ?? ''}'),
-                    InfoRow(t['loaded_qty'] != null ? l.fact : l.plan,
-                        fmtQty(l, asNum(t['loaded_qty']) ?? asNum(t['planned_qty']), t['unit'] as String?, lang)),
-                  ] else
-                    InfoRow(l.cars, '${t['cars_count']}'),
-                  if (t['seal_no'] != null) InfoRow(l.sealNo, t['seal_no'] as String),
-                  if (t['client_decision'] != null)
-                    InfoRow(l.status, t['client_decision'] == 'accepted' ? l.decisionAccepted : l.decisionRejected),
-                  if (t['client_comment'] != null) InfoRow(l.comment, t['client_comment'] as String),
-                  if (t['dispute_resolution'] != null) InfoRow(l.resolution, t['dispute_resolution'] as String),
-                ]),
-              ),
+            final map = route != null
+                ? RouteMap(route: route, trackTripIds: [widget.tripId], height: wide ? 560 : 260)
+                : TripTrackMap(trip: t, height: wide ? 560 : 260);
+            final cards = <Widget>[
+              _RouteCard(trip: t, route: route),
               if (t['status'] == 'unloaded') _AcceptancePanel(trip: t),
-              SectionCard(title: '${l.videos} · ${l.waybillPhotos}', child: TripMediaList(widget.tripId)),
+              if (!wide) Padding(padding: const EdgeInsets.fromLTRB(16, 6, 16, 6), child: map),
+              _DetailsCard(trip: t),
+              SectionCard(title: l.mediaTitle, child: TripMediaList(widget.tripId)),
               if (!isGeneral(t)) SectionCard(title: l.cars, child: TripCars(widget.tripId)),
               SectionCard(title: l.timeline, child: TripTimeline(widget.tripId)),
+            ];
+            if (!wide) return ListView(padding: const EdgeInsets.only(top: 6, bottom: 32), children: cards);
+            // K-6: on a wide screen the details scroll on the left, the map stays on the right.
+            return Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Expanded(
+                flex: 5,
+                child: ListView(padding: const EdgeInsets.only(top: 6, bottom: 32), children: cards),
+              ),
+              Expanded(flex: 6, child: Padding(padding: const EdgeInsets.fromLTRB(4, 12, 16, 16), child: map)),
             ]);
           },
         ),
       ),
+    );
+  }
+}
+
+/// K-1: where the trip is, in words and as a scheme — the first thing the client looks for.
+class _RouteCard extends StatelessWidget {
+  const _RouteCard({required this.trip, this.route});
+  final Json trip;
+  final Json? route;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l;
+    final lang = context.lang;
+    final t = trip;
+    final tt = Theme.of(context).textTheme;
+    final status = t['status'] as String?;
+    final stage = (route?['client_stage'] as String?) ?? tripClientStage(t);
+    final delivered = stage == 'delivered' || stage == 'cancelled';
+    final where = delivered ? null : (route != null ? whereNowLine(l, lang, route!) : null) ?? whereNowLine(l, lang, t);
+    final stale = (route?['current'] as Map?)?['stale'] == true || t['stale'] == true;
+    final eta = delivered ? null : etaLine(l, lang, route?['eta'] ?? {'from': t['eta_from'], 'to': t['eta_to']});
+    final chip = status == 'unloaded'
+        ? StatusChip(l.waitingAcceptance, toneColor(Tone.you))
+        : status == 'disputed'
+            ? TripStatusChip(status, role: 'client')
+            : StatusChip(clientStageLabel(l, stage), toneColor(stale && !delivered ? Tone.problem : stageTone(stage)));
+    return SectionCard(
+      highlight: status == 'unloaded',
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Row(children: [
+          chip,
+          const Spacer(),
+          if (t['tractor_plate'] != null) PlateBadge(t['tractor_plate'] as String),
+        ]),
+        const SizedBox(height: 10),
+        Text('${locName(t['origin_name'], lang)} ${context.arrow} ${locName(t['destination_name'], lang)}',
+            style: tt.headlineSmall?.copyWith(fontWeight: FontWeight.w700, height: 1.15)),
+        if (where != null) ...[
+          const SizedBox(height: 8),
+          Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Padding(
+              padding: const EdgeInsets.only(top: 2),
+              child: Icon(stale ? Icons.signal_cellular_connected_no_internet_0_bar : Icons.place_outlined,
+                  size: 18, color: stale ? Kvin.danger : Kvin.info),
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(where,
+                  style: tt.bodyLarge?.copyWith(color: stale ? Kvin.danger : Kvin.text, fontWeight: FontWeight.w600)),
+            ),
+          ]),
+        ],
+        if (eta != null) ...[
+          const SizedBox(height: 4),
+          Row(children: [
+            const Icon(Icons.schedule, size: 18, color: Kvin.textSecondary),
+            const SizedBox(width: 8),
+            Expanded(child: Text(eta, style: tt.bodyMedium?.copyWith(color: Kvin.textSecondary))),
+          ]),
+        ],
+        if (route != null && (routeStops(route).isNotEmpty || route!['origin'] != null)) ...[
+          const SizedBox(height: 12),
+          const Divider(),
+          const SizedBox(height: 4),
+          RouteScheme(route: route!),
+        ],
+      ]),
+    );
+  }
+}
+
+/// Driver, cargo and the client's decision.
+class _DetailsCard extends StatelessWidget {
+  const _DetailsCard({required this.trip});
+  final Json trip;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l;
+    final lang = context.lang;
+    final t = trip;
+    return SectionCard(
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Row(children: [
+          TripStatusChip(t['status'] as String?, role: 'client'),
+          const Spacer(),
+          if (updatedLine(l, parseTs(t['last_point_at'])) case final u?)
+            Text(u, style: const TextStyle(color: Kvin.textMuted, fontSize: 12)),
+        ]),
+        if (t['tractor_plate'] != null) ...[
+          const SizedBox(height: 12),
+          Wrap(spacing: 8, runSpacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
+            PlateBadge(t['tractor_plate'] as String),
+            if (t['trailer_plate'] != null) ...[
+              const Icon(Icons.link, size: 16, color: Kvin.textMuted),
+              PlateBadge(t['trailer_plate'] as String),
+            ],
+          ]),
+        ],
+        const SizedBox(height: 8),
+        InfoRow(l.driver, t['driver_name'] as String? ?? '—',
+            trailing: t['driver_phone'] == null
+                ? null
+                : IconButton(
+                    tooltip: l.driver,
+                    color: Kvin.goldLight,
+                    icon: const Icon(Icons.call),
+                    onPressed: () => callPhone(t['driver_phone'] as String),
+                  )),
+        if (isGeneral(t)) ...[
+          InfoRow(l.cargo, '${t['cargo_name'] ?? ''}'),
+          InfoRow(t['loaded_qty'] != null ? l.fact : l.plan,
+              fmtQty(l, asNum(t['loaded_qty']) ?? asNum(t['planned_qty']), t['unit'] as String?, lang)),
+        ] else
+          InfoRow(l.cars, '${t['cars_count']}'),
+        if (t['seal_no'] != null) InfoRow(l.sealNo, t['seal_no'] as String),
+        if (t['client_decision'] != null)
+          InfoRow(l.status, t['client_decision'] == 'accepted' ? l.decisionAccepted : l.decisionRejected),
+        if (t['client_comment'] != null) InfoRow(l.comment, t['client_comment'] as String),
+        if (t['dispute_resolution'] != null) InfoRow(l.resolution, t['dispute_resolution'] as String),
+      ]),
     );
   }
 }

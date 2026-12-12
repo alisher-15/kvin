@@ -54,7 +54,7 @@ class DriverOrderScreen extends ConsumerWidget {
                             .labelMedium
                             ?.copyWith(color: Kvin.textMuted, fontFeatures: Kvin.tabular)),
                   ),
-                  StatusChip(orderStatusLabel(l, o['status'] as String?), statusColor(o['status'] as String?)),
+                  StatusChip(orderStatusLabel(l, o['status'] as String?), toneColor(orderTone('driver', o['status'] as String?))),
                 ]),
                 const SizedBox(height: 10),
                 Text('${locName(o['origin_name'], lang)} ${context.arrow} ${locName(o['destination_name'], lang)}',
@@ -128,25 +128,50 @@ Widget? _actionBar(BuildContext context, WidgetRef ref, Json o) {
   final firstCome = isFirstCome(settings);
   // First come: no reserve. A taken order has no action; the server refuses anyway.
   if (firstCome && free <= 0) return null;
+
+  Future<void> take() async {
+    String? bookingId;
+    final ok = await runAction(context, () async {
+      bookingId = await rpc(free > 0 ? 'driver_book' : 'driver_join_reserve', {'p_order': o['id']}) as String;
+    });
+    ref.invalidate(feedProvider);
+    ref.invalidate(myBookingsProvider);
+    if (ok && context.mounted) context.pushReplacement('/driver/booking/$bookingId');
+  }
+
+  if (firstCome) {
+    // V-3: the conditions stay on screen right above the button; holding the button is the
+    // confirmation (no dialog to read through and dismiss).
+    final lang = context.lang;
+    final t = Theme.of(context).textTheme;
+    Widget cond(IconData icon, String text, {Color? color}) => Padding(
+          padding: const EdgeInsets.only(bottom: 8),
+          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Icon(icon, size: 18, color: color ?? secondaryText(context)),
+            const SizedBox(width: 10),
+            Expanded(child: Text(text, style: t.bodyMedium?.copyWith(color: color ?? Kvin.text))),
+          ]),
+        );
+    return DecoratedBox(
+      decoration: const BoxDecoration(color: Kvin.black, border: Border(top: BorderSide(color: Kvin.hairline))),
+      child: SafeArea(
+        minimum: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          cond(Icons.account_balance_wallet_outlined, l.trkCondDeposit(fmtMoney(asNum(o['deposit_amount']), lang))),
+          cond(Icons.timer_outlined, l.trkCondTime('${settings['hold_minutes'] ?? 30}')),
+          cond(Icons.warning_amber_rounded, l.trkCondForfeit, color: Kvin.warning),
+          const SizedBox(height: 4),
+          HoldToConfirmButton(label: l.trkHoldToAccept, hint: l.trkHoldHint, onConfirmed: take),
+        ]),
+      ),
+    );
+  }
   return BottomActionBar(
-    label: firstCome ? l.acceptOrder : (free > 0 ? l.bookAction : l.joinReserve),
+    label: free > 0 ? l.bookAction : l.joinReserve,
     icon: free > 0 ? Icons.how_to_reg : Icons.hourglass_top,
     onPressed: () async {
       HapticFeedback.mediumImpact();
-      if (firstCome) {
-        final lang = context.lang;
-        final ok = await confirmDialog(context, l.acceptOrderTitle,
-            text: l.acceptOrderText(fmtMoney(asNum(o['deposit_amount']), lang), '${settings['hold_minutes'] ?? 30}'),
-            okLabel: l.acceptOrder);
-        if (!ok || !context.mounted) return;
-      }
-      String? bookingId;
-      final ok = await runAction(context, () async {
-        bookingId = await rpc(free > 0 ? 'driver_book' : 'driver_join_reserve', {'p_order': o['id']}) as String;
-      });
-      ref.invalidate(feedProvider);
-      ref.invalidate(myBookingsProvider);
-      if (ok && context.mounted) context.pushReplacement('/driver/booking/$bookingId');
+      await take();
     },
   );
 }

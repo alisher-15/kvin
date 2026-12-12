@@ -64,7 +64,7 @@ class _BookingBody extends ConsumerWidget {
         title: '${locName(b['origin_name'], lang)} ${context.arrow} ${locName(b['destination_name'], lang)}',
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           InfoRow(l.loadingAt, fmtDateTime(parseTs(b['loading_at']), lang)),
-          InfoRow(l.status, '', child: StatusChip(bookingStatusLabel(l, status), statusColor(status))),
+          InfoRow(l.status, '', child: StatusChip(bookingStatusLabel(l, status), toneColor(bookingTone('driver', status)))),
           if (b['deposit_status'] != null)
             InfoRow(l.deposit, '$amount · ${depositStatusLabel(l, b['deposit_status'] as String?)}'),
           if (b['reject_reason'] != null) InfoRow(l.reason, b['reject_reason'] as String),

@@ -8,10 +8,12 @@ import '../../core/labels.dart';
 import '../../core/storage.dart';
 import '../../core/supa.dart';
 import '../../core/widgets.dart';
-import '../common/trip_widgets.dart';
+import '../../core/session.dart';
+import '../common/route_widgets.dart';
 import 'excel_io.dart';
 import 'orders_screen.dart';
 import 'reports.dart';
+import 'staff_tones.dart';
 import '../../core/theme.dart';
 
 final staffOrderProvider = FutureProvider.autoDispose.family<Json?, String>((ref, id) async {
@@ -36,6 +38,7 @@ final staffOrderTripsProvider = FutureProvider.autoDispose.family<List<Json>, St
 
 void _refreshOrder(WidgetRef ref, String id) {
   ref.invalidate(staffOrderProvider(id));
+  ref.invalidate(orderRouteProvider(id));
   ref.invalidate(staffOrderCarsProvider(id));
   ref.invalidate(staffOrderQueueProvider(id));
   ref.invalidate(staffOrderTripsProvider(id));
@@ -57,6 +60,7 @@ class StaffOrderScreen extends ConsumerWidget {
       onRetry: () => _refreshOrder(ref, orderId),
       data: (o) {
         if (o == null) return EmptyState(l.errNotFound);
+        final firstCome = isFirstCome(ref.watch(settingsProvider).value ?? const {});
         return DefaultTabController(
           length: 3,
           initialIndex: o['status'] == 'draft' ? 0 : 1,
@@ -66,7 +70,7 @@ class StaffOrderScreen extends ConsumerWidget {
               SliverToBoxAdapter(
                 child: TabBar(isScrollable: true, tabs: [
                   Tab(text: isGeneral(o) ? l.cargo : '${l.tabCars} (${o['cars_count']})'),
-                  Tab(text: '${l.tabQueue} (${o['trips_count']}${(o['receipts_pending'] as num? ?? 0) > 0 ? ' · ${o['receipts_pending']}' : ''})'),
+                  Tab(text: '${firstCome ? l.trucks : l.tabQueue} (${o['trips_count']}${(o['receipts_pending'] as num? ?? 0) > 0 ? ' · ${o['receipts_pending']}' : ''})'),
                   Tab(text: l.tabTrips),
                 ]),
               ),
@@ -103,10 +107,13 @@ class _Header extends ConsumerWidget {
       _refreshOrder(ref, id);
     }
 
+    final firstCome = isFirstCome(ref.watch(settingsProvider).value ?? const {});
+    final trips = ref.watch(staffOrderTripsProvider(id)).value ?? const <Json>[];
+    final transit = ((o['transit_countries'] as List?) ?? const []).cast<Object?>();
     return Card(
       margin: const EdgeInsets.all(12),
       child: Padding(
-        padding: const EdgeInsets.all(14),
+        padding: const EdgeInsets.all(16),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(children: [
             Expanded(
@@ -115,25 +122,30 @@ class _Header extends ConsumerWidget {
                 style: Theme.of(context).textTheme.titleLarge,
               ),
             ),
-            StatusChip(orderStatusLabel(l, status), statusColor(status)),
+            StatusChip(orderStatusLabel(l, status), staffOrderColor(o)),
           ]),
-          const SizedBox(height: 6),
-          Wrap(spacing: 18, runSpacing: 4, children: [
-            Text('${l.client}: ${o['client_name'] ?? ''}'),
-            Text('${l.manager}: ${o['manager_name'] ?? l.managerNone}'),
-            Text('${l.loadingAt}: ${fmtDateTime(parseTs(o['loading_at']), lang)}'),
-            Text(cargoLine(l, o, lang), style: const TextStyle(fontWeight: FontWeight.w600)),
+          const SizedBox(height: 14),
+          // A-1: the four numbers the dispatcher checks first; the rest is one quiet line below.
+          _OrderNumbers(order: o, trips: trips),
+          const SizedBox(height: 14),
+          Wrap(spacing: 20, runSpacing: 6, children: [
+            Fact(l.client, '${o['client_name'] ?? '—'}'),
+            Fact(l.manager, '${o['manager_name'] ?? l.managerNone}'),
+            Fact(l.loadingAt, fmtDateTime(parseTs(o['loading_at']), lang)),
+            Fact(l.cargo, cargoLine(l, o, lang)),
             if (prices)
-              Text('${general ? l.ratePerUnitOf(unitLabel(l, unit)) : l.ratePerCar}: '
-                  '${fmtMoney(asNum(o['rate_per_unit']), lang, o['currency'] as String)}'),
-            Text('${l.deposit}: ${fmtMoney(asNum(o['deposit_amount']), lang)}'),
-            Text(general ? l.freeQty(fmtQty(l, asNum(o['free_capacity']), unit, lang)) : l.freePlaces('${o['free_capacity']}')),
-            Text('${l.allowedBodies}: ${bodyNames(bodies, o['body_type_ids'] as List?, lang, l)}'),
-            Text(l.reserveCount('${o['reserve_count']}')),
-            if ((o['transit_countries'] as List?)?.isNotEmpty ?? false)
-              Text('${l.transit}: ${(o['transit_countries'] as List).join(', ')}'),
+              Fact(general ? l.ratePerUnitOf(unitLabel(l, unit)) : l.ratePerCar,
+                  fmtMoney(asNum(o['rate_per_unit']), lang, o['currency'] as String)),
+            Fact(l.deposit, fmtMoney(asNum(o['deposit_amount']), lang)),
+            Fact(general ? l.freeQtyLabel : l.freePlacesLabel,
+                general ? fmtQty(l, asNum(o['free_capacity']), unit, lang) : '${o['free_capacity']}'),
+            Fact(l.allowedBodies, bodyNames(bodies, o['body_type_ids'] as List?, lang, l)),
+            if (!firstCome) Text(l.reserveCount('${o['reserve_count']}')),
+            if (transit.isNotEmpty) Fact(l.transit, transit.join(', ')),
             if (o['manual_distribution'] == true) StatusChip(l.manualMode, Kvin.money),
           ]),
+          const SizedBox(height: 14),
+          _OrderRoute(order: o, editable: !closed, onChanged: () => _refreshOrder(ref, id)),
           const SizedBox(height: 4),
           CargoBadges(o),
           if (o['cancel_reason'] != null) Text('${l.reason}: ${o['cancel_reason']}'),
@@ -186,6 +198,25 @@ class _Header extends ConsumerWidget {
                 await saveBytes('order_${o['number']}.pdf', bytes, 'application/pdf');
               }),
             ),
+            // T-9: every crossing of every truck of the order, one sheet for the dispatcher.
+            if (trips.any((t) => const {'in_transit', 'arrived', 'unloaded', 'disputed', 'closed'}.contains(t['status'])))
+              OutlinedButton.icon(
+                icon: const Icon(Icons.table_view),
+                label: Text(l.exportBorders),
+                onPressed: () => runAction(context, () async {
+                  final data = <List<Object?>>[];
+                  for (final t in trips.where((t) => t['status'] != 'cancelled')) {
+                    final r = await rpc('trip_route', {'p_trip': t['id']});
+                    final route = r is Map ? r.cast<String, dynamic>() : null;
+                    for (final row in Reports.borderRows(route, lang)) {
+                      data.add(['${t['tractor_plate'] ?? ''}', '${t['driver_name'] ?? ''}', ...row]);
+                    }
+                  }
+                  final bytes = ExcelIo.export([l.truck, l.driver, ...Reports.borderHeader(l)], data);
+                  await saveBytes('borders_order_${o['number']}.xlsx', bytes,
+                      'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+                }),
+              ),
             if (!closed)
               TextButton.icon(
                 style: TextButton.styleFrom(foregroundColor: Theme.of(context).colorScheme.error),
@@ -200,6 +231,207 @@ class _Header extends ConsumerWidget {
           ]),
         ]),
       ),
+    );
+  }
+}
+
+/// A-1: needed / taken / on the way / delivered, counted in the order's own unit (cars or t, m³…),
+/// with the number of trucks under each — so all four numbers compare directly.
+class _OrderNumbers extends StatelessWidget {
+  const _OrderNumbers({required this.order, required this.trips});
+  final Json order;
+  final List<Json> trips;
+
+  static const _moving = {'in_transit', 'arrived'};
+  static const _delivered = {'unloaded', 'disputed', 'closed'};
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l;
+    final lang = context.lang;
+    final general = isGeneral(order);
+    final live = trips.where((t) => t['status'] != 'cancelled').toList();
+    num load(Json t) =>
+        general ? (asNum(t['loaded_qty']) ?? asNum(t['planned_qty']) ?? 0) : (asNum(t['cars_count']) ?? 0);
+    num sum(Iterable<Json> list) => list.fold<num>(0, (a, t) => a + load(t));
+    final moving = live.where((t) => _moving.contains(t['status'])).toList();
+    final delivered = live.where((t) => _delivered.contains(t['status'])).toList();
+    final need = general ? (asNum(order['quantity']) ?? 0) : (asNum(order['cars_count']) ?? 0);
+    final unit = general ? unitLabel(l, order['unit'] as String?) : l.cars.toLowerCase();
+    final cells = <(String, num, int?, Color)>[
+      (l.orderNeed, need, null, Kvin.text),
+      (l.orderTakenCount, sum(live), live.length, Kvin.text),
+      (l.orderMoving, sum(moving), moving.length, Kvin.info),
+      (l.delivered, sum(delivered), delivered.length, Kvin.success),
+    ];
+    final t = Theme.of(context).textTheme;
+    return LayoutBuilder(builder: (context, c) {
+      final narrow = c.maxWidth < 520;
+      Widget cell((String, num, int?, Color) e) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(e.$1, style: t.labelMedium?.copyWith(color: Kvin.textMuted)),
+            const SizedBox(height: 2),
+            Text.rich(TextSpan(children: [
+              TextSpan(
+                  text: fmtNum(e.$2, lang),
+                  style: (narrow ? t.headlineSmall : t.headlineMedium)
+                      ?.copyWith(color: e.$2 == 0 ? Kvin.textMuted : e.$4, fontFeatures: Kvin.tabular)),
+              TextSpan(text: ' $unit', style: t.bodySmall?.copyWith(color: Kvin.textMuted)),
+            ])),
+            if (e.$3 != null)
+              Text(l.onTrucks('${e.$3}'), style: t.bodySmall?.copyWith(color: Kvin.textSecondary)),
+          ]);
+      if (narrow) {
+        return Wrap(spacing: 24, runSpacing: 12, children: [
+          for (final e in cells) SizedBox(width: (c.maxWidth - 24) / 2, child: cell(e)),
+        ]);
+      }
+      return Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        for (final e in cells) Expanded(child: cell(e)),
+      ]);
+    });
+  }
+}
+
+/// Active checkpoints for the route picker.
+final _activeCheckpointsProvider = FutureProvider.autoDispose<List<Json>>(
+    (ref) async => rows(await sb.from('checkpoints').select().eq('active', true).order('country_a').order('code')));
+
+/// The order's route as a line of checkpoints (order_route) + «Изменить маршрут» (staff_set_order_route).
+class _OrderRoute extends ConsumerWidget {
+  const _OrderRoute({required this.order, required this.editable, required this.onChanged});
+  final Json order;
+  final bool editable;
+  final VoidCallback onChanged;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l;
+    final id = order['id'] as String;
+    final route = ref.watch(orderRouteProvider(id));
+    // Before the tracking migration (or on error) the header simply has no scheme.
+    if (route.hasError || (route.hasValue && route.value == null)) return const SizedBox.shrink();
+    final auto = route.value?['route_auto'] as bool? ?? ((order['checkpoint_ids'] as List?) ?? const []).isEmpty;
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      Row(children: [
+        Expanded(child: Overline(auto ? '${l.route} · ${l.routeAuto}' : l.route)),
+        if (editable)
+          TextButton.icon(
+            icon: const Icon(Icons.alt_route, size: 18),
+            label: Text(l.routeEdit),
+            onPressed: () async {
+              final ids = await showDialog<List<String>>(
+                context: context,
+                builder: (_) => _RouteDialog(order: order, route: route.value),
+              );
+              if (ids == null || !context.mounted) return;
+              await runAction(context, () async => rpc('staff_set_order_route', {'p_order': id, 'p_checkpoints': ids}),
+                  success: l.saved);
+              onChanged();
+            },
+          ),
+      ]),
+      const SizedBox(height: 4),
+      route.hasValue
+          ? RouteScheme(route: route.value!, compact: true)
+          : const SizedBox(height: 40, child: Center(child: LinearProgressIndicator())),
+    ]);
+  }
+}
+
+/// Pick checkpoints in the order the trucks pass them; nothing picked = automatic by countries.
+class _RouteDialog extends ConsumerStatefulWidget {
+  const _RouteDialog({required this.order, required this.route});
+  final Json order;
+  final Json? route;
+
+  @override
+  ConsumerState<_RouteDialog> createState() => _RouteDialogState();
+}
+
+class _RouteDialogState extends ConsumerState<_RouteDialog> {
+  late final List<String> _picked = [
+    ...((widget.order['checkpoint_ids'] as List?) ?? const []).map((e) => '$e'),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l;
+    final lang = context.lang;
+    final countries = <String>{
+      ?widget.order['origin_country'] as String?,
+      ...((widget.order['transit_countries'] as List?) ?? const []).map((e) => '$e'),
+      ?widget.order['destination_country'] as String?,
+    };
+    return AlertDialog(
+      title: Text(l.routeEdit),
+      content: SizedBox(
+        width: 520,
+        child: AsyncBody(
+          value: ref.watch(_activeCheckpointsProvider),
+          data: (all) {
+            final byId = {for (final c in all) c['id'] as String: c};
+            // Checkpoints between the route's countries first, the rest after.
+            bool fits(Json c) => countries.contains(c['country_a']) && countries.contains(c['country_b']);
+            final rest = all.where((c) => !_picked.contains(c['id'])).toList()
+              ..sort((a, b) => (fits(a) ? 0 : 1).compareTo(fits(b) ? 0 : 1));
+            Widget dir(Json c) => CodeBadge(countryDir(c['country_a'] as String?, c['country_b'] as String?));
+            return Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              Text(l.routePickHint, style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Kvin.textSecondary)),
+              const SizedBox(height: 12),
+              if (_picked.isEmpty)
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 8),
+                  child: Row(children: [
+                    const Icon(Icons.auto_mode, size: 18, color: Kvin.textMuted),
+                    const SizedBox(width: 8),
+                    Expanded(child: Text(l.routeAuto, style: const TextStyle(color: Kvin.textSecondary))),
+                  ]),
+                ),
+              for (var i = 0; i < _picked.length; i++)
+                ListTile(
+                  dense: true,
+                  contentPadding: EdgeInsets.zero,
+                  leading: Monogram('${i + 1}', color: Kvin.goldLight),
+                  title: Text(locName(byId[_picked[i]]?['name'], lang)),
+                  subtitle: byId[_picked[i]] == null ? null : Align(alignment: AlignmentDirectional.centerStart, child: dir(byId[_picked[i]]!)),
+                  trailing: Row(mainAxisSize: MainAxisSize.min, children: [
+                    IconButton(
+                      tooltip: l.moveUp,
+                      icon: const Icon(Icons.arrow_upward, size: 18),
+                      onPressed: i == 0 ? null : () => setState(() => _picked.insert(i - 1, _picked.removeAt(i))),
+                    ),
+                    IconButton(
+                      tooltip: l.delete,
+                      icon: const Icon(Icons.close, size: 18),
+                      onPressed: () => setState(() => _picked.removeAt(i)),
+                    ),
+                  ]),
+                ),
+              const Divider(height: 24),
+              Flexible(
+                child: ListView(shrinkWrap: true, children: [
+                  for (final c in rest)
+                    ListTile(
+                      dense: true,
+                      contentPadding: EdgeInsets.zero,
+                      leading: Icon(Icons.add_circle_outline, color: fits(c) ? Kvin.gold : Kvin.textMuted),
+                      title: Text(locName(c['name'], lang),
+                          style: TextStyle(color: fits(c) ? Kvin.text : Kvin.textSecondary)),
+                      trailing: dir(c),
+                      onTap: () => setState(() => _picked.add(c['id'] as String)),
+                    ),
+                ]),
+              ),
+            ]);
+          },
+        ),
+      ),
+      actions: [
+        if (_picked.isNotEmpty)
+          TextButton(onPressed: () => setState(_picked.clear), child: Text(l.routeResetAuto)),
+        TextButton(onPressed: () => Navigator.pop(context), child: Text(l.cancel)),
+        FilledButton(onPressed: () => Navigator.pop(context, [..._picked]), child: Text(l.save)),
+      ],
     );
   }
 }
@@ -417,6 +649,8 @@ class _QueueTab extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l;
+    // A-2: in «first come» there is no queue to reorder and no reserve — the tab is the order's trucks.
+    final firstCome = isFirstCome(ref.watch(settingsProvider).value ?? const {});
     return AsyncBody(
       value: ref.watch(staffOrderQueueProvider(id)),
       onRetry: () => ref.invalidate(staffOrderQueueProvider(id)),
@@ -441,6 +675,17 @@ class _QueueTab extends ConsumerWidget {
         }
 
         if (all.isEmpty) return EmptyState(l.queueEmpty);
+        if (firstCome) {
+          // Who needs the dispatcher first: receipts to check, then holds, then the rest.
+          int rank(Json b) => switch (b['status']) { 'on_review' => 0, 'hold' => 1, _ => 2 };
+          final active = [...queue, ...holds, ...reserve]..sort((a, b) => rank(a).compareTo(rank(b)));
+          return ListView(padding: const EdgeInsets.only(bottom: 40), children: [
+            if (active.isNotEmpty) _sectionTitle(context, l.trucks),
+            for (final b in active) _BookingTile(b: b, orderId: id, order: order, firstCome: true),
+            if (history.isNotEmpty) _sectionTitle(context, l.history),
+            for (final b in history) _BookingTile(b: b, orderId: id, order: order, firstCome: true),
+          ]);
+        }
         return ListView(padding: const EdgeInsets.only(bottom: 40), children: [
           _sectionTitle(context, l.tabQueue),
           for (final b in queue) _BookingTile(b: b, orderId: id, order: order, onMove: move),
@@ -462,10 +707,11 @@ class _QueueTab extends ConsumerWidget {
 }
 
 class _BookingTile extends ConsumerWidget {
-  const _BookingTile({required this.b, required this.orderId, required this.order, this.onMove});
+  const _BookingTile({required this.b, required this.orderId, required this.order, this.onMove, this.firstCome = false});
   final Json b;
   final String orderId;
   final Json order;
+  final bool firstCome;
   bool get general => isGeneral(order);
   String? get unit => order['unit'] as String?;
   final Future<void> Function(String id, int delta)? onMove;
@@ -475,20 +721,140 @@ class _BookingTile extends ConsumerWidget {
     final l = context.l;
     final lang = context.lang;
     final s = b['status'] as String;
+    final small = Theme.of(context).textTheme.bodySmall;
     final active = const {'hold', 'on_review', 'confirmed', 'reserve', 'reserve_offered'}.contains(s);
+    final tripId = b['trip_id'] as String?;
     Future<void> act(Future<void> Function() fn) async {
       await runAction(context, fn, success: l.saved);
       _refreshOrder(ref, orderId);
     }
 
+    Future<void> approve() => act(() async => rpc('staff_review_receipt', {'p_booking': b['id'], 'p_approve': true}));
+    Future<void> reject() async {
+      final reason = await promptText(context, l.rejectReceipt, hint: l.enterReason);
+      if (reason == null) return;
+      await act(() async => rpc('staff_review_receipt', {'p_booking': b['id'], 'p_approve': false, 'p_reason': reason}));
+    }
+
+    Future<void> remove() async {
+      final reason = await promptText(context, l.removeBooking, hint: l.enterReason);
+      if (reason == null) return;
+      await act(() async => rpc('staff_remove_booking', {'p_booking': b['id'], 'p_reason': reason}));
+    }
+
+    void openReceipt() => openStorageFile(context, 'receipts', b['receipt_path'] as String);
+    void openTrip() => context.go('/staff/trips/$tripId');
+    final canMove = !firstCome && onMove != null && s != 'completed';
+
+    // A-2: one status per driver in «first come» — the freshest one: the trip if there is one, else the booking.
+    final List<Widget> chips;
+    if (firstCome && tripId != null) {
+      chips = [StaffTripChip({'status': b['trip_status']})];
+    } else {
+      chips = [
+        StatusChip(bookingStatusLabel(l, s, staff: true), toneColor(staffBookingTone(b))),
+        if (b['deposit_status'] != null && !firstCome) ...[
+          const SizedBox(height: 4),
+          StatusChip('${l.deposit}: ${depositStatusLabel(l, b['deposit_status'] as String?)}',
+              statusColor(b['deposit_status'] as String?)),
+        ],
+      ];
+    }
+
+    final narrow = MediaQuery.sizeOf(context).width < 600;
+    // A-6: on a phone the row keeps one main action; everything else goes behind «⋯».
+    final (String, IconData, VoidCallback)? main = s == 'on_review'
+        ? (l.confirmReceipt, Icons.check, approve)
+        : tripId != null
+            ? (tripStatusLabel(l, b['trip_status'] as String?), Icons.local_shipping_outlined, openTrip)
+            : b['receipt_path'] != null
+                ? (l.receipt, Icons.receipt, openReceipt)
+                : null;
+    final mainIsTrip = s != 'on_review' && tripId != null;
+    final mainIsReceipt = s != 'on_review' && tripId == null && b['receipt_path'] != null;
+    final menu = <(String, IconData, VoidCallback, bool)>[
+      if (b['receipt_path'] != null && !mainIsReceipt) (l.receipt, Icons.receipt, openReceipt, false),
+      if (s == 'on_review') (l.rejectReceipt, Icons.close, reject, false),
+      if (canMove) (l.moveUp, Icons.arrow_upward, () => onMove!(b['id'] as String, -1), false),
+      if (canMove) (l.moveDown, Icons.arrow_downward, () => onMove!(b['id'] as String, 1), false),
+      if (tripId != null && !mainIsTrip)
+        (tripStatusLabel(l, b['trip_status'] as String?), Icons.local_shipping_outlined, openTrip, false),
+      if (active) (l.removeBooking, Icons.person_remove, remove, true),
+    ];
+
+    Widget moreMenu(List<(String, IconData, VoidCallback, bool)> items) => PopupMenuButton<int>(
+          tooltip: l.moreActions,
+          icon: const Icon(Icons.more_horiz),
+          onSelected: (i) => items[i].$3(),
+          itemBuilder: (_) => [
+            for (var i = 0; i < items.length; i++) ...[
+              if (items[i].$4 && i > 0) const PopupMenuDivider(),
+              PopupMenuItem(
+                value: i,
+                child: Row(children: [
+                  Icon(items[i].$2, size: 20, color: items[i].$4 ? Kvin.danger : null),
+                  const SizedBox(width: 12),
+                  Text(items[i].$1, style: items[i].$4 ? const TextStyle(color: Kvin.danger) : null),
+                ]),
+              ),
+            ],
+          ],
+        );
+
+    final Widget actions;
+    if (narrow) {
+      actions = Row(children: [
+        if (main != null)
+          Expanded(
+            child: s == 'on_review'
+                ? FilledButton.tonalIcon(icon: Icon(main.$2), label: Text(main.$1), onPressed: main.$3)
+                : OutlinedButton.icon(icon: Icon(main.$2), label: Text(main.$1), onPressed: main.$3),
+          )
+        else
+          const Spacer(),
+        if (menu.isNotEmpty) moreMenu(menu),
+      ]);
+    } else {
+      final destructive = menu.where((m) => m.$4).toList();
+      actions = Row(children: [
+        Expanded(
+          child: Wrap(spacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
+            if (b['receipt_path'] != null)
+              TextButton.icon(icon: const Icon(Icons.receipt), label: Text(l.receipt), onPressed: openReceipt),
+            if (s == 'on_review') ...[
+              FilledButton.tonalIcon(icon: const Icon(Icons.check), label: Text(l.confirmReceipt), onPressed: approve),
+              TextButton.icon(icon: const Icon(Icons.close), label: Text(l.rejectReceipt), onPressed: reject),
+            ],
+            if (canMove) ...[
+              IconButton(
+                  tooltip: l.moveUp, icon: const Icon(Icons.arrow_upward), onPressed: () => onMove!(b['id'] as String, -1)),
+              IconButton(
+                  tooltip: l.moveDown, icon: const Icon(Icons.arrow_downward), onPressed: () => onMove!(b['id'] as String, 1)),
+            ],
+            if (tripId != null)
+              TextButton.icon(
+                icon: const Icon(Icons.local_shipping_outlined),
+                label: Text(firstCome ? l.tripCrumb('${b['tractor_plate'] ?? ''}') : tripStatusLabel(l, b['trip_status'] as String?)),
+                onPressed: openTrip,
+              ),
+          ]),
+        ),
+        // Destructive action lives behind "⋯", away from the routine ones (Apple: Agency).
+        if (destructive.isNotEmpty) moreMenu(destructive),
+      ]);
+    }
+
+    final number = firstCome ? null : (b['queue_no'] ?? b['reserve_no']);
     return Card(
       margin: const EdgeInsets.fromLTRB(12, 4, 12, 4),
       child: Padding(
         padding: const EdgeInsets.all(10),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Row(children: [
-            CircleAvatar(child: Text('${b['queue_no'] ?? b['reserve_no'] ?? '·'}')),
-            const SizedBox(width: 12),
+          Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            if (!narrow) ...[
+              Monogram(number == null ? initials(b['driver_name'] as String?) : '$number'),
+              const SizedBox(width: 12),
+            ],
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 InkWell(
@@ -498,95 +864,30 @@ class _BookingTile extends ConsumerWidget {
                 ),
                 Text('${b['tractor_plate'] ?? ''} / ${b['trailer_plate'] ?? ''} · ${locName(b['body_name'], lang)} · '
                     '${fmtQty(l, asNum(b['capacity']), unit, lang)}'
-                    '${b['trip_id'] == null ? '' : general ? ' · ${l.plan}: ${fmtNum(asNum(b['planned_qty']), lang)}' : ' · ${l.carsCount('${b['cars_count']}')}'}'),
-                if (b['trip_id'] != null && !general && (b['cars_count'] as num? ?? 0) == 0 &&
+                    '${tripId == null ? '' : general ? ' · ${l.plan}: ${fmtNum(asNum(b['planned_qty']), lang)}' : ' · ${l.carsCount('${b['cars_count']}')}'}'),
+                if (tripId != null && !general && (b['cars_count'] as num? ?? 0) == 0 &&
                     const {'formed', 'to_loading', 'at_loading'}.contains(b['trip_status']))
                   Padding(
                     padding: const EdgeInsets.only(top: 4),
-                    child: StatusChip(l.noCarsWarning, Theme.of(context).colorScheme.error),
+                    child: StatusChip(l.noCarsWarning, Kvin.danger),
                   ),
+                if (firstCome && tripId == null && b['deposit_status'] != null)
+                  Text('${l.deposit}: ${depositStatusLabel(l, b['deposit_status'] as String?)}', style: small),
                 if (b['receipt_uploaded_at'] != null)
-                  Text('${l.receipt}: ${fmtDateTime(parseTs(b['receipt_uploaded_at']), lang)}',
-                      style: Theme.of(context).textTheme.bodySmall),
+                  Text('${l.receipt}: ${fmtDateTime(parseTs(b['receipt_uploaded_at']), lang)}', style: small),
                 if (s == 'hold' && b['hold_expires_at'] != null)
-                  Text(l.holdUntil(fmtDateTime(parseTs(b['hold_expires_at']), lang)),
-                      style: Theme.of(context).textTheme.bodySmall),
+                  Text(l.holdUntil(fmtDateTime(parseTs(b['hold_expires_at']), lang)), style: small),
                 if (s == 'reserve_offered' && b['offer_expires_at'] != null)
-                  Text(l.offerUntil(fmtDateTime(parseTs(b['offer_expires_at']), lang)),
-                      style: Theme.of(context).textTheme.bodySmall),
+                  Text(l.offerUntil(fmtDateTime(parseTs(b['offer_expires_at']), lang)), style: small),
                 if (b['cancel_reason'] != null || b['reject_reason'] != null)
-                  Text('${l.reason}: ${b['reject_reason'] ?? b['cancel_reason']}',
-                      style: Theme.of(context).textTheme.bodySmall),
+                  Text('${l.reason}: ${b['reject_reason'] ?? b['cancel_reason']}', style: small),
+                if (narrow) ...[const SizedBox(height: 6), ...chips],
               ]),
             ),
-            Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-              StatusChip(bookingStatusLabel(l, s, staff: true), statusColor(s)),
-              if (b['deposit_status'] != null) ...[
-                const SizedBox(height: 4),
-                StatusChip('${l.deposit}: ${depositStatusLabel(l, b['deposit_status'] as String?)}',
-                    statusColor(b['deposit_status'] as String?)),
-              ],
-            ]),
+            if (!narrow) Column(crossAxisAlignment: CrossAxisAlignment.end, children: chips),
           ]),
-          Row(children: [
-          Expanded(child: Wrap(spacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
-            if (b['receipt_path'] != null)
-              TextButton.icon(
-                icon: const Icon(Icons.receipt),
-                label: Text(l.receipt),
-                onPressed: () => openStorageFile(context, 'receipts', b['receipt_path'] as String),
-              ),
-            if (s == 'on_review') ...[
-              FilledButton.tonalIcon(
-                icon: const Icon(Icons.check),
-                label: Text(l.confirmReceipt),
-                onPressed: () => act(() async => rpc('staff_review_receipt', {'p_booking': b['id'], 'p_approve': true})),
-              ),
-              TextButton.icon(
-                icon: const Icon(Icons.close),
-                label: Text(l.rejectReceipt),
-                onPressed: () async {
-                  final reason = await promptText(context, l.rejectReceipt, hint: l.enterReason);
-                  if (reason == null) return;
-                  await act(() async =>
-                      rpc('staff_review_receipt', {'p_booking': b['id'], 'p_approve': false, 'p_reason': reason}));
-                },
-              ),
-            ],
-            if (onMove != null && s != 'completed') ...[
-              IconButton(tooltip: l.moveUp, icon: const Icon(Icons.arrow_upward), onPressed: () => onMove!(b['id'] as String, -1)),
-              IconButton(
-                  tooltip: l.moveDown, icon: const Icon(Icons.arrow_downward), onPressed: () => onMove!(b['id'] as String, 1)),
-            ],
-            if (b['trip_id'] != null)
-              TextButton.icon(
-                icon: const Icon(Icons.local_shipping_outlined),
-                label: Text(tripStatusLabel(l, b['trip_status'] as String?)),
-                onPressed: () => context.go('/staff/trips/${b['trip_id']}'),
-              ),
-          ])),
-            // Destructive action lives behind "⋯", away from the routine ones (Apple: Agency).
-            if (active)
-              PopupMenuButton<String>(
-                tooltip: l.removeBooking,
-                icon: const Icon(Icons.more_horiz),
-                onSelected: (_) async {
-                  final reason = await promptText(context, l.removeBooking, hint: l.enterReason);
-                  if (reason == null) return;
-                  await act(() async => rpc('staff_remove_booking', {'p_booking': b['id'], 'p_reason': reason}));
-                },
-                itemBuilder: (_) => [
-                  PopupMenuItem(
-                    value: 'remove',
-                    child: Row(children: [
-                      const Icon(Icons.person_remove, color: Kvin.danger, size: 20),
-                      const SizedBox(width: 12),
-                      Text(l.removeBooking, style: const TextStyle(color: Kvin.danger)),
-                    ]),
-                  ),
-                ],
-              ),
-          ]),
+          const SizedBox(height: 4),
+          actions,
         ]),
       ),
     );
@@ -620,8 +921,8 @@ class _TripsTab extends ConsumerWidget {
                     ?updatedLine(l, parseTs(t['last_point_at'])),
                   ].join(' · ')),
                   trailing: !isGeneral(t) && (t['cars_count'] as num? ?? 0) == 0 && _modifiableTrip.contains(t['status'])
-                      ? StatusChip(l.noCarsWarning, Theme.of(context).colorScheme.error)
-                      : TripStatusChip(t['status'] as String?),
+                      ? StatusChip(l.noCarsWarning, Kvin.danger)
+                      : StaffTripChip(t),
                   onTap: () => context.go('/staff/trips/${t['id']}'),
                 ),
             ]),
@@ -692,7 +993,7 @@ class _CargoTab extends ConsumerWidget {
                               DataCell(Text(fmtNum(asNum(t['capacity']), lang))),
                               DataCell(Text(fmtNum(asNum(t['planned_qty']), lang))),
                               DataCell(Text(t['loaded_qty'] == null ? '—' : fmtNum(asNum(t['loaded_qty']), lang))),
-                              DataCell(TripStatusChip(t['status'] as String?)),
+                              DataCell(StaffTripChip(t)),
                               DataCell(_modifiableTrip.contains(t['status'])
                                   ? IconButton(
                                       tooltip: l.editPlan,

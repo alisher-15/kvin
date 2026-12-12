@@ -197,5 +197,34 @@ language sql security definer set search_path = '' as $$
   on conflict (key) do update set value = excluded.value, updated_at = now();
 $$;
 
+-- Tracking (docs/TRACKING_DESIGN.md) ------------------------------------------------------
+-- Move a trip to a status at a given (past) time, skipping the driver's media checks (test only).
+-- A backdated 'in_transit' sets loaded_at, so GPS points after it count for border auto-detection.
+create or replace function tests.trip_status_at(p_trip uuid, p_status public.trip_status, p_at timestamptz default null)
+returns void
+language plpgsql security definer set search_path = '' as $$
+begin
+  perform app.apply_trip_status(p_trip, p_status, coalesce(p_at, now()), null, null, false);
+end $$;
+
+create or replace function tests.checkpoint(p_code text) returns uuid
+language sql stable security definer set search_path = '' as $$
+  select c.id from public.checkpoints c where c.code = p_code
+$$;
+
+-- A GPS point p_km north (negative: south) of a checkpoint, as ingest_locations takes it.
+create or replace function tests.cp_point(p_code text, p_km_north double precision, p_at timestamptz) returns jsonb
+language sql stable security definer set search_path = '' as $$
+  select jsonb_build_object('t', p_at, 'lat', c.lat + p_km_north / 111.2, 'lon', c.lon, 'acc', 10, 'spd', 50, 'bat', 80)
+  from public.checkpoints c where c.code = p_code
+$$;
+
+-- Notifications of a type about one trip (params.trip_id).
+create or replace function tests.notified_about(p_user uuid, p_type text, p_trip uuid) returns int
+language sql stable security definer set search_path = '' as $$
+  select count(*)::int from public.notifications n
+  where n.user_id = p_user and n.type = p_type and n.params ->> 'trip_id' = p_trip::text
+$$;
+
 grant usage on schema tests to authenticated, anon;
 grant execute on all functions in schema tests to authenticated, anon;

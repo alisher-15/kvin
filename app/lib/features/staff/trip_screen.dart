@@ -10,9 +10,14 @@ import '../../core/supa.dart';
 import '../../core/widgets.dart';
 import '../common/trip_data.dart';
 import '../common/trip_widgets.dart';
+import '../common/route_widgets.dart';
 import 'close_dispute_dialog.dart';
+import 'excel_io.dart';
 import 'reports.dart';
 import 'staff_shell.dart';
+import 'staff_tones.dart';
+
+const _xlsx = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
 
 /// A-11, A-12: trip card for the dispatcher.
 class StaffTripScreen extends ConsumerWidget {
@@ -38,11 +43,11 @@ class StaffTripScreen extends ConsumerWidget {
         final prices = ref.watch(pricesEnabledProvider);
         final general = isGeneral(t);
         final unit = t['unit'] as String?;
-        return StaffPage(
-          child: ListView(padding: const EdgeInsets.only(bottom: 40), children: [
-            SectionCard(
+        final routeAsync = ref.watch(tripRouteProvider(tripId));
+        final route = routeAsync.value;
+        final header = SectionCard(
               title: '${l.tripTitle('${t['order_number']}')} · ${t['tractor_plate'] ?? ''}',
-              actions: [TripStatusChip(status)],
+              actions: [StaffTripChip(t)],
               child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                 InfoRow(l.route, '${locName(t['origin_name'], lang)} ${context.arrow} ${locName(t['destination_name'], lang)}',
                     trailing: TextButton(
@@ -66,7 +71,7 @@ class StaffTripScreen extends ConsumerWidget {
                 if (t['seal_no'] != null) InfoRow(l.sealNo, t['seal_no'] as String),
                 if (prices) InfoRow(l.tripRate, fmtMoney(asNum(t['rate']), lang)),
                 InfoRow(l.updatedAgo(''),
-                    '${ago(l, parseTs(t['last_point_at']))}${t['last_battery'] != null ? ' · ${l.battery} ${t['last_battery']}%' : ''}'),
+                    '${whereNowLine(l, lang, t) ?? ago(l, parseTs(t['last_point_at']))}${t['last_battery'] != null ? ' · ${l.battery} ${t['last_battery']}%' : ''}'),
                 if (t['client_decision'] != null)
                   InfoRow(l.acceptTrip, t['client_decision'] == 'accepted' ? l.decisionAccepted : l.decisionRejected),
                 if (t['client_comment'] != null) InfoRow(l.comment, t['client_comment'] as String),
@@ -138,19 +143,65 @@ class StaffTripScreen extends ConsumerWidget {
                     label: Text(l.reportTrip),
                     onPressed: () => runAction(context, () async {
                       final data = (await rpc('staff_trip_report', {'p_trip': tripId}) as Map).cast<String, dynamic>();
-                      final bytes = await Reports.trip(data, l, lang);
+                      Json? r;
+                      try {
+                        r = await ref.read(tripRouteProvider(tripId).future);
+                      } catch (_) {
+                        r = null; // report without the borders table rather than no report
+                      }
+                      final bytes = await Reports.trip(data, l, lang, route: r);
                       await saveBytes('trip_${t['order_number']}_${t['queue_no'] ?? ''}.pdf', bytes, 'application/pdf');
                     }),
                   ),
+                  if (Reports.crossings(route).isNotEmpty)
+                    OutlinedButton.icon(
+                      icon: const Icon(Icons.table_view),
+                      label: Text(l.exportBorders),
+                      onPressed: () => runAction(context, () async {
+                        final bytes = ExcelIo.export(Reports.borderHeader(l), Reports.borderRows(route, lang));
+                        await saveBytes('borders_${t['order_number']}_${t['tractor_plate'] ?? ''}.xlsx', bytes, _xlsx);
+                      }),
+                    ),
                 ]),
               ]),
-            ),
-            Padding(padding: const EdgeInsets.all(12), child: TripTrackMap(trip: t, height: 360)),
-            SectionCard(title: '${l.videos} · ${l.waybillPhotos}', child: TripMediaList(tripId)),
-            if (!general) SectionCard(title: l.cars, child: TripCars(tripId)),
-            SectionCard(title: l.timeline, child: TripTimeline(tripId)),
-          ]),
+            );
+        // A-3: scheme + timeline on the left, map + media on the right; stacked (scheme first) on narrow screens.
+        final scheme = route == null
+            ? null
+            : SectionCard(title: l.route, child: RouteScheme(route: route));
+        final map = Padding(
+          padding: const EdgeInsets.all(12),
+          child: route == null
+              ? TripTrackMap(trip: t, height: 360)
+              : RouteMap(route: route, height: 380, trackTripIds: [tripId]),
         );
+        final media = SectionCard(title: '${l.videos} · ${l.waybillPhotos}', child: TripMediaList(tripId));
+        final cars = general ? null : SectionCard(title: l.cars, child: TripCars(tripId));
+        final timeline = SectionCard(title: l.timeline, child: TripTimeline(tripId));
+        return LayoutBuilder(builder: (context, c) {
+          if (c.maxWidth < 1100) {
+            return StaffPage(
+              child: ListView(padding: const EdgeInsets.only(bottom: 40), children: [
+                header,
+                ?scheme,
+                map,
+                media,
+                ?cars,
+                timeline,
+              ]),
+            );
+          }
+          return StaffPage(
+            maxWidth: 1600,
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.only(bottom: 40),
+              child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Expanded(child: Column(children: [header, ?scheme, timeline])),
+                Expanded(child: Column(children: [map, media, ?cars])),
+              ]),
+            ),
+          );
+        });
       },
     );
   }

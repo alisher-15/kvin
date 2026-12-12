@@ -745,7 +745,7 @@ class LKk extends L {
   String get dashActiveTrips => 'Белсенді рейстер';
 
   @override
-  String get dashStale => '2 сағаттан астам дерек жоқ';
+  String get dashStale => 'Көлікпен байланыс жоқ';
 
   @override
   String get dashOpenOrders => 'Ашық тапсырыстар';
@@ -1657,4 +1657,518 @@ class LKk extends L {
   @override
   String get cancelRefundGranted =>
       'Кепіл қайтарылады: диспетчер шығынсыз бас тартуға рұқсат берді.';
+
+  @override
+  String get stgSearching => 'Көліктер ізделуде';
+
+  @override
+  String get stgFound => 'Көліктер табылды';
+
+  @override
+  String get stgToLoading => 'Тиеуге бара жатыр';
+
+  @override
+  String get stgInTransit => 'Жолда';
+
+  @override
+  String get stgAtBorder => 'Шекарада';
+
+  @override
+  String get stgUnloading => 'Түсіруде';
+
+  @override
+  String get stgDelivered => 'Жеткізілді';
+
+  @override
+  String get stgCancelled => 'Бас тартылды';
+
+  @override
+  String get ctyKZ => 'Қазақстан';
+
+  @override
+  String get ctyUZ => 'Өзбекстан';
+
+  @override
+  String get ctyKG => 'Қырғызстан';
+
+  @override
+  String get ctyTM => 'Түрікменстан';
+
+  @override
+  String get ctyIR => 'Иран';
+
+  @override
+  String get ctyCN => 'Қытай';
+
+  @override
+  String get ctyRU => 'Ресей';
+
+  @override
+  String get ctyTJ => 'Тәжікстан';
+
+  @override
+  String get ctyAZ => 'Әзербайжан';
+
+  @override
+  String get ctyGE => 'Грузия';
+
+  @override
+  String get ctyTR => 'Түркия';
+
+  @override
+  String get ctyAF => 'Ауғанстан';
+
+  @override
+  String trkWhereNow(String ago, String city, String country) {
+    return '$country, $city маңында, $ago';
+  }
+
+  @override
+  String trkLastPointAgo(String ago) {
+    return 'Соңғы нүкте: $ago';
+  }
+
+  @override
+  String trkNoSignalSince(String city, String time) {
+    return '$time бастап байланыс жоқ, соңғы нүкте: $city';
+  }
+
+  @override
+  String trkNoSignalSinceShort(String time) {
+    return '$time бастап байланыс жоқ';
+  }
+
+  @override
+  String trkAtCheckpointSince(String name, String time) {
+    return '$name өткізу пунктінде, $time бастап';
+  }
+
+  @override
+  String trkCrossedInto(String country) {
+    return 'Шекарадан өтті: $country';
+  }
+
+  @override
+  String trkCheckpoint(String name) {
+    return '$name өткізу пункті';
+  }
+
+  @override
+  String trkHoursAtBorder(String hours) {
+    return 'шекарада $hours';
+  }
+
+  @override
+  String trkHoursShort(String n) {
+    return '$n сағ';
+  }
+
+  @override
+  String trkMinShort(String n) {
+    return '$n мин';
+  }
+
+  @override
+  String get trkLoadingPoint => 'Тиеу';
+
+  @override
+  String get trkUnloadingPoint => 'Түсіру';
+
+  @override
+  String trkPassedAt(String time) {
+    return '$time өтті';
+  }
+
+  @override
+  String trkWaitingSince(String time) {
+    return '$time бастап тұр';
+  }
+
+  @override
+  String get trkNext => 'Келесі';
+
+  @override
+  String trkUsually(String hours) {
+    return 'әдетте $hours';
+  }
+
+  @override
+  String trkEta(String dates) {
+    return 'Шамамен $dates жетеді';
+  }
+
+  @override
+  String trkNextBorder(String checkpoint, String dir) {
+    return 'Әрі қарай: шекара $dir, $checkpoint';
+  }
+
+  @override
+  String trkNextUnloading(String city) {
+    return 'Әрі қарай: түсіру, $city';
+  }
+
+  @override
+  String get trkRouteNotReady => 'Бағыт әлі құрылмаған';
+
+  @override
+  String get trkNoEvents => 'Әзірге белгілер жоқ';
+
+  @override
+  String get trkSearching => 'Көліктер ізделуде…';
+
+  @override
+  String get trkAtCheckpointNow => 'Өткізу пунктінде';
+
+  @override
+  String get navBack => 'Артқа';
+
+  @override
+  String get analytics => 'Аналитика';
+
+  @override
+  String tripCrumb(String plate) {
+    return 'Рейс $plate';
+  }
+
+  @override
+  String get checkpointsDirectory => 'ӨБП анықтамалығы';
+
+  @override
+  String get orderNeed => 'Керек';
+
+  @override
+  String get orderTakenCount => 'Алды';
+
+  @override
+  String get orderMoving => 'Жолда';
+
+  @override
+  String onTrucks(String n) {
+    return '$n көлікте';
+  }
+
+  @override
+  String get moreActions => 'Тағы';
+
+  @override
+  String get searchTripsHint => 'Нөмір, жүргізуші, тапсырыс, клиент';
+
+  @override
+  String get sortProblemsFirst => 'Алдымен мәселелер';
+
+  @override
+  String get byCheckpoint => 'ӨБП бойынша';
+
+  @override
+  String get onMap => 'Картада';
+
+  @override
+  String get longAtBorder => 'Шекарада ұзақ';
+
+  @override
+  String hoursAtCheckpoint(String h) {
+    return 'ӨБП-да $h';
+  }
+
+  @override
+  String usuallyHours(String h) {
+    return 'әдетте $h';
+  }
+
+  @override
+  String sinceTime(String time) {
+    return '$time бастап';
+  }
+
+  @override
+  String get nobodyAtBorder =>
+      'Қазір шекарада ешкім жоқ. Көліктер ӨБП-ға жеткенде осында шығады.';
+
+  @override
+  String get noTripsMatch =>
+      'Ештеңе табылмады. Сүзгілерді тастаңыз немесе іздеуді өзгертіңіз.';
+
+  @override
+  String get clearFilters => 'Сүзгілерді тастау';
+
+  @override
+  String get dashAtBorder => 'Қазір шекарада';
+
+  @override
+  String dashAtBorderLongest(String checkpoint, String h) {
+    return 'ең ұзағы $h — $checkpoint';
+  }
+
+  @override
+  String get routeAuto => 'Бағыт елдері бойынша автоматты';
+
+  @override
+  String get routeEdit => 'Бағытты өзгерту';
+
+  @override
+  String get routePickHint =>
+      'ӨБП-ларды өту ретімен белгілеңіз. Ештеңе белгіленбесе — автоматты таңдаймыз.';
+
+  @override
+  String get routeResetAuto => 'Автоға қайтару';
+
+  @override
+  String get bordersTitle => 'Шекаралар';
+
+  @override
+  String get colCheckpoint => 'ӨБП';
+
+  @override
+  String get colDirection => 'Қайдан → қайда';
+
+  @override
+  String get borderArrived => 'Келді';
+
+  @override
+  String get borderLeft => 'Кетті';
+
+  @override
+  String get hoursOnBorder => 'Шекарада сағат';
+
+  @override
+  String get exportBorders => 'Шекаралар Excel-ге';
+
+  @override
+  String get noBordersYet => 'Әзірге шекара жоқ';
+
+  @override
+  String weeksN(String n) {
+    return '$n апта';
+  }
+
+  @override
+  String get weekCol => 'Апта';
+
+  @override
+  String get crossingsCol => 'Өтулер';
+
+  @override
+  String get avgHoursCol => 'Орташа, сағ';
+
+  @override
+  String get maxHoursCol => 'Ең көбі, сағ';
+
+  @override
+  String get tripsCol => 'Рейстер';
+
+  @override
+  String get avgTransitCol => 'Жолда, күн';
+
+  @override
+  String get avgBorderCol => 'Шекараларда, сағ';
+
+  @override
+  String get analyticsByRoute => 'Бағыттар бойынша';
+
+  @override
+  String get analyticsEmpty => 'Деректер әзірге аз: шамамен бір ай рейс керек.';
+
+  @override
+  String get addCheckpoint => 'ӨБП қосу';
+
+  @override
+  String get countryA => 'А елі';
+
+  @override
+  String get countryB => 'Б елі';
+
+  @override
+  String get radiusKm => 'Радиус, км';
+
+  @override
+  String get checkpointActive => 'Белсенді';
+
+  @override
+  String get checkpointInactive => 'Өшірулі';
+
+  @override
+  String get noCheckpoints =>
+      'ӨБП әлі жоқ. Біріншісін қосыңыз — бағыт сызбасы мен шекараны автобелгілеу соған байланысты.';
+
+  @override
+  String get settingBorderAutodetect => 'GPS бойынша шекараны автобелгілеу';
+
+  @override
+  String get settingBorderAutodetectHint =>
+      'Көлік ӨБП радиусында — келуін белгілейміз, кетсе — шекарадан өтті';
+
+  @override
+  String get settingEtaEnabled => 'Шамамен жету мерзімі';
+
+  @override
+  String get settingEtaEnabledHint =>
+      'ТТ-дан тыс: тапсырыс беруші қосады. Клиент пен диспетчер көреді';
+
+  @override
+  String get settingEtaKmh => 'Мерзім үшін орташа жылдамдық, км/сағ';
+
+  @override
+  String get settingEtaBorderHours => 'Әдепкі шекарада сағат';
+
+  @override
+  String get settingStaleMinutes => '«Байланыс жоқ» — неше минуттан кейін';
+
+  @override
+  String get trackingSettings => 'Бақылау және шекаралар';
+
+  @override
+  String get mediaTitle => 'Фото және видео';
+
+  @override
+  String get trkShareLink => 'Сілтемемен бөлісу';
+
+  @override
+  String get trkRevokeLink => 'Сілтемені кері қайтарып алу';
+
+  @override
+  String get trkShareTitle => 'Бақылау сілтемесі';
+
+  @override
+  String get trkShareText =>
+      'Сілтеме арқылы кірусіз тапсырыстың бағыты, көліктері мен шекаралары көрінеді. Бағалар, телефондар мен құжаттар көрсетілмейді.';
+
+  @override
+  String get trkLinkCopied => 'Сілтеме көшірілді';
+
+  @override
+  String get trkLinkRevoked => 'Сілтеме кері қайтарылды, ол енді ашылмайды';
+
+  @override
+  String get trkRevokeConfirm =>
+      'Сілтемені кері қайтарасыз ба? Ол арқылы тапсырысты енді ашу мүмкін болмайды.';
+
+  @override
+  String trkDeliveredOf(String n, String total) {
+    return '$total ішінен $n жеткізілді';
+  }
+
+  @override
+  String trkMovingN(String n) {
+    return 'Жолда: $n';
+  }
+
+  @override
+  String trkPublicTitle(String number) {
+    return '№$number тапсырысты бақылау';
+  }
+
+  @override
+  String get trkPublicHint => 'Бет бірнеше минут сайын өздігінен жаңарады';
+
+  @override
+  String get errLinkInvalid =>
+      'Сілтеме табылмады немесе кері қайтарылды. Жіберушіден жаңасын сұраңыз.';
+
+  @override
+  String get errLinkExpired => 'Сілтеме енді жарамсыз: тапсырыс аяқталды.';
+
+  @override
+  String get trkSelectOrder =>
+      'Карта мен көліктерді көру үшін сол жақтан тапсырысты таңдаңыз';
+
+  @override
+  String get trkNoOrdersClient =>
+      'Әзірге тапсырыс жоқ. Диспетчер тапсырысыңызды рәсімдегенде, ол осында пайда болады.';
+
+  @override
+  String get trkNoTrucksYet =>
+      'Көліктер ізделуде — жүргізуші тапсырысты алған бойда, ол осында көрінеді';
+
+  @override
+  String get trkNoMediaYet =>
+      'Видео мен жүкқұжат фотосы тиеуден кейін пайда болады';
+
+  @override
+  String get trkLastBorder => 'Соңғы шекара';
+
+  @override
+  String trkAtCheckpointQ(String name) {
+    return '$name өткізу пунктіндесіз бе?';
+  }
+
+  @override
+  String get trkMarkPassed => 'Өткенін белгілеу';
+
+  @override
+  String get trkOtherBorder => 'Басқа шекара';
+
+  @override
+  String get trkRouteCheckpoints => 'Бағыт бойынша өткізу пункттері';
+
+  @override
+  String trkBorderMarked(String name) {
+    return 'Шекара белгіленді: $name';
+  }
+
+  @override
+  String get trkBorderSheetTitle => 'Қай шекарадан өттіңіз?';
+
+  @override
+  String trkCondDeposit(String amount) {
+    return 'Кепіл $amount — қабылдағаннан кейін деректемелер бойынша аударыңыз';
+  }
+
+  @override
+  String trkCondTime(String minutes) {
+    return 'Аударым мен чекті жүктеуге $minutes мин';
+  }
+
+  @override
+  String get trkCondForfeit =>
+      'Чек тексерілгеннен кейін бас тартсаңыз — кепіл қайтарылмайды';
+
+  @override
+  String get trkHoldToAccept => 'Ұстап тұрыңыз — тапсырысты қабылдау';
+
+  @override
+  String get trkHoldHint => 'Батырманы бір секунд ұстап тұрыңыз';
+
+  @override
+  String get trkDisplay => 'Экран';
+
+  @override
+  String get trkBigFont => 'Ірі қаріп';
+
+  @override
+  String get trkHighContrast => 'Жоғары контраст';
+
+  @override
+  String get trkBigFontHint => 'Мәтін мен батырмалар ірірек — кабинада ыңғайлы';
+
+  @override
+  String get trkHighContrastHint =>
+      'Қосалқы мәтін жарығырақ — күн астында жақсы көрінеді';
+
+  @override
+  String get trkImportant => 'Маңызды';
+
+  @override
+  String get trkGeneral => 'Жалпы';
+
+  @override
+  String get trkNoNotifications =>
+      'Әзірге хабарламалар жоқ. Мұнда тапсырыстар мен рейстер туралы жаңалықтар шығады.';
+
+  @override
+  String get trkNoTripsDriver =>
+      'Әзірге рейстер жоқ. «Тапсырыстар» қойындысынан тапсырыс алыңыз.';
+
+  @override
+  String get trkNoCarsYet => 'Көліктер тізімі диспетчер бөлгенде пайда болады';
+
+  @override
+  String get trkWhereNowTitle => 'Қазір қайда';
+
+  @override
+  String get trkOpenOrder => 'Тапсырысты ашу';
+
+  @override
+  String trkShowMore(String n) {
+    return 'Тағы $n';
+  }
 }

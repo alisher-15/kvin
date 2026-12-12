@@ -9,6 +9,7 @@ import '../../core/supa.dart';
 import '../../core/theme.dart';
 import '../../core/widgets.dart';
 import 'staff_shell.dart';
+import 'staff_tones.dart';
 
 final staffOrdersProvider = FutureProvider.autoDispose.family<List<Json>, String>((ref, filter) async {
   var q = sb.from('v_orders').select();
@@ -121,8 +122,15 @@ class _StaffOrdersScreenState extends ConsumerState<StaffOrdersScreen> {
                             ].join(' · ')),
                             trailing: Wrap(spacing: 6, children: [
                               if (receipts > 0)
-                                Badge(label: Text('$receipts'), child: const Icon(Icons.receipt_long)),
-                              StatusChip(orderStatusLabel(l, s), statusColor(s)),
+                                Tooltip(
+                                  message: l.dashReceipts,
+                                  child: Badge(
+                                      backgroundColor: Kvin.gold,
+                                      textColor: Kvin.onGold,
+                                      label: Text('$receipts'),
+                                      child: const Icon(Icons.receipt_long, color: Kvin.gold)),
+                                ),
+                              StatusChip(orderStatusLabel(l, s), staffOrderColor(o)),
                             ]),
                             onTap: () => context.go('/staff/orders/${o['id']}'),
                           );

@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/supa.dart';
+import 'route_widgets.dart';
 
 /// Trip row from v_trips (RLS: driver/own, client/own orders, staff/all).
 final tripProvider = FutureProvider.autoDispose.family<Json?, String>((ref, id) async {
@@ -30,4 +31,5 @@ void invalidateTrip(WidgetRef ref, String id) {
   ref.invalidate(tripMediaProvider(id));
   ref.invalidate(tripCarsProvider(id));
   ref.invalidate(tripTrackProvider(id));
+  ref.invalidate(tripRouteProvider(id));
 }

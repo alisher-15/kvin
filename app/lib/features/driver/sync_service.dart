@@ -188,13 +188,16 @@ class TripSync {
     unawaited(flush());
   }
 
-  Future<void> queueBorder(String tripId, String country) async {
+  /// [checkpointId]: the route's checkpoint the driver confirmed (V-1); without it the old
+  /// country-only mark is sent. Items queued by older builds have no checkpoint and replay as before.
+  Future<void> queueBorder(String tripId, String country, {String? checkpointId}) async {
     final pos = await currentPosition();
     await (await db).enqueue('border', tripId, {
       'country': country,
       'at': _now(),
       'lat': pos?.latitude,
       'lon': pos?.longitude,
+      'checkpoint': ?checkpointId,
     });
     await _refreshPending();
     unawaited(flush());
@@ -250,6 +253,16 @@ class TripSync {
       }
     }
     return s;
+  }
+
+  /// Checkpoints with a queued (not yet sent) border mark, so the trip screen stops asking.
+  Future<Set<String>> queuedCheckpoints(String tripId) async {
+    final items = await (await db).outbox();
+    return {
+      for (final i in items)
+        if (i['trip_id'] == tripId && i['kind'] == 'border')
+          if ((jsonDecode(i['payload'] as String) as Map)['checkpoint'] case final String c) c
+    };
   }
 
   Future<bool> hasQueuedMedia(String tripId, String kind) async {
@@ -347,6 +360,7 @@ class TripSync {
           'p_at': p['at'],
           'p_lat': p['lat'],
           'p_lon': p['lon'],
+          if (p['checkpoint'] != null) 'p_checkpoint': p['checkpoint'],
         });
       case 'media':
         final file = File(p['file'] as String);

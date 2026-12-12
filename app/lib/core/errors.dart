@@ -145,6 +145,10 @@ String codeText(L l, String code) {
       return l.errNoDeletionRequest;
     case 'OTHER_TRIP_ACTIVE':
       return l.errOtherTripActive;
+    case 'LINK_INVALID':
+      return l.errLinkInvalid;
+    case 'LINK_EXPIRED':
+      return l.errLinkExpired;
   }
   return l.errorGeneric;
 }
