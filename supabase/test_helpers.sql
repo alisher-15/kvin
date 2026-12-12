@@ -226,5 +226,19 @@ language sql stable security definer set search_path = '' as $$
   where n.user_id = p_user and n.type = p_type and n.params ->> 'trip_id' = p_trip::text
 $$;
 
+-- Switch the current transaction to the anonymous web visitor (public tracking page).
+create or replace function tests.as_anon() returns void
+language plpgsql as $$
+begin
+  perform set_config('request.jwt.claims', json_build_object('role', 'anon')::text, true);
+  perform set_config('role', 'anon', true);
+end $$;
+
+-- A GPS point at an arbitrary place, as ingest_locations takes it.
+create or replace function tests.point(p_lat double precision, p_lon double precision, p_at timestamptz) returns jsonb
+language sql immutable as $$
+  select jsonb_build_object('t', p_at, 'lat', p_lat, 'lon', p_lon, 'acc', 10, 'spd', 50, 'bat', 80)
+$$;
+
 grant usage on schema tests to authenticated, anon;
 grant execute on all functions in schema tests to authenticated, anon;

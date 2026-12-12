@@ -75,15 +75,19 @@ class _ClientTripScreenState extends ConsumerState<ClientTripScreen> {
               if (!isGeneral(t)) SectionCard(title: l.cars, child: TripCars(widget.tripId)),
               SectionCard(title: l.timeline, child: TripTimeline(widget.tripId)),
             ];
-            if (!wide) return ListView(padding: const EdgeInsets.only(top: 6, bottom: 32), children: cards);
+            if (!wide) {
+              return MaxWidth(child: ListView(padding: const EdgeInsets.only(top: 6, bottom: 32), children: cards));
+            }
             // K-6: on a wide screen the details scroll on the left, the map stays on the right.
-            return Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            return MaxWidth(
+                maxWidth: 1600,
+                child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Expanded(
                 flex: 5,
                 child: ListView(padding: const EdgeInsets.only(top: 6, bottom: 32), children: cards),
               ),
               Expanded(flex: 6, child: Padding(padding: const EdgeInsets.fromLTRB(4, 12, 16, 16), child: map)),
-            ]);
+            ]));
           },
         ),
       ),

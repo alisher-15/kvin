@@ -88,7 +88,7 @@ class _OrdersTab extends ConsumerWidget {
         value: ref.watch(feedProvider),
         onRetry: () => ref.invalidate(feedProvider),
         data: (orders) => orders.isEmpty
-            ? ListView(children: [const SizedBox(height: 80), EmptyState(l.noOrders)])
+            ? ListView(children: [const SizedBox(height: 80), EmptyState(l.trkNoOrdersDriver, icon: Icons.inbox_outlined)])
             : ListView.builder(
                 padding: const EdgeInsets.fromLTRB(0, 10, 0, 24),
                 itemCount: orders.length,

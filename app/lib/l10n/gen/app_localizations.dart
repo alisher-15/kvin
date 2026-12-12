@@ -3317,7 +3317,7 @@ abstract class L {
   /// No description provided for @trkCrossedInto.
   ///
   /// In ru, this message translates to:
-  /// **'Пересёк границу: {country}'**
+  /// **'Въехал в {country}'**
   String trkCrossedInto(String country);
 
   /// No description provided for @trkCheckpoint.
@@ -4033,6 +4033,90 @@ abstract class L {
   /// In ru, this message translates to:
   /// **'Ещё {n}'**
   String trkShowMore(String n);
+
+  /// No description provided for @settingNoGpsHours.
+  ///
+  /// In ru, this message translates to:
+  /// **'«Нет данных» о машине через, ч'**
+  String get settingNoGpsHours;
+
+  /// No description provided for @ctyIntoKZ.
+  ///
+  /// In ru, this message translates to:
+  /// **'Казахстан'**
+  String get ctyIntoKZ;
+
+  /// No description provided for @ctyIntoUZ.
+  ///
+  /// In ru, this message translates to:
+  /// **'Узбекистан'**
+  String get ctyIntoUZ;
+
+  /// No description provided for @ctyIntoKG.
+  ///
+  /// In ru, this message translates to:
+  /// **'Кыргызстан'**
+  String get ctyIntoKG;
+
+  /// No description provided for @ctyIntoTM.
+  ///
+  /// In ru, this message translates to:
+  /// **'Туркменистан'**
+  String get ctyIntoTM;
+
+  /// No description provided for @ctyIntoIR.
+  ///
+  /// In ru, this message translates to:
+  /// **'Иран'**
+  String get ctyIntoIR;
+
+  /// No description provided for @ctyIntoCN.
+  ///
+  /// In ru, this message translates to:
+  /// **'Китай'**
+  String get ctyIntoCN;
+
+  /// No description provided for @ctyIntoRU.
+  ///
+  /// In ru, this message translates to:
+  /// **'Россию'**
+  String get ctyIntoRU;
+
+  /// No description provided for @ctyIntoTJ.
+  ///
+  /// In ru, this message translates to:
+  /// **'Таджикистан'**
+  String get ctyIntoTJ;
+
+  /// No description provided for @ctyIntoAZ.
+  ///
+  /// In ru, this message translates to:
+  /// **'Азербайджан'**
+  String get ctyIntoAZ;
+
+  /// No description provided for @ctyIntoGE.
+  ///
+  /// In ru, this message translates to:
+  /// **'Грузию'**
+  String get ctyIntoGE;
+
+  /// No description provided for @ctyIntoTR.
+  ///
+  /// In ru, this message translates to:
+  /// **'Турцию'**
+  String get ctyIntoTR;
+
+  /// No description provided for @ctyIntoAF.
+  ///
+  /// In ru, this message translates to:
+  /// **'Афганистан'**
+  String get ctyIntoAF;
+
+  /// No description provided for @trkNoOrdersDriver.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сейчас нет заказов для вашей машины. Когда появится подходящий, придёт уведомление; потяните вниз, чтобы обновить.'**
+  String get trkNoOrdersDriver;
 }
 
 class _LDelegate extends LocalizationsDelegate<L> {

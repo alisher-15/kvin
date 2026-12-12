@@ -2169,4 +2169,47 @@ class LFa extends L {
   String trkShowMore(String n) {
     return '$n مورد دیگر';
   }
+
+  @override
+  String get settingNoGpsHours => '«بدون داده» درباره کامیون پس از، ساعت';
+
+  @override
+  String get ctyIntoKZ => 'قزاقستان';
+
+  @override
+  String get ctyIntoUZ => 'ازبکستان';
+
+  @override
+  String get ctyIntoKG => 'قرقیزستان';
+
+  @override
+  String get ctyIntoTM => 'ترکمنستان';
+
+  @override
+  String get ctyIntoIR => 'ایران';
+
+  @override
+  String get ctyIntoCN => 'چین';
+
+  @override
+  String get ctyIntoRU => 'روسیه';
+
+  @override
+  String get ctyIntoTJ => 'تاجیکستان';
+
+  @override
+  String get ctyIntoAZ => 'آذربایجان';
+
+  @override
+  String get ctyIntoGE => 'گرجستان';
+
+  @override
+  String get ctyIntoTR => 'ترکیه';
+
+  @override
+  String get ctyIntoAF => 'افغانستان';
+
+  @override
+  String get trkNoOrdersDriver =>
+      'فعلاً سفارشی برای کامیون شما نیست. وقتی سفارش مناسبی بیاید اعلان دریافت می‌کنید؛ برای به‌روزرسانی به پایین بکشید.';
 }

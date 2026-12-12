@@ -109,3 +109,86 @@
   ссылка-трекинг (anon читает, нет денег и телефонов, отзыв, истечение, чужой заказ).
 - `e2e/scenario.mjs`: блок «Tracking» — GPS через КПП → автоотметка, ссылка без входа.
 - `flutter test`: стадии и тона статусов, названия стран на 4 языках, новые коды ошибок.
+
+## Отклонения от плана (агент API)
+
+Что в базе сделано не буквально по плану выше. Приложение и тесты пишутся против этого.
+
+**Настройки.** Ключи общие с веткой review-fixes, чтобы не было двух переключателей:
+`eta_enabled` → **`trip_eta_enabled`** (число, `0` = выкл, `1` = вкл; админ пишет 1/0; база понимает и `true`/`false`),
+`stale_after_minutes` → **`alert_no_gps_hours`** (часы, по умолчанию `2`). Обе вставляются `on conflict do nothing`.
+Наш срок прибытия — `app.trip_eta` (с границами); `public.trip_eta` (по прямой) принадлежит той ветке, здесь не создаётся.
+Остальные ключи как в плане: `border_autodetect` (true), `eta_avg_kmh` (45), `eta_road_factor` (1.25), `eta_border_default_hours` (6).
+
+**Справочники.** 10 КПП (координаты примерные — сверить с заказчиком), 168 городов. Писать в `checkpoints`, `border_crossings`,
+`cities`, `tracking_links` напрямую нельзя никому (у `authenticated` отозваны insert/update/delete/truncate), только функциями.
+`border_crossings` в публикации Realtime.
+
+**Автоотметка.**
+- Пуш водителю `border_near` — только если машина подъехала не раньше 2 ч назад (старая офлайн-пачка не будит водителя);
+  `trip_at_border` клиенту — только за пересечения, которые после пачки ещё открыты (пачка «подъехал и проехал» даёт один `trip_border`).
+  Ни того ни другого, если эта граница уже отмечена водителем (событие той же страны в пределах 12 ч).
+- КПП рядом с местом погрузки или выгрузки (в пределах 2 радиусов, не меньше 10 км) считается, только если его дальняя сторона
+  есть в маршруте: погрузка в Хоргосе не «въезд в Китай».
+- Повторный заезд на тот же КПП в пределах 12 ч до/после уже записанного пересечения не создаёт новое.
+- Отметка водителя, кроме своего КПП, закрывает открытое автопересечение той же границы на другом КПП
+  (водитель сказал «прошёл» — машина больше не «на границе»).
+
+**Пуши.** `trip_border`: текст `{plate}: {country}{checkpoint}`, где `checkpoint` — готовый хвост на 4 языках
+(«, КПП Жибек Жолы – Гишт-Куприк»); у старых событий его нет, и текст прежний («777ABC02: Узбекистан»). Параметры всех трёх
+пушей: `trip_id, order_id, order_number, plate, country, from_country, checkpoint_id, checkpoint_name {ru,kk,en,fa}, checkpoint`.
+`trip_at_border` и `border_near` пишут `{checkpoint_name}`.
+
+**`trip_route(p_trip uuid) → jsonb`** (кто видит рейс, иначе `NOT_FOUND`):
+`{trip_id, order_id, status, client_stage, origin, destination, stops[], current, stale, eta}`;
+`origin`/`destination` = `{id, name {ru..}, country, lat, lon}`;
+`stops[]` = `{checkpoint_id, code, name, country_a, country_b, lat, lon, on_route, arrived_at, left_at, from_country, to_country,
+source, hours, avg_hours, state: passed|at|next|ahead}`. Пересечение не на КПП маршрута встаёт **вместо** неиспользованного КПП
+маршрута той же границы (прошёл Жибек Жолы вместо Яллама), иначе после пройденного до него; у него `on_route = false`.
+Старая отметка без КПП (только страна) засчитывает КПП маршрута этой границы как `passed`.
+`current` = `{lat, lon, at, stale, city}` или null; `city` = `{name, country_code, km}` (150 км) или null;
+`eta` = `{from, to, km, border_hours}` или null.
+
+**`order_route(p_order uuid) → jsonb`** (кто видит заказ; водитель получает только свои машины):
+`{order_id, status, client_stage, route_auto, origin, destination, stops[], trucks[]}`;
+`stops[]` = `{checkpoint_id, code, name, country_a, country_b, lat, lon, from_country, to_country, avg_hours}`;
+`trucks[]` = `{trip_id, plate, status, client_stage, last_lat, last_lon, last_point_at, stale, passed, at_checkpoint_id, city,
+last_border {country, from_country, checkpoint_name, at} | null, eta}`.
+
+**`public_tracking(p_token text) → jsonb`** (anon):
+`{order {number, status, client_stage, loading_at, cargo_kind, unit, cargo_name, quantity, cars_count, origin, destination},
+origin, destination, stops[], trucks[], eta, generated_at}`; `trucks[]` — как в `order_route` плюс
+`borders[] {checkpoint_id, name, from_country, to_country, arrived_at, left_at, hours}` и `track [[lat, lon, at], …]` (≤ 500 точек);
+`eta` — самое позднее `to` машин. Ошибки `LINK_INVALID` (нет / отозвана), `LINK_EXPIRED` (заказ отменён или все рейсы
+закрыты/отменены больше 7 дней назад).
+
+**Виды.** `v_trips` + `client_stage, near_city, at_checkpoint {checkpoint_id, code, name, arrived_at, from_country, to_country,
+hours, avg_hours}, last_border {country, from_country, checkpoint_id, checkpoint_name, at}, stale, eta_from, eta_to`;
+`v_orders` + `client_stage, trips_delivered, checkpoint_ids`. Всё в конце, старые колонки на месте.
+
+**Остальные функции.**
+- `staff_set_order_route(p_order uuid, p_checkpoints uuid[])` — диспетчер/админ; повторы убираются, порядок сохраняется;
+  `ORDER_CLOSED` для завершённого/отменённого заказа, `VALIDATION 'checkpoint'` для неизвестного КПП.
+- `staff_upsert_checkpoint(p jsonb) → uuid` (`{id?, code, name {ru, kk, en, fa}, country_a, country_b, lat, lon, radius_km, active}`;
+  при правке можно передать только меняемые поля), `staff_set_checkpoint_active(p_id uuid, p_active boolean)` — только админ.
+  Ошибки `VALIDATION` с полем `code | name | country | coordinates | radius_km | number | checkpoint`.
+- `staff_border_now()` → `trip_id, order_id, order_number, plate, driver_name, status, checkpoint_id, checkpoint_code,
+  checkpoint_name, country_a, country_b, from_country, to_country, arrived_at, hours, avg_hours, last_lat, last_lon, last_point_at`.
+- `checkpoint_stats(p_days int default 7)` → `checkpoint_id, code, name, country_a, country_b, lat, lon, radius_km, active,
+  crossings, avg_hours, max_hours, open_now` (все КПП, и выключенные; любой вошедший; `p_days` 1…365).
+- `staff_border_analytics(p_weeks int default 8)` → `week, checkpoint_id, code, name, crossings, avg_hours, median_hours, max_hours`;
+  `staff_route_analytics(p_weeks int default 8)` → `week, origin_id, origin_name, destination_id, destination_name, trips,
+  avg_days, min_days, max_days, avg_border_hours` (`p_weeks` 1…104).
+- `create_tracking_link(p_order uuid) → text` (24 символа; `ORDER_CLOSED` для отменённого заказа),
+  `revoke_tracking_link(p_token text)`; чужой заказ — `NOT_FOUND`.
+- `driver_log_border(p_trip, p_country, p_at, p_lat, p_lon, p_checkpoint uuid default null)`: `p_country` можно не передавать,
+  если есть `p_checkpoint` (сторона берётся по направлению); `VALIDATION 'checkpoint'`, если страна — не сторона этого КПП.
+
+**Новые коды ошибок:** только `LINK_INVALID`, `LINK_EXPIRED`. Остальные уже были: `NOT_FOUND`, `NOT_ALLOWED`, `VALIDATION`,
+`ORDER_CLOSED`, `INVALID_STATE`.
+
+**Тесты:** pgTAP в `12_tracking.test.sql` (10 и 11 заняты в другой ветке).
+
+**Демо** (`e2e/demo_seed.mjs`): машины стоят на КПП Жибек Жолы, Алат – Фарап, Баджгиран по 3–15 ч, пересечения отмечает
+автоотметка; одна машина заказа «16 машин Хоргос → Тегеран» сейчас стоит на Алат – Фарап; у этого заказа маршрут задан явно.
+`./scripts/demo.sh restore` старого снимка (до этой миграции) больше не стирает справочники КПП и городов.

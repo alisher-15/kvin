@@ -192,6 +192,23 @@ String countryName(L l, String? code) => switch (code?.toUpperCase()) {
       _ => code ?? '—',
     };
 
+/// Country as the object of «Въехал в …» (accusative in Russian, dative in Kazakh, K-2).
+String countryInto(L l, String? code) => switch (code?.toUpperCase()) {
+      'KZ' => l.ctyIntoKZ,
+      'UZ' => l.ctyIntoUZ,
+      'KG' => l.ctyIntoKG,
+      'TM' => l.ctyIntoTM,
+      'IR' => l.ctyIntoIR,
+      'CN' => l.ctyIntoCN,
+      'RU' => l.ctyIntoRU,
+      'TJ' => l.ctyIntoTJ,
+      'AZ' => l.ctyIntoAZ,
+      'GE' => l.ctyIntoGE,
+      'TR' => l.ctyIntoTR,
+      'AF' => l.ctyIntoAF,
+      _ => code ?? '—',
+    };
+
 /// `client_stage` of a v_trips row, derived from the trip status on servers without it.
 String tripClientStage(Map t) {
   final s = t['client_stage'] as String?;

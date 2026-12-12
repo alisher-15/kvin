@@ -121,7 +121,7 @@ class _StaffMonitoringScreenState extends ConsumerState<StaffMonitoringScreen> {
   Widget build(BuildContext context) {
     final l = context.l;
     final lang = context.lang;
-    final staleMin = ref.watch(staleMinutesProvider);
+    final staleH = ref.watch(staleHoursProvider);
     final clients = ref.watch(_clientNamesProvider).value ?? const {};
     final borders = ref.watch(borderNowProvider);
     final borderByTrip = {for (final r in borders.value ?? const <Json>[]) '${r['trip_id']}': r};
@@ -133,7 +133,7 @@ class _StaffMonitoringScreenState extends ConsumerState<StaffMonitoringScreen> {
       data: (all) {
         // Problem rank: no signal, then a dispute to close, then too long at a border.
         int rank(Json t) {
-          if (tripIsStale(t, staleMin)) return 0;
+          if (tripIsStale(t, staleH)) return 0;
           if (t['status'] == 'disputed') return 1;
           final b = borderByTrip['${t['id']}'];
           if (b != null && borderTooLong(b)) return 2;
@@ -142,7 +142,7 @@ class _StaffMonitoringScreenState extends ConsumerState<StaffMonitoringScreen> {
 
         final q = _search.text.trim().toLowerCase();
         final trips = all.where((t) {
-          if (_noData && !tripIsStale(t, staleMin)) return false;
+          if (_noData && !tripIsStale(t, staleH)) return false;
           if (_client != null && t['client_id'] != _client) return false;
           if (_order != null && t['order_id'] != _order) return false;
           if (_status != null && t['status'] != _status) return false;
@@ -234,7 +234,7 @@ class _StaffMonitoringScreenState extends ConsumerState<StaffMonitoringScreen> {
                 separatorBuilder: (_, _) => const Divider(height: 1),
                 itemBuilder: (c, i) {
                   final t = trips[i];
-                  final stale = tripIsStale(t, staleMin);
+                  final stale = tripIsStale(t, staleH);
                   final b = borderByTrip['${t['id']}'];
                   final long = b != null && borderTooLong(b);
                   final color = toneColor(staffTripTone(t, stale: stale));
@@ -273,7 +273,7 @@ class _StaffMonitoringScreenState extends ConsumerState<StaffMonitoringScreen> {
           trips: trips,
           allForFit: all,
           zoom: _zoom,
-          staleMinutes: staleMin,
+          staleHours: staleH,
           onZoom: (z) {
             // Re-cluster on half-zoom steps only (pinch emits dozens of events per second).
             // Deferred: the map may report its first camera while it is being laid out.
@@ -375,14 +375,14 @@ class _TripsMap extends StatelessWidget {
     required this.trips,
     required this.allForFit,
     required this.zoom,
-    required this.staleMinutes,
+    required this.staleHours,
     required this.onZoom,
   });
   final MapController controller;
   final List<Json> trips;
   final List<Json> allForFit;
   final double zoom;
-  final int staleMinutes;
+  final double staleHours;
   final ValueChanged<double> onZoom;
 
   static const _cell = 56.0;
@@ -409,7 +409,7 @@ class _TripsMap extends StatelessWidget {
       cells.putIfAbsent(((o.dx / _cell).floor(), (o.dy / _cell).floor()), () => []).add(t);
     }
     final showLabels = zoom >= _labelZoom;
-    Color colorOf(Json t) => toneColor(staffTripTone(t, stale: tripIsStale(t, staleMinutes)));
+    Color colorOf(Json t) => toneColor(staffTripTone(t, stale: tripIsStale(t, staleHours)));
 
     final markers = <Marker>[];
     for (final group in cells.values) {
@@ -434,7 +434,7 @@ class _TripsMap extends StatelessWidget {
       final center = LatLng(pts.map((p) => p.latitude).reduce((a, b) => a + b) / pts.length,
           pts.map((p) => p.longitude).reduce((a, b) => a + b) / pts.length);
       // The bubble takes the most urgent tone inside it.
-      final tones = [for (final t in group) staffTripTone(t, stale: tripIsStale(t, staleMinutes))];
+      final tones = [for (final t in group) staffTripTone(t, stale: tripIsStale(t, staleHours))];
       final tone = tones.contains(Tone.problem)
           ? Tone.problem
           : tones.contains(Tone.you)

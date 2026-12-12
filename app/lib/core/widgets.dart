@@ -853,3 +853,16 @@ class _HoldToConfirmButtonState extends State<HoldToConfirmButton> with SingleTi
     );
   }
 }
+
+/// Keeps a column of cards readable on wide screens (K-6): centred, at most [maxWidth] wide.
+class MaxWidth extends StatelessWidget {
+  const MaxWidth({super.key, required this.child, this.maxWidth = 760});
+  final Widget child;
+  final double maxWidth;
+
+  @override
+  Widget build(BuildContext context) => Align(
+        alignment: Alignment.topCenter,
+        child: ConstrainedBox(constraints: BoxConstraints(maxWidth: maxWidth), child: child),
+      );
+}

@@ -188,6 +188,27 @@ async function shot(page, name) {
   await shot(fresh, '13_first_login_done');
   void code;
 
+  // ------------------------------------------------------------- public tracking page without login (T-6)
+  const trk = await api.from('v_orders').select('id').eq('notes', 'E2E: tracking').single();
+  const token = trk.data ? (await api.rpc('create_tracking_link', { p_order: trk.data.id })).data : null;
+  if (!token) {
+    failures.push('tracking demo order from e2e/scenario.mjs not found');
+  } else {
+    const pub = await (await browser.newContext({ viewport: { width: 400, height: 860 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true })).newPage();
+    await pub.goto(`${BASE}/#/t/${token}`);
+    await enableSemantics(pub);
+    await expectText(pub, /555BBB05/, 'public tracking page shows the truck without login');
+    await expectText(pub, /Жибек|Zhibek|ژیبک/, 'public tracking page shows the passed checkpoint');
+    const leaked = await pub.evaluate(() => /Ахметов|45\s?000/.test(document.body.innerText + [...document.querySelectorAll('[aria-label]')]
+      .map((e) => e.getAttribute('aria-label')).join(' ')));
+    if (leaked) failures.push('public tracking page shows the driver name or the rate');
+    console.log(`  ${leaked ? '✗' : '✓'} public tracking page hides the driver name and the rate`);
+    await shot(pub, '14_public_tracking');
+    await pub.goto(`${BASE}/#/t/not-a-real-token-000000000`);
+    await enableSemantics(pub);
+    await shot(pub, '15_public_tracking_invalid');
+  }
+
   await browser.close();
   if (failures.length) {
     console.log('FAILED:', failures);

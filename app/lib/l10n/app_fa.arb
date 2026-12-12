@@ -655,5 +655,19 @@
   "trkNoCarsYet": "فهرست خودروها پس از تخصیص توسط توزیع‌کننده نمایش داده می‌شود",
   "trkWhereNowTitle": "اکنون کجاست",
   "trkOpenOrder": "باز کردن سفارش",
-  "trkShowMore": "{n} مورد دیگر"
+  "trkShowMore": "{n} مورد دیگر",
+  "settingNoGpsHours": "«بدون داده» درباره کامیون پس از، ساعت",
+  "ctyIntoKZ": "قزاقستان",
+  "ctyIntoUZ": "ازبکستان",
+  "ctyIntoKG": "قرقیزستان",
+  "ctyIntoTM": "ترکمنستان",
+  "ctyIntoIR": "ایران",
+  "ctyIntoCN": "چین",
+  "ctyIntoRU": "روسیه",
+  "ctyIntoTJ": "تاجیکستان",
+  "ctyIntoAZ": "آذربایجان",
+  "ctyIntoGE": "گرجستان",
+  "ctyIntoTR": "ترکیه",
+  "ctyIntoAF": "افغانستان",
+  "trkNoOrdersDriver": "فعلاً سفارشی برای کامیون شما نیست. وقتی سفارش مناسبی بیاید اعلان دریافت می‌کنید؛ برای به‌روزرسانی به پایین بکشید."
 }

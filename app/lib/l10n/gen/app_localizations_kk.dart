@@ -1745,7 +1745,7 @@ class LKk extends L {
 
   @override
   String trkCrossedInto(String country) {
-    return 'Шекарадан өтті: $country';
+    return '$country кірді';
   }
 
   @override
@@ -2171,4 +2171,48 @@ class LKk extends L {
   String trkShowMore(String n) {
     return 'Тағы $n';
   }
+
+  @override
+  String get settingNoGpsHours =>
+      'Көлік туралы «Дерек жоқ» — неше сағаттан кейін';
+
+  @override
+  String get ctyIntoKZ => 'Қазақстанға';
+
+  @override
+  String get ctyIntoUZ => 'Өзбекстанға';
+
+  @override
+  String get ctyIntoKG => 'Қырғызстанға';
+
+  @override
+  String get ctyIntoTM => 'Түрікменстанға';
+
+  @override
+  String get ctyIntoIR => 'Иранға';
+
+  @override
+  String get ctyIntoCN => 'Қытайға';
+
+  @override
+  String get ctyIntoRU => 'Ресейге';
+
+  @override
+  String get ctyIntoTJ => 'Тәжікстанға';
+
+  @override
+  String get ctyIntoAZ => 'Әзербайжанға';
+
+  @override
+  String get ctyIntoGE => 'Грузияға';
+
+  @override
+  String get ctyIntoTR => 'Түркияға';
+
+  @override
+  String get ctyIntoAF => 'Ауғанстанға';
+
+  @override
+  String get trkNoOrdersDriver =>
+      'Қазір көлігіңізге тапсырыс жоқ. Лайықтысы шыққанда хабарлама келеді; жаңарту үшін төмен тартыңыз.';
 }

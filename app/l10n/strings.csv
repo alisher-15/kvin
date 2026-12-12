@@ -535,7 +535,7 @@ trkLastPointAgo,Последняя точка: {ago},Соңғы нүкте: {ago
 trkNoSignalSince,"Нет связи с {time}, последняя точка: {city}","{time} бастап байланыс жоқ, соңғы нүкте: {city}","No signal since {time}, last point: {city}",از {time} ارتباطی نیست، آخرین نقطه: {city}
 trkNoSignalSinceShort,Нет связи с {time},{time} бастап байланыс жоқ,No signal since {time},از {time} ارتباطی نیست
 trkAtCheckpointSince,На КПП {name} с {time},"{name} өткізу пунктінде, {time} бастап",At {name} checkpoint since {time},در گذرگاه {name} از {time}
-trkCrossedInto,Пересёк границу: {country},Шекарадан өтті: {country},Crossed into {country},ورود به {country}
+trkCrossedInto,Въехал в {country},{country} кірді,Entered {country},ورود به {country}
 trkCheckpoint,КПП {name},{name} өткізу пункті,{name} checkpoint,گذرگاه {name}
 trkHoursAtBorder,на границе {hours},шекарада {hours},{hours} at the border,{hours} در مرز
 trkHoursShort,{n} ч,{n} сағ,{n} h,{n} ساعت
@@ -655,3 +655,17 @@ trkNoCarsYet,"Список авто появится, когда диспетч�
 trkWhereNowTitle,Где сейчас,Қазір қайда,Where now,اکنون کجاست
 trkOpenOrder,Открыть заказ,Тапсырысты ашу,Open the order,باز کردن سفارش
 trkShowMore,Ещё {n},Тағы {n},{n} more,{n} مورد دیگر
+settingNoGpsHours,"«Нет данных» о машине через, ч",Көлік туралы «Дерек жоқ» — неше сағаттан кейін,"«No data» about a truck after, h",«بدون داده» درباره کامیون پس از، ساعت
+ctyIntoKZ,Казахстан,Қазақстанға,Kazakhstan,قزاقستان
+ctyIntoUZ,Узбекистан,Өзбекстанға,Uzbekistan,ازبکستان
+ctyIntoKG,Кыргызстан,Қырғызстанға,Kyrgyzstan,قرقیزستان
+ctyIntoTM,Туркменистан,Түрікменстанға,Turkmenistan,ترکمنستان
+ctyIntoIR,Иран,Иранға,Iran,ایران
+ctyIntoCN,Китай,Қытайға,China,چین
+ctyIntoRU,Россию,Ресейге,Russia,روسیه
+ctyIntoTJ,Таджикистан,Тәжікстанға,Tajikistan,تاجیکستان
+ctyIntoAZ,Азербайджан,Әзербайжанға,Azerbaijan,آذربایجان
+ctyIntoGE,Грузию,Грузияға,Georgia,گرجستان
+ctyIntoTR,Турцию,Түркияға,Türkiye,ترکیه
+ctyIntoAF,Афганистан,Ауғанстанға,Afghanistan,افغانستان
+trkNoOrdersDriver,"Сейчас нет заказов для вашей машины. Когда появится подходящий, придёт уведомление; потяните вниз, чтобы обновить.",Қазір көлігіңізге тапсырыс жоқ. Лайықтысы шыққанда хабарлама келеді; жаңарту үшін төмен тартыңыз.,No orders for your truck right now. You will get a notification when a suitable one appears; pull down to refresh.,فعلاً سفارشی برای کامیون شما نیست. وقتی سفارش مناسبی بیاید اعلان دریافت می‌کنید؛ برای به‌روزرسانی به پایین بکشید.

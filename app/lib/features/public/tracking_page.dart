@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/cargo.dart';
 import '../../core/errors.dart';
 import '../../core/format.dart';
 import '../../core/labels.dart';
@@ -110,6 +111,10 @@ class _Body extends StatelessWidget {
           ),
         const SizedBox(height: 10),
         Text('$origin ${context.arrow} $dest', style: t.headlineSmall?.copyWith(fontWeight: FontWeight.w700, height: 1.15)),
+        if (_map(data['order']) case final o?) ...[
+          const SizedBox(height: 4),
+          Text(cargoLine(l, o, lang), style: t.bodyMedium?.copyWith(color: Kvin.textSecondary)),
+        ],
         if (eta != null) ...[
           const SizedBox(height: 6),
           Row(children: [
@@ -150,12 +155,13 @@ class _Body extends StatelessWidget {
         ),
       );
     }
-    return ListView(padding: const EdgeInsets.only(top: 6), children: [
+    return MaxWidth(
+        child: ListView(padding: const EdgeInsets.only(top: 6), children: [
       Padding(padding: const EdgeInsets.fromLTRB(16, 6, 16, 6), child: map),
       header,
       trucksCard,
       hint,
-    ]);
+    ]));
   }
 }
 

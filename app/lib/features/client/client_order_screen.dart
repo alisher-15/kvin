@@ -7,7 +7,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../core/cargo.dart';
-import '../../core/config.dart';
 import '../../core/format.dart';
 import '../../core/labels.dart';
 import '../../core/supa.dart';
@@ -23,9 +22,6 @@ final orderTripsProvider = FutureProvider.autoDispose.family<List<Json>, String>
 final orderRowProvider = FutureProvider.autoDispose.family<Json?, String>((ref, id) async {
   return await sb.from('v_orders').select().eq('id', id).maybeSingle();
 });
-
-/// Public tracking link of a token (T-6). The web build uses go_router's default hash strategy.
-String trackingUrl(String token) => '${Config.webAppUrl}/#/t/$token';
 
 /// C-3 / K-3: the whole convoy of an order on the route map and the metro scheme.
 class ClientOrderScreen extends ConsumerStatefulWidget {
@@ -126,7 +122,9 @@ class _ClientOrderScreenState extends ConsumerState<ClientOrderScreen> {
           final cards = <Widget>[
             if (!wide) Padding(padding: const EdgeInsets.fromLTRB(16, 10, 16, 6), child: map),
             if (order != null) _OrderHeader(order: order, route: route),
-            if (list.isEmpty)
+            if (list.isEmpty && order != null && orderClientStage(order) == 'cancelled')
+              const SizedBox.shrink()
+            else if (list.isEmpty)
               SectionCard(
                 child: Padding(
                   padding: const EdgeInsets.symmetric(vertical: 8),
@@ -151,13 +149,17 @@ class _ClientOrderScreenState extends ConsumerState<ClientOrderScreen> {
           return RefreshIndicator(
             onRefresh: () async => _invalidate(),
             child: wide
-                ? Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Expanded(
-                        flex: 5,
-                        child: ListView(padding: const EdgeInsets.only(top: 6, bottom: 32), children: cards)),
-                    Expanded(flex: 6, child: Padding(padding: const EdgeInsets.fromLTRB(4, 12, 16, 16), child: map)),
-                  ])
-                : ListView(padding: const EdgeInsets.only(bottom: 32), children: cards),
+                ? MaxWidth(
+                    maxWidth: 1600,
+                    child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Expanded(
+                          flex: 5,
+                          child: ListView(padding: const EdgeInsets.only(top: 6, bottom: 32), children: cards)),
+                      Expanded(flex: 6, child: Padding(padding: const EdgeInsets.fromLTRB(4, 12, 16, 16), child: map)),
+                    ]))
+                : MaxWidth(
+                    maxWidth: widget.embedded ? 900 : 760,
+                    child: ListView(padding: const EdgeInsets.only(bottom: 32), children: cards)),
           );
         },
       ),
@@ -180,7 +182,8 @@ class _OrderHeader extends StatelessWidget {
     final stage = orderClientStage(order);
     final total = (order['trips_count'] as num?)?.toInt() ?? 0;
     final delivered = (order['trips_delivered'] as num?)?.toInt() ?? (order['trips_closed'] as num?)?.toInt() ?? 0;
-    final moving = (order['trips_moving'] as num?)?.toInt() ?? 0;
+    // trips_moving counts every trip that has left loading, delivered ones too (K-4)
+    final moving = ((((order['trips_moving'] as num?)?.toInt() ?? 0) - delivered).clamp(0, total)).toInt();
     return SectionCard(
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Row(children: [

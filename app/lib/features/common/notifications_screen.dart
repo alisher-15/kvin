@@ -13,6 +13,12 @@ import '../../l10n/gen/app_localizations.dart';
 
 /// Types that need someone's attention: shown on top while unread (G-5).
 const importantNotificationTypes = {
+  'border_near', // driver: confirm the crossing (V-1)
+  'reserve_offer', // driver: a place is offered for 3 h
+  'receipt_review', // staff: a receipt to check
+  'trip_unloaded', // client: accept the trip
+  'trip_without_cars',
+  'doc_expiring',
   'driver_refused',
   'trip_disputed',
   'dispute_opened',

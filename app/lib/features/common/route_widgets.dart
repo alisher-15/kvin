@@ -4,6 +4,7 @@ import 'package:intl/intl.dart' show DateFormat, NumberFormat;
 import 'package:latlong2/latlong.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/config.dart';
 import '../../core/format.dart';
 import '../../core/labels.dart';
 import '../../core/supa.dart';
@@ -13,7 +14,7 @@ import '../../l10n/gen/app_localizations.dart';
 import 'trip_data.dart';
 import 'trip_widgets.dart';
 
-export '../../core/labels.dart' show countryName, clientStageLabel, Tone, toneColor, stageTone;
+export '../../core/labels.dart' show countryName, countryInto, clientStageLabel, Tone, toneColor, stageTone;
 
 // ============================================================== data
 
@@ -48,6 +49,10 @@ LatLng? _ll(dynamic lat, dynamic lon) {
   final a = asNum(lat), b = asNum(lon);
   return a == null || b == null ? null : LatLng(a.toDouble(), b.toDouble());
 }
+
+/// Public tracking link of a token (T-6, page `/t/:token`). The web build keeps go_router's default
+/// hash URL strategy, so the path goes after `#`.
+String trackingUrl(String token) => '${Config.webAppUrl}/#/t/$token';
 
 // ============================================================== text helpers
 
@@ -104,19 +109,20 @@ String? whereNowLine(L l, String lang, Map<String, dynamic> tripOrTruck) {
   if (stale) {
     return cityName == null || cityName.isEmpty
         ? l.trkNoSignalSinceShort(fmtClock(at, lang))
-        : l.trkNoSignalSince(fmtClock(at, lang), cityName);
+        : l.trkNoSignalSince(cityName, fmtClock(at, lang)); // generated args are alphabetical: city, time
   }
   final cp = _map(m['at_checkpoint']);
   if (cp != null && cp['name'] != null) {
     return l.trkAtCheckpointSince(locName(cp['name'], lang), fmtClock(parseTs(cp['arrived_at']) ?? at, lang));
   }
   if (cityName != null && cityName.isNotEmpty) {
-    return l.trkWhereNow(countryName(l, city!['country_code'] as String?), cityName, ago(l, at));
+    // generated args are alphabetical: ago, city, country
+    return l.trkWhereNow(ago(l, at), cityName, countryName(l, city!['country_code'] as String?));
   }
   return l.trkLastPointAgo(ago(l, at));
 }
 
-/// K-2: «Пересёк границу: Узбекистан, КПП Жибек Жолы, 14:20, на границе 5 ч».
+/// K-2: «Въехал в Узбекистан, КПП Жибек Жолы, 14:20, на границе 5 ч».
 ///
 /// [e]: a `trip_events` border row (country_code, at), `last_border` (country, checkpoint_name, at)
 /// or a route stop (name, to_country, left_at, hours). [stop]: the route stop of the same checkpoint,
@@ -128,7 +134,7 @@ String borderLine(L l, String lang, Map<String, dynamic> e, {Map<String, dynamic
   final at = parseTs(e['left_at'] ?? e['at'] ?? stop?['left_at']);
   final hours = asNum(e['hours'] ?? stop?['hours']);
   return [
-    l.trkCrossedInto(countryName(l, country)),
+    l.trkCrossedInto(countryInto(l, country)),
     if (name != null && name.isNotEmpty) l.trkCheckpoint(name),
     if (at != null && withTime) fmtClock(at, lang),
     if (hours != null) l.trkHoursAtBorder(fmtHours(l, hours, lang)),
@@ -145,11 +151,30 @@ String? nextStopLine(L l, String lang, Json? route) {
   final next = routeStops(route).where((s) => s['state'] != 'passed').firstOrNull;
   if (next != null) {
     final (a, b) = stopDir(next);
-    return l.trkNextBorder(countryDir(a, b), l.trkCheckpoint(locName(next['name'], lang)));
+    // generated args are alphabetical: checkpoint, dir
+    return l.trkNextBorder(l.trkCheckpoint(locName(next['name'], lang)), countryDir(a, b));
   }
   final dest = _map(route['destination']);
   if (dest == null) return null;
   return l.trkNextUnloading(locName(dest['name'], lang));
+}
+
+/// V-1: the checkpoint the truck stands at — the open crossing the server saw, else a checkpoint
+/// still ahead within [radiusKm] of a fresh position (auto-detection off or not yet processed).
+Json? checkpointHere(Json? route, {Set<String> skip = const {}, double radiusKm = 5}) {
+  final stops = routeStops(route).where((s) => !skip.contains(s['checkpoint_id'])).toList();
+  final open = stops.where((s) => s['state'] == 'at').firstOrNull;
+  if (open != null) return open;
+  final cur = _map(route?['current']);
+  final here = _ll(cur?['lat'], cur?['lon']);
+  if (here == null || cur?['stale'] == true) return null;
+  const dist = Distance();
+  for (final s in stops) {
+    if (s['state'] == 'passed') continue;
+    final p = _ll(s['lat'], s['lon']);
+    if (p != null && dist.as(LengthUnit.Kilometer, here, p) <= radiusKm) return s;
+  }
+  return null;
 }
 
 // ============================================================== progress model

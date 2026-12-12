@@ -310,10 +310,7 @@ class _DriverTripScreenState extends ConsumerState<DriverTripScreen> {
                   await _refreshLocal();
                 }),
                 if (status == 'in_transit' || status == 'arrived') ...[
-                  if (routeStops(route)
-                          .where((s) => s['state'] == 'at' && !_queuedCps.contains(s['checkpoint_id']))
-                          .firstOrNull
-                      case final open?)
+                  if (checkpointHere(route, skip: _queuedCps) case final open?)
                     _AtCheckpointCard(
                         stop: open,
                         onMark: () async {

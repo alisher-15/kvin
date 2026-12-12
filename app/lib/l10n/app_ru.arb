@@ -906,7 +906,7 @@
       }
     }
   },
-  "trkCrossedInto": "Пересёк границу: {country}",
+  "trkCrossedInto": "Въехал в {country}",
   "@trkCrossedInto": {
     "placeholders": {
       "country": {
@@ -1216,5 +1216,19 @@
         "type": "String"
       }
     }
-  }
+  },
+  "settingNoGpsHours": "«Нет данных» о машине через, ч",
+  "ctyIntoKZ": "Казахстан",
+  "ctyIntoUZ": "Узбекистан",
+  "ctyIntoKG": "Кыргызстан",
+  "ctyIntoTM": "Туркменистан",
+  "ctyIntoIR": "Иран",
+  "ctyIntoCN": "Китай",
+  "ctyIntoRU": "Россию",
+  "ctyIntoTJ": "Таджикистан",
+  "ctyIntoAZ": "Азербайджан",
+  "ctyIntoGE": "Грузию",
+  "ctyIntoTR": "Турцию",
+  "ctyIntoAF": "Афганистан",
+  "trkNoOrdersDriver": "Сейчас нет заказов для вашей машины. Когда появится подходящий, придёт уведомление; потяните вниз, чтобы обновить."
 }

@@ -9,7 +9,11 @@
 --   * orders.checkpoint_ids — the order's route as a list of checkpoints (empty = picked automatically)
 --   * trip_events       — + checkpoint_id, from_country, source
 --   * auto-detection of borders inside ingest_locations (setting border_autodetect, default on)
---   * ETA (setting eta_enabled, default off: outside the TZ, the customer decides)
+--   * ETA (setting trip_eta_enabled, numeric, default 0 = off: outside the TZ, the customer decides)
+--
+-- Setting keys are shared with the review-fixes branch (trip_eta_enabled, alert_no_gps_hours): both insert
+-- them with the same defaults and «on conflict do nothing», so the branches merge without a second switch.
+-- Our ETA is app.trip_eta (border-aware); public.trip_eta (straight line) belongs to that branch.
 --
 -- Everything is additive: old app builds keep working (driver_log_border keeps its 5-argument
 -- call, views only get new columns at the end).
@@ -19,17 +23,25 @@
 -- Settings
 -- -----------------------------------------------------------------------------
 insert into public.settings (key, value) values
-  ('border_autodetect', 'true'),
-  ('eta_enabled', 'false'),
+  ('border_autodetect', 'true'),          -- T-2 auto marks at checkpoints
+  ('trip_eta_enabled', '0'),              -- T-5 ETA: numeric, 0 = off, 1 = on (admin switch writes 1/0)
   ('eta_avg_kmh', '45'),
   ('eta_road_factor', '1.25'),
   ('eta_border_default_hours', '6'),
-  ('stale_after_minutes', '120')
+  ('alert_no_gps_hours', '2')             -- K-5 «no connection» after N hours without GPS (client and staff)
 on conflict (key) do nothing;
 
-create or replace function app.setting_bool(p_key text, p_default boolean) returns boolean
+-- A switch stored as a number (1/0, like trip_eta_enabled) or as a boolean: never fails on either,
+-- because v_trips reads it for every row.
+create or replace function app.setting_flag(p_key text, p_default boolean) returns boolean
 language sql stable security definer set search_path = '' as $$
-  select coalesce((select (s.value #>> '{}')::boolean from public.settings s where s.key = p_key), p_default)
+  select coalesce((
+    select case jsonb_typeof(s.value)
+             when 'boolean' then (s.value #>> '{}')::boolean
+             when 'number' then (s.value #>> '{}')::numeric <> 0
+             when 'string' then lower(trim(s.value #>> '{}')) in ('1', 'true', 'on', 'yes')
+           end
+    from public.settings s where s.key = p_key), p_default)
 $$;
 
 -- -----------------------------------------------------------------------------
@@ -116,6 +128,8 @@ alter table public.border_crossings enable row level security;
 alter table public.cities enable row level security;
 alter table public.tracking_links enable row level security;
 revoke all on public.checkpoints, public.border_crossings, public.cities, public.tracking_links from anon;
+revoke insert, update, delete, truncate
+  on public.checkpoints, public.border_crossings, public.cities, public.tracking_links from authenticated;
 
 create policy checkpoints_read on public.checkpoints for select to authenticated using (true);
 create policy cities_read on public.cities for select to authenticated using (true);
@@ -650,7 +664,7 @@ declare
   v_new uuid[] := '{}';
   b record;
 begin
-  if not app.setting_bool('border_autodetect', true) then
+  if not app.setting_flag('border_autodetect', true) then
     return;
   end if;
   select * into v_t from public.trips where id = p_trip;
@@ -702,7 +716,7 @@ begin
         if exists (select 1 from public.border_crossings bc
                    where bc.trip_id = p_trip and bc.checkpoint_id = v_cp.id
                      and p.t between bc.arrived_at - interval '12 hours'
-                                 and coalesce(bc.left_at, bc.arrived_at) + interval '6 hours') then
+                                 and coalesce(bc.left_at, bc.arrived_at) + interval '12 hours') then
           continue;
         end if;
         v_id := null;
@@ -882,6 +896,13 @@ begin
       end if;
     end if;
   end if;
+
+  -- the driver says this border is passed: an auto-detected crossing of the same border at another
+  -- checkpoint must not keep the truck «at the border»
+  update public.border_crossings
+     set left_at = least(greatest(v_at, arrived_at), now()), event_id = coalesce(event_id, v_event)
+   where trip_id = p_trip and left_at is null and to_country = v_to
+     and checkpoint_id is distinct from v_cp.id;
 end $$;
 
 -- -----------------------------------------------------------------------------
@@ -930,7 +951,7 @@ create or replace function app.trip_stale(p_status public.trip_status, p_last_po
 language sql stable security definer set search_path = '' as $$
   select p_status in ('to_loading', 'at_loading', 'in_transit', 'arrived')
      and coalesce(p_last_point_at, p_updated_at)
-         < now() - make_interval(mins => app.setting_num('stale_after_minutes', 120)::int)
+         < now() - make_interval(mins => greatest(round(app.setting_num('alert_no_gps_hours', 2) * 60), 1)::int)
 $$;
 
 create or replace function app.trip_at_checkpoint(p_trip uuid) returns jsonb
@@ -974,7 +995,7 @@ language sql stable security definer set search_path = '' as $$
 $$;
 
 -- -----------------------------------------------------------------------------
--- T-5: ETA (null while settings.eta_enabled is false, and for trips not on the road)
+-- T-5: ETA (null while settings.trip_eta_enabled = 0, and for trips not on the road)
 --   distance: last point -> checkpoints still ahead -> unloading place, × eta_road_factor, at eta_avg_kmh
 --   borders: average hours at each checkpoint ahead (eta_border_default_hours without history),
 --            the rest of the average at the checkpoint the truck stands at
@@ -1002,7 +1023,7 @@ declare
   v_to timestamptz;
   r record;
 begin
-  if not app.setting_bool('eta_enabled', false) then
+  if not app.setting_flag('trip_eta_enabled', false) then
     return null;
   end if;
   select * into v_t from public.trips where id = p_trip;
@@ -1155,15 +1176,29 @@ begin
                     when v_x_cp is not null or v_m_id is not null then 'passed' end));
   end loop;
 
-  -- crossings off the route, placed after the route checkpoint passed before them
+  -- crossings off the route: in place of the route checkpoint of the same border the truck did not use
+  -- (crossed at Zhibek Zholy instead of Yallama), otherwise after the route checkpoint passed before them
   for x in
-    select tc.* from app.trip_crossings(p_trip) tc
+    select tc.*, c.country_a::text as ca, c.country_b::text as cb
+    from app.trip_crossings(p_trip) tc join public.checkpoints c on c.id = tc.checkpoint_id
     where not (tc.checkpoint_id = any (v_route)) order by tc.arrived_at
   loop
-    select coalesce(max((i ->> '_k')::numeric), 0) + 0.5 into v_k
+    v_k := null;
+    select (i ->> '_k')::numeric into v_k
     from jsonb_array_elements(v_items) i
-    where (i ->> 'on_route')::boolean and i ->> 'arrived_at' is not null
-      and (i ->> 'arrived_at')::timestamptz <= x.arrived_at;
+    where (i ->> 'on_route')::boolean and i ->> 'state' is null
+      and array[i ->> 'country_a', i ->> 'country_b'] @> array[x.ca, x.cb]
+    order by (i ->> '_k')::numeric limit 1;
+    if v_k is not null then
+      select coalesce(jsonb_agg(i order by ord), '[]'::jsonb) into v_items
+      from jsonb_array_elements(v_items) with ordinality as e(i, ord)
+      where not ((i ->> 'on_route')::boolean and (i ->> '_k')::numeric = v_k);
+    else
+      select coalesce(max((i ->> '_k')::numeric), 0) + 0.5 into v_k
+      from jsonb_array_elements(v_items) i
+      where (i ->> 'on_route')::boolean and i ->> 'arrived_at' is not null
+        and (i ->> 'arrived_at')::timestamptz <= x.arrived_at;
+    end if;
     v_items := v_items || (
       select jsonb_build_array(jsonb_build_object(
         'checkpoint_id', c.id, 'code', c.code, 'name', c.name, 'country_a', c.country_a, 'country_b', c.country_b,
@@ -1725,7 +1760,7 @@ grant execute on function public.public_tracking(text) to anon;
 
 -- helpers read by views (security_invoker) and other functions
 grant execute on function
-  app.setting_bool(text, boolean), app.distance_km(double precision, double precision, double precision, double precision),
+  app.setting_flag(text, boolean), app.distance_km(double precision, double precision, double precision, double precision),
   app.nearest_city(double precision, double precision), app.country_chain(text, text[], text),
   app.order_route_checkpoints(uuid), app.route_countries(uuid, uuid[]), app.route_to_side(text, text, text[]),
   app.checkpoint_avg_hours(uuid, int), app.hours_between(timestamptz, timestamptz), app.checkpoint_suffix(jsonb),

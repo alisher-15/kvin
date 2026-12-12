@@ -139,7 +139,7 @@ void main() {
     test('direction stays left-to-right inside Persian text', () {
       final d = countryDir('KZ', 'UZ');
       expect(d, contains('KZ → UZ'));
-      expect(d.startsWith('⁦') && d.endsWith('⁩'), isTrue);
+      expect(d.startsWith('\u2066') && d.endsWith('\u2069'), isTrue);
       expect(countryDir(null, 'TM'), contains('? → TM'));
     });
 

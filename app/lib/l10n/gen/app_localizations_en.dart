@@ -1748,7 +1748,7 @@ class LEn extends L {
 
   @override
   String trkCrossedInto(String country) {
-    return 'Crossed into $country';
+    return 'Entered $country';
   }
 
   @override
@@ -2176,4 +2176,47 @@ class LEn extends L {
   String trkShowMore(String n) {
     return '$n more';
   }
+
+  @override
+  String get settingNoGpsHours => '«No data» about a truck after, h';
+
+  @override
+  String get ctyIntoKZ => 'Kazakhstan';
+
+  @override
+  String get ctyIntoUZ => 'Uzbekistan';
+
+  @override
+  String get ctyIntoKG => 'Kyrgyzstan';
+
+  @override
+  String get ctyIntoTM => 'Turkmenistan';
+
+  @override
+  String get ctyIntoIR => 'Iran';
+
+  @override
+  String get ctyIntoCN => 'China';
+
+  @override
+  String get ctyIntoRU => 'Russia';
+
+  @override
+  String get ctyIntoTJ => 'Tajikistan';
+
+  @override
+  String get ctyIntoAZ => 'Azerbaijan';
+
+  @override
+  String get ctyIntoGE => 'Georgia';
+
+  @override
+  String get ctyIntoTR => 'Türkiye';
+
+  @override
+  String get ctyIntoAF => 'Afghanistan';
+
+  @override
+  String get trkNoOrdersDriver =>
+      'No orders for your truck right now. You will get a notification when a suitable one appears; pull down to refresh.';
 }

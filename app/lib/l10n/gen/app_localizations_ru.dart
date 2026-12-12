@@ -1743,7 +1743,7 @@ class LRu extends L {
 
   @override
   String trkCrossedInto(String country) {
-    return 'Пересёк границу: $country';
+    return 'Въехал в $country';
   }
 
   @override
@@ -2170,4 +2170,47 @@ class LRu extends L {
   String trkShowMore(String n) {
     return 'Ещё $n';
   }
+
+  @override
+  String get settingNoGpsHours => '«Нет данных» о машине через, ч';
+
+  @override
+  String get ctyIntoKZ => 'Казахстан';
+
+  @override
+  String get ctyIntoUZ => 'Узбекистан';
+
+  @override
+  String get ctyIntoKG => 'Кыргызстан';
+
+  @override
+  String get ctyIntoTM => 'Туркменистан';
+
+  @override
+  String get ctyIntoIR => 'Иран';
+
+  @override
+  String get ctyIntoCN => 'Китай';
+
+  @override
+  String get ctyIntoRU => 'Россию';
+
+  @override
+  String get ctyIntoTJ => 'Таджикистан';
+
+  @override
+  String get ctyIntoAZ => 'Азербайджан';
+
+  @override
+  String get ctyIntoGE => 'Грузию';
+
+  @override
+  String get ctyIntoTR => 'Турцию';
+
+  @override
+  String get ctyIntoAF => 'Афганистан';
+
+  @override
+  String get trkNoOrdersDriver =>
+      'Сейчас нет заказов для вашей машины. Когда появится подходящий, придёт уведомление; потяните вниз, чтобы обновить.';
 }

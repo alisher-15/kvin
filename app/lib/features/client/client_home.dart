@@ -57,7 +57,7 @@ class _ClientHomeState extends ConsumerState<ClientHome> {
     return Scaffold(
       appBar: AppBar(title: Text(l.myOrders), actions: commonActions()),
       body: !wide
-          ? list
+          ? MaxWidth(child: list)
           : Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               SizedBox(width: 460, child: list),
               const VerticalDivider(width: 1),
@@ -84,7 +84,8 @@ class _ClientOrderCard extends StatelessWidget {
     final t = Theme.of(context).textTheme;
     final total = (o['trips_count'] as num?)?.toInt() ?? 0;
     final delivered = (o['trips_delivered'] as num?)?.toInt() ?? (o['trips_closed'] as num?)?.toInt() ?? 0;
-    final moving = (o['trips_moving'] as num?)?.toInt() ?? 0;
+    // trips_moving counts every trip that has left loading, delivered ones too (K-4)
+    final moving = ((((o['trips_moving'] as num?)?.toInt() ?? 0) - delivered).clamp(0, total)).toInt();
     final stage = orderClientStage(o);
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 6, 16, 6),

@@ -432,9 +432,87 @@ async function main() {
   must(await admin.from('settings').update({ value: true }).eq('key', 'prices_enabled'), 'prices back on');
   must(await admin.from('settings').update({ value: 'first_come' }).eq('key', 'order_mode'), 'first come back on');
 
+  // ===================================================================== tracking (docs/TRACKING_DESIGN.md)
+  console.log('Tracking: GPS through a checkpoint marks the border, the client sees it, a link without login (T-2, T-6)');
+  const trkOrder = must(await disp.from('orders').insert({
+    client_id: clientRow.id, origin_id: byEn('Almaty'), destination_id: byEn('Tashkent'), transit_countries: [],
+    loading_at: new Date(Date.now() + 2 * 864e5).toISOString(), rate_per_unit: 45000, notes: 'E2E: tracking',
+  }).select('id, number').single(), 'tracking order');
+  must(await disp.rpc('staff_import_cars', { p_order: trkOrder.id, p_cars: [
+    { vin: 'LVVDB21B200000001', make: 'Haval', model: 'H6', year: 2025 },
+    { vin: 'LVVDB21B200000002', make: 'Haval', model: 'H6', year: 2025 },
+  ] }), 'tracking cars');
+  must(await disp.rpc('staff_publish_order', { p_order: trkOrder.id }), 'tracking publish');
+  const tb = must(await d2.rpc('driver_book', { p_order: trkOrder.id }), 'd2 takes the tracking order');
+  const tbPath = `${d2.uid}/${tb}/kaspi.jpg`;
+  must(await d2.storage.from('receipts').upload(tbPath, JPEG, { contentType: 'image/jpeg', upsert: true }), 'tracking receipt upload');
+  must(await d2.rpc('driver_submit_receipt', { p_booking: tb, p_path: tbPath }), 'tracking receipt');
+  must(await disp.rpc('staff_review_receipt', { p_booking: tb, p_approve: true }), 'tracking confirm');
+  const tt = must(await disp.from('v_trips').select('id').eq('order_id', trkOrder.id).single(), 'tracking trip');
+  must(await d2.rpc('driver_set_trip_status', { p_trip: tt.id, p_status: 'to_loading', p_lat: 43.24, p_lon: 76.89 }), 'to_loading');
+  must(await d2.rpc('driver_set_trip_status', { p_trip: tt.id, p_status: 'at_loading', p_lat: 43.24, p_lon: 76.89 }), 'at_loading');
+  for (const [kind, file, body, type] of [['loading_video', 'v.mp4', MP4, 'video/mp4'], ['loading_waybill', 'cmr.jpg', JPEG, 'image/jpeg']]) {
+    const p = `${tt.id}/loading/${file}`;
+    must(await d2.storage.from('trip-media').upload(p, body, { contentType: type, upsert: true }), `tracking ${kind}`);
+    must(await d2.rpc('driver_add_media', { p_trip: tt.id, p_kind: kind, p_path: p, p_recorded_at: new Date().toISOString() }), kind);
+  }
+  must(await d2.rpc('driver_set_trip_status', { p_trip: tt.id, p_status: 'in_transit', p_lat: 43.24, p_lon: 76.89 }), 'in_transit');
+  const cp = must(await d2.from('checkpoints').select('id, lat, lon, name').eq('code', 'kz_uz_zhibek_zholy').single(), 'checkpoint');
+  // GPS points must be after "loaded" and not in the future: take them a second apart from now on
+  const t0 = Date.now() + 500;
+  const at = (s, km) => ({ t: new Date(t0 + s * 1000).toISOString(), lat: cp.lat + km / 111.2, lon: cp.lon, acc: 10, spd: 40, bat: 70 });
+  const sleepUntil = async (ms) => { while (Date.now() < ms) await new Promise((r) => setTimeout(r, 100)); };
+  await sleepUntil(t0 + 3500);
+  check(must(await d2.rpc('ingest_locations', { p_trip: tt.id, p_points: [at(1, 20), at(2, 1), at(3, 0.2)] }), 'approach') === 3,
+    'GPS batch approaching the Zhibek Zholy checkpoint stored');
+  let ct = must(await client.from('v_trips').select('client_stage, at_checkpoint, last_border').eq('id', tt.id).single(), 'client trip');
+  check(ct.client_stage === 'at_border' && ct.at_checkpoint?.checkpoint_id === cp.id,
+    'client sees the truck "at the border", at Zhibek Zholy (T-2, G-2)');
+  const tripNotifs = async (c, type) => must(await c.from('notifications').select('type, params'), 'notifs')
+    .filter((n) => n.params?.trip_id === tt.id && n.type === type);
+  check((await tripNotifs(client, 'trip_at_border')).length === 1, 'client gets the "at the border" push');
+  check((await tripNotifs(d2, 'border_near')).length === 1, 'driver gets "you are at the checkpoint"');
+  check(must(await disp.rpc('staff_border_now'), 'border now').some((r) => r.trip_id === tt.id && r.to_country === 'UZ'),
+    'dispatcher sees the truck in "at the border now" (A-5)');
+  await expectError(client.rpc('staff_border_now'), 'NOT_ALLOWED', 'the client cannot read "at the border now"');
+  await sleepUntil(t0 + 4500);
+  check(must(await d2.rpc('ingest_locations', { p_trip: tt.id, p_points: [at(3, 0.2), at(4, -10)] }), 'leave') === 1,
+    'GPS batch past the checkpoint stored (the repeated point is skipped)');
+  ct = must(await client.from('v_trips').select('client_stage, at_checkpoint, last_border').eq('id', tt.id).single(), 'client trip');
+  check(ct.client_stage === 'in_transit' && ct.at_checkpoint === null && ct.last_border?.country === 'UZ'
+    && ct.last_border?.from_country === 'KZ' && ct.last_border?.checkpoint_id === cp.id,
+    'client sees the border passed: Kazakhstan → Uzbekistan at Zhibek Zholy');
+  const borderPush = await tripNotifs(client, 'trip_border');
+  check(borderPush.length === 1 && !!borderPush[0].params.checkpoint, 'client gets one "border passed" push naming the checkpoint');
+  const tRoute = must(await client.rpc('trip_route', { p_trip: tt.id }), 'trip route');
+  check(tRoute.stops?.[0]?.checkpoint_id === cp.id && tRoute.stops[0].state === 'passed' && tRoute.client_stage === 'in_transit',
+    'trip_route: the checkpoint is passed on the route scheme (K-1)');
+  await expectError(pars.rpc('trip_route', { p_trip: tt.id }), 'NOT_FOUND', "another company's client cannot read the route");
+
+  const token = must(await client.rpc('create_tracking_link', { p_order: trkOrder.id }), 'tracking link');
+  check(typeof token === 'string' && token.length >= 24, 'client creates a tracking link (T-6)');
+  check(must(await client.rpc('create_tracking_link', { p_order: trkOrder.id }), 'again') === token, 'asked again: the same link');
+  await expectError(pars.rpc('create_tracking_link', { p_order: trkOrder.id }), 'NOT_FOUND', "another company's client cannot make a link");
+  const anon = createClient(URL, KEY, { auth: { persistSession: false, autoRefreshToken: false } });
+  const pub = must(await anon.rpc('public_tracking', { p_token: token }), 'public tracking');
+  check(pub.order?.number === trkOrder.number && pub.stops?.length === 1 && pub.trucks?.length === 1
+    && pub.trucks[0].plate === '555BBB05' && pub.trucks[0].track?.length >= 4 && pub.trucks[0].borders?.length === 1,
+    'anonymous visitor sees the order, the route, the truck, its track and border');
+  const pubText = JSON.stringify(pub);
+  check(!/"(rate[a-z_]*|[a-z_]*_rate[a-z_]*|[a-z_]*deposit[a-z_]*|[a-z_]*phone[a-z_]*|driver_name|client_name|full_name|company_name|[a-z_]*media[a-z_]*|[a-z_]*path[a-z_]*|notes)":/.test(pubText)
+    && !pubText.includes('Ахметов') && !pubText.includes('45000') && !pubText.includes('E2E: tracking'),
+    'the public page has no money, phones, names, notes or media');
+  const { error: anonTable } = await anon.from('border_crossings').select('id');
+  check(!!anonTable, 'anonymous visitor cannot read the crossings table');
+  must(await client.rpc('revoke_tracking_link', { p_token: token }), 'revoke');
+  await expectError(anon.rpc('public_tracking', { p_token: token }), 'LINK_INVALID', 'revoked link no longer opens');
+  const demoToken = must(await client.rpc('create_tracking_link', { p_order: trkOrder.id }), 'demo link');
+  check(demoToken !== token, 'a new link after revoking has a new token');
+
   console.log(`\n${passed} passed, ${failures.length} failed`);
   if (failures.length) { console.log(failures.map((f) => ` - ${f}`).join('\n')); process.exit(1); }
   console.log(`Demo orders №${order.number} (cars) and №${cement.number} (100 t of cement) left in the database for manual testing.`);
+  console.log(`Tracking demo: order №${trkOrder.number} is past the Zhibek Zholy checkpoint; public page /#/t/${demoToken}`);
 }
 
 main().catch((e) => { console.error(e); process.exit(1); });

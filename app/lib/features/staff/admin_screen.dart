@@ -10,6 +10,7 @@ import '../../core/supa.dart';
 import '../../core/widgets.dart';
 import 'clients_screen.dart';
 import 'staff_shell.dart';
+import 'staff_tones.dart' show settingOn;
 
 final docTypesAdminProvider = FutureProvider.autoDispose<List<Json>>(
     (ref) async => rows(await sb.from('document_types').select().order('sort', ascending: true)));
@@ -63,7 +64,8 @@ class _SettingsTabState extends ConsumerState<_SettingsTab> {
   bool _eta = false;
 
   /// Tracking settings (T-2, T-5, K-5) with their defaults when the row is missing.
-  static const _tracking = {'eta_avg_kmh': 45, 'eta_border_default_hours': 6, 'stale_after_minutes': 120};
+  /// `alert_no_gps_hours` is in hours (shared with the review-fixes branch); `trip_eta_enabled` is numeric 0/1.
+  static const _tracking = {'eta_avg_kmh': 45, 'eta_border_default_hours': 6, 'alert_no_gps_hours': 2};
 
   static const _numeric = ['deposit_default', 'free_cancel_hours', 'hold_minutes', 'reserve_offer_hours', 'video_retention_months',
     'waybill_photos_max'];
@@ -93,7 +95,7 @@ class _SettingsTabState extends ConsumerState<_SettingsTab> {
           _firstCome = isFirstCome(s);
           _loadingLock = s['loading_time_lock'] == true;
           _borderAuto = s['border_autodetect'] != false;
-          _eta = s['eta_enabled'] == true;
+          _eta = settingOn(s['trip_eta_enabled']);
           for (final e in _tracking.entries) {
             c(e.key).text = '${s[e.key] ?? e.value}';
           }
@@ -173,7 +175,7 @@ class _SettingsTabState extends ConsumerState<_SettingsTab> {
             ),
             const SizedBox(height: 12),
             for (final (k, label) in [
-              ('stale_after_minutes', l.settingStaleMinutes),
+              ('alert_no_gps_hours', l.settingNoGpsHours),
               if (_eta) ('eta_avg_kmh', l.settingEtaKmh),
               if (_eta) ('eta_border_default_hours', l.settingEtaBorderHours),
             ]) ...[
@@ -206,9 +208,10 @@ class _SettingsTabState extends ConsumerState<_SettingsTab> {
                       {'key': 'order_mode', 'value': _firstCome ? 'first_come' : 'queue'},
                       {'key': 'loading_time_lock', 'value': _loadingLock},
                       {'key': 'border_autodetect', 'value': _borderAuto},
-                      {'key': 'eta_enabled', 'value': _eta},
+                      {'key': 'trip_eta_enabled', 'value': _eta ? 1 : 0},
                       for (final k in _tracking.keys)
-                        if (num.tryParse(c(k).text.trim()) case final v? when v > 0) {'key': k, 'value': v},
+                        if (num.tryParse(c(k).text.trim().replaceAll(',', '.')) case final v? when v > 0)
+                          {'key': k, 'value': v},
                       for (final k in _numeric)
                         if (num.tryParse(c(k).text.trim()) != null) {'key': k, 'value': num.parse(c(k).text.trim())},
                       {'key': 'dispatcher_phone', 'value': c('dispatcher_phone').text.replaceAll(RegExp(r'\D'), '')},

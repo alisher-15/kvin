@@ -5,7 +5,8 @@ import '../l10n/gen/app_localizations.dart';
 /// Picks a value from a {ru, kk, en, fa} JSON map.
 String locName(dynamic json, String lang) {
   if (json is Map) {
-    final v = json[lang] ?? json['ru'] ?? (json.values.isNotEmpty ? json.values.first : null);
+    // Persian falls back to English rather than Cyrillic (towns are often named in ru/kk/en only).
+    final v = json[lang] ?? (lang == 'fa' ? json['en'] : null) ?? json['ru'] ?? (json.values.isNotEmpty ? json.values.first : null);
     return v?.toString() ?? '';
   }
   return json?.toString() ?? '';
