@@ -16,12 +16,6 @@ import '../common/trip_widgets.dart';
 import '../staff/reports.dart';
 import 'client_order_screen.dart';
 
-/// Review C-2: the approximate arrival time, only while the truck is on the road (and the setting is on).
-final tripEtaProvider = FutureProvider.autoDispose.family<Json?, String>((ref, id) async {
-  final r = await rpc('trip_eta', {'p_trip': id});
-  return r == null ? null : (r as Map).cast<String, dynamic>();
-});
-
 /// C-4..C-6: trip details, videos, documents and acceptance of the whole trip (BR-29).
 class ClientTripScreen extends ConsumerStatefulWidget {
   const ClientTripScreen({super.key, required this.tripId});
@@ -44,10 +38,7 @@ class _ClientTripScreenState extends ConsumerState<ClientTripScreen> {
           schema: 'public',
           table: 'trips',
           filter: PostgresChangeFilter(type: PostgresChangeFilterType.eq, column: 'id', value: widget.tripId),
-          callback: (_) {
-            invalidateTrip(ref, widget.tripId);
-            ref.invalidate(tripEtaProvider(widget.tripId));
-          },
+          callback: (_) => invalidateTrip(ref, widget.tripId),
         )
         .subscribe();
   }

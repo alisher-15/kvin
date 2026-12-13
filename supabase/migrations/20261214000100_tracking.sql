@@ -2010,3 +2010,26 @@ grant execute on function
   app.close_open_crossings(uuid, public.trip_status),
   app.trip_eta_calc(uuid, double precision, double precision, timestamptz), app.refresh_trip_eta(uuid)
   to service_role;
+
+-- -----------------------------------------------------------------------------
+-- One arrival time. public.trip_eta (20261213000300_review_ux, straight line × 1.25) now returns the
+-- border-aware estimate above; the signature and the fields an old build reads (eta, km_left, kmh) stay.
+-- -----------------------------------------------------------------------------
+create or replace function public.trip_eta(p_trip uuid) returns jsonb
+language plpgsql stable security definer set search_path = '' as $$
+declare
+  v_t public.trips;
+  v_eta jsonb;
+begin
+  if not app.can_view_trip(p_trip) then perform app.fail('NOT_FOUND'); end if;
+  select * into v_t from public.trips where id = p_trip;
+  if v_t.status <> 'in_transit' or v_t.last_lat is null then return null; end if;
+  v_eta := app.eta_now(coalesce(v_t.eta_cache, app.trip_eta(p_trip)), v_t.status);
+  if v_eta is null then return null; end if;
+  return v_eta || jsonb_build_object(
+    'eta', v_eta -> 'to',
+    'km_left', v_eta -> 'km',
+    'kmh', app.setting_num('eta_avg_kmh', 45));
+end $$;
+revoke execute on function public.trip_eta(uuid) from public, anon;
+grant execute on function public.trip_eta(uuid) to authenticated, service_role;
