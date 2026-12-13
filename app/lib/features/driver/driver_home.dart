@@ -8,6 +8,7 @@ import '../../core/labels.dart';
 import '../../core/supa.dart';
 import '../../core/widgets.dart';
 import '../common/simple_screens.dart';
+import 'display_prefs.dart';
 import 'driver_data.dart';
 import '../../core/theme.dart';
 
@@ -87,7 +88,7 @@ class _OrdersTab extends ConsumerWidget {
         value: ref.watch(feedProvider),
         onRetry: () => ref.invalidate(feedProvider),
         data: (orders) => orders.isEmpty
-            ? ListView(children: [const SizedBox(height: 80), EmptyState(l.noOrders)])
+            ? ListView(children: [const SizedBox(height: 80), EmptyState(l.trkNoOrdersDriver, icon: Icons.inbox_outlined)])
             : ListView.builder(
                 padding: const EdgeInsets.fromLTRB(0, 10, 0, 24),
                 itemCount: orders.length,
@@ -135,12 +136,12 @@ class OrderFeedCard extends StatelessWidget {
                         style: t.labelMedium?.copyWith(color: Kvin.textMuted, fontFeatures: Kvin.tabular)),
                   ),
                   booked
-                      ? StatusChip(bookingStatusLabel(l, myStatus), statusColor(myStatus))
+                      ? StatusChip(bookingStatusLabel(l, myStatus), toneColor(bookingTone('driver', myStatus)))
                       : free > 0
                           ? StatusChip(
                               general ? l.freeQty(fmtQty(l, free, unit, lang)) : l.freePlaces(fmtNum(free, lang)),
-                              Kvin.success)
-                          : StatusChip(l.onlyReserve, Kvin.warning),
+                              toneColor(Tone.you))
+                          : StatusChip(l.onlyReserve, toneColor(Tone.neutral)),
                 ]),
                 const SizedBox(height: 8),
                 Text('${locName(o['origin_name'], lang)} ${context.arrow} ${locName(o['destination_name'], lang)}',
@@ -199,7 +200,10 @@ class _MyTripsTab extends ConsumerWidget {
         value: ref.watch(myBookingsProvider),
         onRetry: () => ref.invalidate(myBookingsProvider),
         data: (list) => list.isEmpty
-            ? ListView(children: [const SizedBox(height: 80), EmptyState(l.noData)])
+            ? ListView(children: [
+                const SizedBox(height: 80),
+                EmptyState(l.trkNoTripsDriver, icon: Icons.local_shipping_outlined),
+              ])
             : ListView.builder(
                 padding: const EdgeInsets.symmetric(vertical: 10),
                 itemCount: list.length,
@@ -215,8 +219,10 @@ class _MyTripsTab extends ConsumerWidget {
                       subtitle: Padding(
                         padding: const EdgeInsets.only(top: 6),
                         child: Wrap(spacing: 6, runSpacing: 4, children: [
-                          StatusChip(bookingStatusLabel(l, b['status'] as String?), statusColor(b['status'] as String?)),
-                          if (tripStatus != null) StatusChip(tripStatusLabel(l, tripStatus), statusColor(tripStatus)),
+                          StatusChip(bookingStatusLabel(l, b['status'] as String?),
+                              toneColor(bookingTone('driver', b['status'] as String?))),
+                          if (tripStatus != null)
+                            StatusChip(tripStatusLabel(l, tripStatus), toneColor(tripTone('driver', tripStatus))),
                           if (b['deposit_status'] != null)
                             StatusChip('${l.deposit}: ${depositStatusLabel(l, b['deposit_status'] as String?)}',
                                 statusColor(b['deposit_status'] as String?)),
@@ -249,8 +255,31 @@ class _ProfileTab extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l;
     final state = ref.watch(driverStateProvider);
+    final display = ref.watch(displayPrefsProvider);
     return ListView(children: [
       const AccountCard(),
+      // G-6: large text and high contrast for the cab and the sun (off by default)
+      SectionCard(
+        title: l.trkDisplay,
+        child: Column(children: [
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            secondary: const Icon(Icons.format_size),
+            title: Text(l.trkBigFont),
+            subtitle: Text(l.trkBigFontHint),
+            value: display.bigFont,
+            onChanged: (v) => ref.read(displayPrefsProvider.notifier).setBigFont(v),
+          ),
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            secondary: const Icon(Icons.contrast),
+            title: Text(l.trkHighContrast),
+            subtitle: Text(l.trkHighContrastHint),
+            value: display.highContrast,
+            onChanged: (v) => ref.read(displayPrefsProvider.notifier).setHighContrast(v),
+          ),
+        ]),
+      ),
       AsyncBody(
         value: state,
         data: (s) => SectionCard(

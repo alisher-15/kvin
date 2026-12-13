@@ -10,6 +10,7 @@ import '../../core/supa.dart';
 import '../../core/widgets.dart';
 import '../../l10n/gen/app_localizations.dart';
 import 'excel_io.dart';
+import 'staff_tones.dart';
 
 final depositsProvider = FutureProvider.autoDispose.family<List<Json>, String>((ref, filter) async {
   var q = sb.from('v_deposits').select();
@@ -103,7 +104,7 @@ class _DepositsState extends ConsumerState<_Deposits> {
                               },
                               child: Text(l.markRefunded),
                             )
-                          : StatusChip(depositStatusLabel(l, s), statusColor(s)),
+                          : StatusChip(depositStatusLabel(l, s), toneColor(staffDepositTone(s))),
                       onTap: () => context.go('/staff/orders/${d['order_id']}'),
                     );
                   },
@@ -219,7 +220,7 @@ class _PayoutsState extends ConsumerState<_Payouts> {
                               },
                               child: Text(prices ? l.markPaid : l.markSettled),
                             )
-                          : StatusChip(_payoutLabel(l, p, prices), statusColor('paid')),
+                          : StatusChip(_payoutLabel(l, p, prices), toneColor(staffPayoutTone(p['status'] as String?))),
                       onTap: () => context.go('/staff/trips/${p['trip_id']}'),
                     );
                   },

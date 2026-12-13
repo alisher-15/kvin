@@ -1,6 +1,7 @@
 // Fills a CLEAN local database with a realistic demo for showing the product to the customer:
 // 3 clients, 16 drivers of every body type, 12 orders in every status (cars, cement, fruit in a reefer,
-// tiles in a container, a flatbed, a draft, a cancelled one), live GPS tracks, borders, loading/unloading
+// tiles in a container, a flatbed, a draft, a cancelled one), live GPS tracks, borders (auto-marked at
+// checkpoints, one truck standing at a checkpoint now), loading/unloading
 // videos, waybill photos, receipts, a dispute, a closed dispute with a deduction, payouts, an account
 // deletion request and drivers waiting for document review.
 //
@@ -75,6 +76,32 @@ function track(route, from, to, upTo = 1) {
   }
   return pts;
 }
+// Waits at border checkpoints (T-2): the truck stands at the checkpoint for `hours`, then the rest of the
+// track is squeezed so it still ends at the same time. `hours = null`: it stands there until the end (on the
+// border right now). The server's geofence turns this into border crossings with the time at the border.
+function withBorderWaits(pts, kpp, waits) {
+  let out = pts.map((p) => ({ ...p, ms: Date.parse(p.t) }));
+  for (const [code, hours] of waits) {
+    const cp = kpp[code];
+    if (!cp) throw new Error(`no checkpoint ${code}`);
+    const end = out[out.length - 1].ms;
+    const d = (p) => (p.lat - cp.lat) ** 2 + (p.lon - cp.lon) ** 2;
+    let i = out.reduce((best, p, k) => (d(p) < d(out[best]) ? k : best), 0);
+    if (d(out[i]) > 0.3 ** 2) continue; // the truck has not got there yet
+    const at = hours == null ? Math.max(out[i].ms, end - 3.5 * H) : out[i].ms;
+    const wait = hours == null ? end - at : Math.min(hours * H, (end - at) * 0.8);
+    const stand = [];
+    for (let ms = at; ms <= at + wait; ms += 0.5 * H) {
+      const j = (stand.length % 5) * 0.002; // a few hundred metres of shuffling in the queue
+      stand.push({ ms, lat: cp.lat + j, lon: cp.lon - j, acc: 12, spd: 0, bat: 70 });
+    }
+    const before = out.filter((p) => p.ms < at);
+    const after = hours == null ? [] : out.filter((p) => p.ms > at).map((p) => ({ ...p, ms: at + wait + 15 * 60e3 + (p.ms - at) * (end - at - wait - 15 * 60e3) / (end - at) }));
+    out = [...before, ...stand, ...after];
+  }
+  return out.map(({ ms, ...p }) => ({ ...p, t: iso(ms) }));
+}
+
 // KZ plate "777AAA02" -> trailer "778AAA02"; other formats get a "P" suffix
 const trailerPlate = (p) => /^\d{3}[A-Z]{3}\d{2}$/.test(p) ? `${String((+p.slice(0, 3) + 1) % 1000).padStart(3, '0')}${p.slice(3)}` : `${p.slice(0, -2)}P${p.slice(-2)}`;
 
@@ -153,6 +180,7 @@ async function main() {
 
   const loc = must(await disp.from('locations').select('id, name'), 'locations');
   const L = (en) => loc.find((l) => l.name.en === en).id;
+  const KPP = Object.fromEntries(must(await disp.from('checkpoints').select('code, lat, lon'), 'checkpoints').map((k) => [k.code, k]));
   const orderNo = {};
   async function order(key, row) {
     const o = must(await disp.from('orders').insert({ loading_at: iso(now + 7 * D), ...row }).select('id, number').single(), `order ${key}`);
@@ -191,15 +219,15 @@ async function main() {
   }
   // drive a trip: to_loading → at_loading → loaded (+media, GPS, borders) → optionally arrived → unloaded
   async function drive(c, trip, { route, start, until = 'in_transit', progress = 1, end, borders = [], waybill, qty, seal }) {
+    // borders: [checkpoint code, hours at the border | null = standing there now]
     const [ll0, ll1] = [route[0], route[route.length - 1]];
     await status(c, trip, 'to_loading', start - 6 * H, { p_lat: ll0[0] + 0.3, p_lon: ll0[1] + 0.3 });
     await status(c, trip, 'at_loading', start - 2 * H, { p_lat: ll0[0], p_lon: ll0[1] });
     if (until === 'at_loading') return;
     await addMedia(c, trip, 'loading', start - 1 * H, waybill, ll0);
     await status(c, trip, 'in_transit', start, { p_lat: ll0[0], p_lon: ll0[1], p_loaded_qty: qty ?? null, p_seal_no: seal ?? null });
-    const pts = track(route, start, end, until === 'in_transit' ? progress : 1);
+    const pts = withBorderWaits(track(route, start, end, until === 'in_transit' ? progress : 1), KPP, borders);
     must(await c.rpc('ingest_locations', { p_trip: trip, p_points: pts }), 'gps');
-    for (const country of borders) must(await c.rpc('driver_log_border', { p_trip: trip, p_country: country }), 'border');
     if (until === 'in_transit') return;
     await status(c, trip, 'arrived', end, { p_lat: ll1[0], p_lon: ll1[1] });
     if (until === 'arrived') return;
@@ -214,12 +242,14 @@ async function main() {
     rate_per_unit: 55000, notes: 'Растаможка в Хоргосе, получатель встречает в Тегеране' });
   await importCars(o1, 16, [['Chery', 'Tiggo 7 Pro'], ['Chery', 'Tiggo 8 Pro'], ['Haval', 'Jolion'], ['Geely', 'Monjaro']]);
   must(await disp.rpc('staff_publish_order', { p_order: o1.id }), 'publish');
+  must(await disp.rpc('staff_set_order_route', { p_order: o1.id,
+    p_checkpoints: ['kz_uz_zhibek_zholy', 'uz_tm_alat_farap', 'tm_ir_bajgiran'].map((k) => KPP[k].id) }), 'route');
   await book(D_['11'], o1); await book(D_['12'], o1);
   pastLoading[o1.id] = now - 5 * D;
   await drive(D_['11'], await tripOf(D_['11'], o1), { route: ROUTES.khorgos_tehran, start: now - 5 * D, end: now - 20 * 60e3, progress: 0.62,
-    borders: ['UZ', 'TM'], waybill: 'waybill_cars.jpg', seal: 'KZ 008811' });
+    borders: [['kz_uz_zhibek_zholy', 5], ['uz_tm_alat_farap', null]], waybill: 'waybill_cars.jpg', seal: 'KZ 008811' });
   await drive(D_['12'], await tripOf(D_['12'], o1), { route: ROUTES.khorgos_tehran, start: now - 5 * D + 3 * H, end: now - 2 * H, until: 'arrived',
-    borders: ['UZ', 'TM', 'IR'], waybill: 'waybill_cars.jpg', seal: 'KZ 008812' });
+    borders: [['kz_uz_zhibek_zholy', 4], ['uz_tm_alat_farap', 11], ['tm_ir_bajgiran', 7]], waybill: 'waybill_cars.jpg', seal: 'KZ 008812' });
 
   log('Order: 6 cars Khorgos → Mashhad, delivered, paid');
   const o2 = await order('cars_mashhad_done', { client_id: C.pars, origin_id: L('Khorgos'), destination_id: L('Mashhad'), transit_countries: ['UZ', 'TM', 'IR'], rate_per_unit: 52000 });
@@ -228,7 +258,8 @@ async function main() {
   await book(D_['13'], o2);
   pastLoading[o2.id] = now - 12 * D;
   const t2 = await tripOf(D_['13'], o2);
-  await drive(D_['13'], t2, { route: ROUTES.khorgos_mashhad, start: now - 12 * D, end: now - 5 * D, until: 'unloaded', borders: ['UZ', 'TM', 'IR'], waybill: 'waybill_cars.jpg' });
+  await drive(D_['13'], t2, { route: ROUTES.khorgos_mashhad, start: now - 12 * D, end: now - 5 * D, until: 'unloaded',
+    borders: [['kz_uz_zhibek_zholy', 6], ['uz_tm_alat_farap', 14], ['tm_ir_bajgiran', 5]], waybill: 'waybill_cars.jpg' });
   must(await pars.rpc('client_decide_trip', { p_trip: t2, p_accept: true }), 'accept');
   const pay2 = must(await disp.from('v_payouts').select('id').eq('trip_id', t2).single(), 'payout');
   must(await disp.rpc('staff_mark_payout_paid', { p_payout: pay2.id, p_comment: 'Kaspi, перевод №DEMO-7781' }), 'paid');
@@ -276,10 +307,10 @@ async function main() {
   await book(D_['26'], o5); await book(D_['33'], o5);
   pastLoading[o5.id] = now - 6 * D;
   await drive(D_['26'], await tripOf(D_['26'], o5), { route: ROUTES.almaty_mashhad, start: now - 6 * D, end: now - 8 * H, until: 'unloaded',
-    borders: ['UZ', 'TM', 'IR'], waybill: 'waybill_fruit.jpg', qty: 19.8, seal: 'KZ 006630' });
+    borders: [['kz_uz_zhibek_zholy', 3], ['uz_tm_alat_farap', 8], ['tm_ir_bajgiran', 6]], waybill: 'waybill_fruit.jpg', qty: 19.8, seal: 'KZ 006630' });
   // GPS stopped 3 h ago: shows up on the dashboard as "no data for more than 2 h"
   await drive(D_['33'], await tripOf(D_['33'], o5), { route: ROUTES.almaty_mashhad, start: now - 6 * D + 2 * H, end: now - 3 * H, progress: 0.8,
-    borders: ['UZ', 'TM'], waybill: 'waybill_fruit.jpg', qty: 20, seal: 'KZ 006631' });
+    borders: [['kz_uz_zhibek_zholy', 4], ['uz_tm_alat_farap', 10]], waybill: 'waybill_fruit.jpg', qty: 20, seal: 'KZ 006631' });
 
   log('Order: tiles in a 40 ft container Mashhad → Almaty, receipt waits for review');
   const o6 = await order('tiles', { client_id: C.demo, origin_id: L('Mashhad'), destination_id: L('Almaty'), transit_countries: ['TM', 'UZ'],
@@ -308,7 +339,8 @@ async function main() {
   await book(D_['37'], o12);
   pastLoading[o12.id] = now - 15 * D;
   const t12 = await tripOf(D_['37'], o12);
-  await drive(D_['37'], t12, { route: ROUTES.tashkent_almaty, start: now - 15 * D, end: now - 11 * D, until: 'unloaded', waybill: 'waybill_tiles.jpg', qty: 20 });
+  await drive(D_['37'], t12, { route: ROUTES.tashkent_almaty, start: now - 15 * D, end: now - 11 * D, until: 'unloaded',
+    borders: [['kz_uz_zhibek_zholy', 3]], waybill: 'waybill_tiles.jpg', qty: 20 });
   must(await client.rpc('client_decide_trip', { p_trip: t12, p_accept: false, p_comment: 'Машина пришла на 2 суток позже согласованного, простой склада.' }), 'dispute 12');
   must(await disp.rpc('staff_close_trip', { p_trip: t12, p_resolution: 'Опоздание подтверждено по GPS-треку. Удержание за простой.',
     p_deduction: 30000, p_deduction_reason: 'Опоздание на выгрузку 2 суток' }), 'close with deduction');

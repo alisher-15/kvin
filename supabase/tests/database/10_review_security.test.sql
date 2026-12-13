@@ -129,8 +129,9 @@ select is(has_function_privilege('authenticated', 'public.service_orphan_trip_me
 
 -- ------------------------------------------------------------------ S-11 privileges
 select is((select count(*)::int from pg_proc p join pg_namespace n on n.oid = p.pronamespace
-           where n.nspname = 'public' and has_function_privilege('anon', p.oid, 'execute')), 0,
-          'S-11: anon can execute no function in public');
+           where n.nspname = 'public' and has_function_privilege('anon', p.oid, 'execute')
+             and p.oid <> 'public.public_tracking(text)'::regprocedure), 0,
+          'S-11: anon can execute no function in public, except the tracking link (T-6)');
 select is((select count(*)::int from pg_default_acl d, aclexplode(d.defaclacl) a
            where d.defaclrole = 'postgres'::regrole and d.defaclnamespace = 'public'::regnamespace
              and d.defaclobjtype = 'f' and a.grantee = 'anon'::regrole), 0,

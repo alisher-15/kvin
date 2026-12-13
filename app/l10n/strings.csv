@@ -226,7 +226,7 @@ dashAwaiting,Ждут приёмки клиентом,Клиент қабылд�
 dashRefunds,Залоги к возврату,Қайтарылатын кепілдер,Deposits to refund,ودیعه‌های قابل بازپرداخت
 dashPayouts,Выплаты к выполнению,Орындалатын төлемдер,Payouts to make,پرداخت‌های معوق
 dashActiveTrips,Активные рейсы,Белсенді рейстер,Active trips,سفرهای فعال
-dashStale,Нет данных более 2 ч,2 сағаттан астам дерек жоқ,No data for over 2 h,بیش از ۲ ساعت بدون داده
+dashStale,Нет связи с машиной,Көлікпен байланыс жоқ,No signal from the truck,بدون اتصال با کامیون
 dashOpenOrders,Открытые заказы,Ашық тапсырыстар,Open orders,سفارش‌های باز
 approve,Принять,Қабылдау,Approve,تأیید
 reject,Отклонить,Қабылдамау,Reject,رد
@@ -515,6 +515,165 @@ staffPhone,Телефон для водителей,Жүргізушілерге
 errManagerNotStaff,Менеджером может быть только диспетчер или админ,Менеджер тек диспетчер немесе әкімші бола алады,Only a dispatcher or admin can be a manager,فقط اپراتور یا مدیر سیستم می‌تواند مدیر باشد
 errReserveDisabled,"Резерв выключен: заказ берёт тот, кто первым примет",Резерв өшірулі: тапсырысты бірінші қабылдаған алады,The reserve is off: the order goes to whoever takes it first,رزرو غیرفعال است: سفارش به اولین پذیرنده می‌رسد
 cancelRefundGranted,Залог вернётся: диспетчер разрешил отказ без потерь.,Кепіл қайтарылады: диспетчер шығынсыз бас тартуға рұқсат берді.,The deposit will be refunded: the dispatcher allowed refusing without loss.,ودیعه بازگردانده می‌شود: اپراتور انصراف بدون ضرر را مجاز کرده است.
+stgSearching,Ищем машины,Көліктер ізделуде,Looking for trucks,در جستجوی کامیون
+stgFound,Машины найдены,Көліктер табылды,Trucks found,کامیون‌ها پیدا شدند
+stgToLoading,Едет на погрузку,Тиеуге бара жатыр,Heading to loading,در راه بارگیری
+stgInTransit,В пути,Жолда,In transit,در مسیر
+stgAtBorder,На границе,Шекарада,At the border,در مرز
+stgUnloading,На выгрузке,Түсіруде,Unloading,در حال تخلیه
+stgDelivered,Доставлено,Жеткізілді,Delivered,تحویل شد
+stgCancelled,Отменён,Бас тартылды,Cancelled,لغو شد
+ctyKZ,Казахстан,Қазақстан,Kazakhstan,قزاقستان
+ctyUZ,Узбекистан,Өзбекстан,Uzbekistan,ازبکستان
+ctyKG,Кыргызстан,Қырғызстан,Kyrgyzstan,قرقیزستان
+ctyTM,Туркменистан,Түрікменстан,Turkmenistan,ترکمنستان
+ctyIR,Иран,Иран,Iran,ایران
+ctyCN,Китай,Қытай,China,چین
+ctyRU,Россия,Ресей,Russia,روسیه
+ctyTJ,Таджикистан,Тәжікстан,Tajikistan,تاجیکستان
+ctyAZ,Азербайджан,Әзербайжан,Azerbaijan,آذربایجان
+ctyGE,Грузия,Грузия,Georgia,گرجستان
+ctyTR,Турция,Түркия,Türkiye,ترکیه
+ctyAF,Афганистан,Ауғанстан,Afghanistan,افغانستان
+trkWhereNow,"{country}, около {city}, {ago}","{country}, {city} маңында, {ago}","{country}, near {city}, {ago}",{country}، نزدیک {city}، {ago}
+trkLastPointAgo,Последняя точка: {ago},Соңғы нүкте: {ago},Last point: {ago},آخرین نقطه: {ago}
+trkNoSignalSince,"Нет связи с {time}, последняя точка: {city}","{time} бастап байланыс жоқ, соңғы нүкте: {city}","No signal since {time}, last point: {city}",از {time} ارتباطی نیست، آخرین نقطه: {city}
+trkNoSignalSinceShort,Нет связи с {time},{time} бастап байланыс жоқ,No signal since {time},از {time} ارتباطی نیست
+trkAtCheckpointSince,На КПП {name} с {time},"{name} өткізу пунктінде, {time} бастап",At {name} checkpoint since {time},در گذرگاه {name} از {time}
+trkCrossedInto,Въехал в {country},{country} кірді,Entered {country},ورود به {country}
+trkCheckpoint,КПП {name},{name} өткізу пункті,{name} checkpoint,گذرگاه {name}
+trkHoursAtBorder,на границе {hours},шекарада {hours},{hours} at the border,{hours} در مرز
+trkHoursShort,{n} ч,{n} сағ,{n} h,{n} ساعت
+trkMinShort,{n} мин,{n} мин,{n} min,{n} دقیقه
+trkLoadingPoint,Погрузка,Тиеу,Loading,بارگیری
+trkUnloadingPoint,Выгрузка,Түсіру,Unloading,تخلیه
+trkPassedAt,Пройден {time},{time} өтті,Passed {time},عبور {time}
+trkWaitingSince,Стоит с {time},{time} бастап тұр,Waiting since {time},در انتظار از {time}
+trkNext,Следующий,Келесі,Next,بعدی
+trkUsually,обычно {hours},әдетте {hours},usually {hours},معمولاً {hours}
+trkEta,Прибудет примерно {dates},Шамамен {dates} жетеді,Arrives around {dates},رسیدن حدوداً {dates}
+trkNextBorder,"Дальше: граница {dir}, {checkpoint}","Әрі қарай: шекара {dir}, {checkpoint}","Next: border {dir}, {checkpoint}",بعدی: مرز {dir}، {checkpoint}
+trkNextUnloading,"Дальше: выгрузка, {city}","Әрі қарай: түсіру, {city}","Next: unloading, {city}",بعدی: تخلیه، {city}
+trkRouteNotReady,Маршрут ещё не построен,Бағыт әлі құрылмаған,The route is not ready yet,مسیر هنوز آماده نیست
+trkNoEvents,Отметок пока нет,Әзірге белгілер жоқ,No marks yet,هنوز علامتی ثبت نشده
+trkSearching,Ищем машины…,Көліктер ізделуде…,Looking for trucks…,در جستجوی کامیون…
+trkAtCheckpointNow,На КПП,Өткізу пунктінде,At the checkpoint,در گذرگاه
+navBack,Назад,Артқа,Back,بازگشت
+analytics,Аналитика,Аналитика,Analytics,تحلیل
+tripCrumb,Рейс {plate},Рейс {plate},Trip {plate},سفر {plate}
+checkpointsDirectory,Справочник КПП,ӨБП анықтамалығы,Border checkpoints,فهرست گذرگاه‌های مرزی
+orderNeed,Нужно,Керек,Needed,لازم
+orderTakenCount,Взяли,Алды,Taken,گرفته شده
+orderMoving,В пути,Жолда,On the way,در راه
+onTrucks,на {n} машинах,{n} көлікте,on {n} trucks,روی {n} کامیون
+moreActions,Ещё,Тағы,More,بیشتر
+searchTripsHint,"Номер, водитель, заказ, клиент","Нөмір, жүргізуші, тапсырыс, клиент","Plate, driver, order, client",پلاک، راننده، سفارش، مشتری
+sortProblemsFirst,Сначала проблемы,Алдымен мәселелер,Problems first,اول مشکلات
+byCheckpoint,По КПП,ӨБП бойынша,By checkpoint,بر اساس گذرگاه
+onMap,На карте,Картада,On the map,روی نقشه
+longAtBorder,Долго на границе,Шекарада ұзақ,Long at the border,مدت طولانی در مرز
+hoursAtCheckpoint,{h} на КПП,ӨБП-да {h},{h} at the checkpoint,{h} در گذرگاه
+usuallyHours,обычно {h},әдетте {h},usually {h},معمولاً {h}
+sinceTime,с {time},{time} бастап,since {time},از {time}
+nobodyAtBorder,"Сейчас на границе никого нет. Машины появятся здесь, когда подъедут к КПП.",Қазір шекарада ешкім жоқ. Көліктер ӨБП-ға жеткенде осында шығады.,Nobody is at a border now. Trucks show up here when they reach a checkpoint.,اکنون کسی در مرز نیست. کامیون‌ها هنگام رسیدن به گذرگاه اینجا نمایش داده می‌شوند.
+noTripsMatch,Ничего не нашлось. Сбросьте фильтры или измените поиск.,Ештеңе табылмады. Сүзгілерді тастаңыз немесе іздеуді өзгертіңіз.,Nothing found. Clear the filters or change the search.,چیزی پیدا نشد. فیلترها را پاک کنید یا جستجو را تغییر دهید.
+clearFilters,Сбросить фильтры,Сүзгілерді тастау,Clear filters,پاک کردن فیلترها
+dashAtBorder,На границе сейчас,Қазір шекарада,At the border now,اکنون در مرز
+dashAtBorderLongest,дольше всех {h} на {checkpoint},ең ұзағы {h} — {checkpoint},longest {h} at {checkpoint},طولانی‌ترین {h} در {checkpoint}
+routeAuto,Автоматически по странам маршрута,Бағыт елдері бойынша автоматты,Automatic by route countries,خودکار بر اساس کشورهای مسیر
+routeEdit,Изменить маршрут,Бағытты өзгерту,Edit route,ویرایش مسیر
+routePickHint,Отметьте КПП в порядке проезда. Ничего не отмечено — подберём автоматически.,ӨБП-ларды өту ретімен белгілеңіз. Ештеңе белгіленбесе — автоматты таңдаймыз.,Tick checkpoints in the order the trucks pass them. Nothing ticked — we pick them automatically.,گذرگاه‌ها را به ترتیب عبور علامت بزنید. اگر چیزی علامت نخورد، خودکار انتخاب می‌کنیم.
+routeResetAuto,Сбросить на авто,Автоға қайтару,Reset to automatic,بازگشت به خودکار
+bordersTitle,Границы,Шекаралар,Borders,مرزها
+colCheckpoint,КПП,ӨБП,Checkpoint,گذرگاه
+colDirection,Откуда → куда,Қайдан → қайда,From → to,از ← به
+borderArrived,Прибыл,Келді,Arrived,رسید
+borderLeft,Убыл,Кетті,Left,خارج شد
+hoursOnBorder,Часов на границе,Шекарада сағат,Hours at the border,ساعت در مرز
+exportBorders,Границы в Excel,Шекаралар Excel-ге,Borders to Excel,مرزها به اکسل
+noBordersYet,Границ пока нет,Әзірге шекара жоқ,No borders yet,هنوز مرزی نیست
+weeksN,{n} нед.,{n} апта,{n} wk,{n} هفته
+weekCol,Неделя,Апта,Week,هفته
+crossingsCol,Переходов,Өтулер,Crossings,عبورها
+avgHoursCol,"Среднее, ч","Орташа, сағ","Average, h",میانگین، ساعت
+maxHoursCol,"Максимум, ч","Ең көбі, сағ","Maximum, h",بیشینه، ساعت
+tripsCol,Рейсов,Рейстер,Trips,سفرها
+avgTransitCol,"В пути, дн.","Жолда, күн","In transit, days",در راه، روز
+avgBorderCol,"На границах, ч","Шекараларда, сағ","At borders, h",در مرزها، ساعت
+analyticsByRoute,По маршрутам,Бағыттар бойынша,By route,بر اساس مسیر
+analyticsEmpty,Данных пока мало: нужно около месяца рейсов.,Деректер әзірге аз: шамамен бір ай рейс керек.,Not enough data yet: about a month of trips is needed.,هنوز داده کافی نیست: حدود یک ماه سفر لازم است.
+addCheckpoint,Добавить КПП,ӨБП қосу,Add checkpoint,افزودن گذرگاه
+countryA,Страна A,А елі,Country A,کشور الف
+countryB,Страна B,Б елі,Country B,کشور ب
+radiusKm,"Радиус, км","Радиус, км","Radius, km",شعاع، کیلومتر
+checkpointActive,Активен,Белсенді,Active,فعال
+checkpointInactive,Выключен,Өшірулі,Off,غیرفعال
+noCheckpoints,КПП ещё нет. Добавьте первый — от него зависят схема маршрута и автоотметка границ.,ӨБП әлі жоқ. Біріншісін қосыңыз — бағыт сызбасы мен шекараны автобелгілеу соған байланысты.,No checkpoints yet. Add the first one: the route scheme and automatic border marks depend on them.,هنوز گذرگاهی نیست. اولین را اضافه کنید: طرح مسیر و ثبت خودکار مرز به آن وابسته است.
+settingBorderAutodetect,Автоотметка границ по GPS,GPS бойынша шекараны автобелгілеу,Automatic border marks by GPS,ثبت خودکار مرز با GPS
+settingBorderAutodetectHint,"Машина в радиусе КПП — отмечаем прибытие, отъехала — переход границы","Көлік ӨБП радиусында — келуін белгілейміз, кетсе — шекарадан өтті","A truck inside a checkpoint radius is marked as arrived; when it leaves, the border is crossed",کامیون در شعاع گذرگاه: رسیدن ثبت می‌شود؛ هنگام خروج: عبور از مرز
+settingEtaEnabled,Примерный срок прибытия,Шамамен жету мерзімі,Estimated arrival,زمان تقریبی رسیدن
+settingEtaEnabledHint,Вне ТЗ: включает заказчик. Видят клиент и диспетчер,ТТ-дан тыс: тапсырыс беруші қосады. Клиент пен диспетчер көреді,Outside the spec: the customer decides. Seen by clients and dispatchers,خارج از مشخصات: تصمیم با کارفرماست. مشتری و توزیع‌کننده می‌بینند
+settingEtaKmh,"Средняя скорость для срока, км/ч","Мерзім үшін орташа жылдамдық, км/сағ","Average speed for the estimate, km/h",سرعت میانگین برای برآورد، کیلومتر بر ساعت
+settingEtaBorderHours,Часов на границе по умолчанию,Әдепкі шекарада сағат,Default hours at a border,ساعت پیش‌فرض در مرز
+settingStaleMinutes,"«Нет связи» через, мин",«Байланыс жоқ» — неше минуттан кейін,"«No signal» after, min",«بدون اتصال» پس از، دقیقه
+trackingSettings,Отслеживание и границы,Бақылау және шекаралар,Tracking and borders,ردیابی و مرزها
+mediaTitle,Фото и видео,Фото және видео,Photos and videos,عکس و ویدئو
+trkShareLink,Поделиться ссылкой,Сілтемемен бөлісу,Share a link,اشتراک‌گذاری پیوند
+trkRevokeLink,Отозвать ссылку,Сілтемені кері қайтарып алу,Revoke the link,لغو پیوند
+trkShareTitle,Ссылка для отслеживания,Бақылау сілтемесі,Tracking link,پیوند پیگیری
+trkShareText,"По ссылке без входа видно маршрут, машины и границы заказа. Цены, телефоны и документы не показываются.","Сілтеме арқылы кірусіз тапсырыстың бағыты, көліктері мен шекаралары көрінеді. Бағалар, телефондар мен құжаттар көрсетілмейді.","Anyone with the link sees the order's route, trucks and borders without signing in. Prices, phones and documents are not shown.",هر کسی با این پیوند بدون ورود، مسیر، کامیون‌ها و مرزهای سفارش را می‌بیند. قیمت‌ها، تلفن‌ها و اسناد نمایش داده نمی‌شوند.
+trkLinkCopied,Ссылка скопирована,Сілтеме көшірілді,Link copied,پیوند کپی شد
+trkLinkRevoked,"Ссылка отозвана, она больше не откроется","Сілтеме кері қайтарылды, ол енді ашылмайды","Link revoked, it will no longer open",پیوند لغو شد و دیگر باز نمی‌شود
+trkRevokeConfirm,Отозвать ссылку? По ней больше нельзя будет открыть заказ.,Сілтемені кері қайтарасыз ба? Ол арқылы тапсырысты енді ашу мүмкін болмайды.,Revoke the link? It will no longer open the order.,پیوند لغو شود؟ دیگر نمی‌توان با آن سفارش را باز کرد.
+trkDeliveredOf,Доставлено {n} из {total},{total} ішінен {n} жеткізілді,Delivered {n} of {total},{n} از {total} تحویل شد
+trkMovingN,В пути: {n},Жолда: {n},On the way: {n},در راه: {n}
+trkPublicTitle,Отслеживание заказа №{number},№{number} тапсырысты бақылау,Tracking order #{number},پیگیری سفارش {number}
+trkPublicHint,Страница обновляется сама каждые несколько минут,Бет бірнеше минут сайын өздігінен жаңарады,The page refreshes by itself every few minutes,صفحه هر چند دقیقه خودکار به‌روز می‌شود
+errLinkInvalid,Ссылка не найдена или отозвана. Попросите отправителя прислать новую.,Сілтеме табылмады немесе кері қайтарылды. Жіберушіден жаңасын сұраңыз.,The link was not found or has been revoked. Ask the sender for a new one.,پیوند پیدا نشد یا لغو شده است. از فرستنده پیوند جدید بخواهید.
+errLinkExpired,Ссылка больше не действует: заказ завершён.,Сілтеме енді жарамсыз: тапсырыс аяқталды.,The link no longer works: the order is finished.,این پیوند دیگر معتبر نیست: سفارش به پایان رسیده است.
+trkSelectOrder,"Выберите заказ слева, чтобы увидеть карту и машины",Карта мен көліктерді көру үшін сол жақтан тапсырысты таңдаңыз,Pick an order on the left to see its map and trucks,برای دیدن نقشه و کامیون‌ها یک سفارش را انتخاب کنید
+trkNoOrdersClient,"Заказов пока нет. Когда диспетчер оформит ваш заказ, он появится здесь.","Әзірге тапсырыс жоқ. Диспетчер тапсырысыңызды рәсімдегенде, ол осында пайда болады.","No orders yet. When the dispatcher creates your order, it will appear here.",هنوز سفارشی نیست. وقتی توزیع‌کننده سفارش شما را ثبت کند، اینجا نمایش داده می‌شود.
+trkNoTrucksYet,"Ищем машины — как только водитель возьмёт заказ, он появится здесь","Көліктер ізделуде — жүргізуші тапсырысты алған бойда, ол осында көрінеді","Looking for trucks — as soon as a driver takes the order, it will appear here",در جستجوی کامیون — به محض اینکه راننده سفارش را بپذیرد اینجا نمایش داده می‌شود
+trkNoMediaYet,Видео и фото накладной появятся после погрузки,Видео мен жүкқұжат фотосы тиеуден кейін пайда болады,Videos and waybill photos appear after loading,ویدئو و عکس بارنامه پس از بارگیری نمایش داده می‌شوند
+trkLastBorder,Последняя граница,Соңғы шекара,Last border,آخرین مرز
+trkAtCheckpointQ,Вы на КПП {name}?,{name} өткізу пунктіндесіз бе?,Are you at {name} checkpoint?,آیا در گذرگاه {name} هستید؟
+trkMarkPassed,Отметить прохождение,Өткенін белгілеу,Mark as crossed,ثبت عبور
+trkOtherBorder,Другая граница,Басқа шекара,Another border,مرز دیگر
+trkRouteCheckpoints,КПП по маршруту,Бағыт бойынша өткізу пункттері,Checkpoints on the route,گذرگاه‌های مسیر
+trkBorderMarked,Граница отмечена: {name},Шекара белгіленді: {name},Border marked: {name},مرز ثبت شد: {name}
+trkBorderSheetTitle,Какую границу прошли?,Қай шекарадан өттіңіз?,Which border did you cross?,از کدام مرز عبور کردید؟
+trkCondDeposit,Залог {amount} — переведите по реквизитам после принятия,Кепіл {amount} — қабылдағаннан кейін деректемелер бойынша аударыңыз,Deposit {amount} — transfer it after taking the order,ودیعه {amount} — پس از پذیرش واریز کنید
+trkCondTime,{minutes} мин на перевод и загрузку чека,Аударым мен чекті жүктеуге {minutes} мин,{minutes} min to transfer and upload the receipt,{minutes} دقیقه برای واریز و بارگذاری رسید
+trkCondForfeit,Откажетесь после проверки чека — залог не вернётся,Чек тексерілгеннен кейін бас тартсаңыз — кепіл қайтарылмайды,"If you refuse after the receipt is checked, the deposit is not returned",اگر پس از بررسی رسید انصراف دهید، ودیعه بازگردانده نمی‌شود
+trkHoldToAccept,Удерживайте — принять заказ,Ұстап тұрыңыз — тапсырысты қабылдау,Hold to take the order,برای پذیرش نگه دارید
+trkHoldHint,Удерживайте кнопку секунду,Батырманы бір секунд ұстап тұрыңыз,Hold the button for a second,دکمه را یک ثانیه نگه دارید
+trkDisplay,Экран,Экран,Display,نمایش
+trkBigFont,Крупный шрифт,Ірі қаріп,Large text,متن بزرگ
+trkHighContrast,Высокий контраст,Жоғары контраст,High contrast,کنتراست بالا
+trkBigFontHint,Текст и кнопки крупнее — удобно в кабине,Мәтін мен батырмалар ірірек — кабинада ыңғайлы,Bigger text and buttons — easier in the cab,متن و دکمه‌های بزرگ‌تر — راحت‌تر در کابین
+trkHighContrastHint,Ярче второстепенный текст — лучше видно на солнце,Қосалқы мәтін жарығырақ — күн астында жақсы көрінеді,Brighter secondary text — easier to read in the sun,متن‌های فرعی روشن‌تر — خواناتر زیر آفتاب
+trkImportant,Важное,Маңызды,Important,مهم
+trkGeneral,Общие,Жалпы,General,عمومی
+trkNoNotifications,Уведомлений пока нет. Здесь появятся новости о ваших заказах и рейсах.,Әзірге хабарламалар жоқ. Мұнда тапсырыстар мен рейстер туралы жаңалықтар шығады.,No notifications yet. News about your orders and trips will appear here.,هنوز اعلانی نیست. اخبار سفارش‌ها و سفرهای شما اینجا نمایش داده می‌شود.
+trkNoTripsDriver,Рейсов пока нет. Возьмите заказ во вкладке «Заказы».,Әзірге рейстер жоқ. «Тапсырыстар» қойындысынан тапсырыс алыңыз.,No trips yet. Take an order on the Orders tab.,هنوز سفری نیست. از زبانه «سفارش‌ها» سفارش بگیرید.
+trkNoCarsYet,"Список авто появится, когда диспетчер распределит машины",Көліктер тізімі диспетчер бөлгенде пайда болады,The car list appears once the dispatcher assigns the cars,فهرست خودروها پس از تخصیص توسط توزیع‌کننده نمایش داده می‌شود
+trkWhereNowTitle,Где сейчас,Қазір қайда,Where now,اکنون کجاست
+trkOpenOrder,Открыть заказ,Тапсырысты ашу,Open the order,باز کردن سفارش
+trkShowMore,Ещё {n},Тағы {n},{n} more,{n} مورد دیگر
+settingNoGpsHours,"«Нет данных» о машине через, ч",Көлік туралы «Дерек жоқ» — неше сағаттан кейін,"«No data» about a truck after, h",«بدون داده» درباره کامیون پس از، ساعت
+ctyIntoKZ,Казахстан,Қазақстанға,Kazakhstan,قزاقستان
+ctyIntoUZ,Узбекистан,Өзбекстанға,Uzbekistan,ازبکستان
+ctyIntoKG,Кыргызстан,Қырғызстанға,Kyrgyzstan,قرقیزستان
+ctyIntoTM,Туркменистан,Түрікменстанға,Turkmenistan,ترکمنستان
+ctyIntoIR,Иран,Иранға,Iran,ایران
+ctyIntoCN,Китай,Қытайға,China,چین
+ctyIntoRU,Россию,Ресейге,Russia,روسیه
+ctyIntoTJ,Таджикистан,Тәжікстанға,Tajikistan,تاجیکستان
+ctyIntoAZ,Азербайджан,Әзербайжанға,Azerbaijan,آذربایجان
+ctyIntoGE,Грузию,Грузияға,Georgia,گرجستان
+ctyIntoTR,Турцию,Түркияға,Türkiye,ترکیه
+ctyIntoAF,Афганистан,Ауғанстанға,Afghanistan,افغانستان
+trkNoOrdersDriver,"Сейчас нет заказов для вашей машины. Когда появится подходящий, придёт уведомление; потяните вниз, чтобы обновить.",Қазір көлігіңізге тапсырыс жоқ. Лайықтысы шыққанда хабарлама келеді; жаңарту үшін төмен тартыңыз.,No orders for your truck right now. You will get a notification when a suitable one appears; pull down to refresh.,فعلاً سفارشی برای کامیون شما نیست. وقتی سفارش مناسبی بیاید اعلان دریافت می‌کنید؛ برای به‌روزرسانی به پایین بکشید.
 errDeletionRequested,"Пользователь попросил удалить аккаунт, разблокировать нельзя","Пайдаланушы аккаунтты жоюды сұрады, бұғаттан шығаруға болмайды","The user asked to delete the account, it can't be unblocked",کاربر درخواست حذف حساب داده است، رفع انسداد ممکن نیست
 invalidPhoneOrPassword,Неверный телефон или пароль,Телефон немесе құпиясөз қате,Wrong phone or password,شماره تلفن یا رمز عبور اشتباه است
 driverLoginHint,Логин и пароль выдаёт диспетчер. Забыли пароль? Попросите диспетчера сбросить его.,Логин мен құпиясөзді диспетчер береді. Құпиясөзді ұмыттыңыз ба? Диспетчерден оны қалпына келтіруді сұраңыз.,The dispatcher gives you the login and password. Forgot the password? Ask the dispatcher to reset it.,نام کاربری و رمز عبور را دیسپچر می‌دهد. رمز را فراموش کرده‌اید؟ از دیسپچر بخواهید آن را بازنشانی کند.

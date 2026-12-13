@@ -10,17 +10,22 @@ import '../../core/labels.dart';
 import '../../core/storage.dart';
 import '../../core/supa.dart';
 import '../../core/widgets.dart';
-import 'trip_data.dart';
 import '../../core/theme.dart';
+import 'route_widgets.dart';
+import 'trip_data.dart';
 
 
-/// Status chip for a trip.
+/// Status chip for a trip. With [role] the colour says whose move it is (G-1, [tripTone]);
+/// without it the old semantic colour ([statusColor]) is kept.
 class TripStatusChip extends StatelessWidget {
-  const TripStatusChip(this.status, {super.key});
+  const TripStatusChip(this.status, {super.key, this.role, this.stale = false});
   final String? status;
+  final String? role;
+  final bool stale;
 
   @override
-  Widget build(BuildContext context) => StatusChip(tripStatusLabel(context.l, status), statusColor(status));
+  Widget build(BuildContext context) => StatusChip(tripStatusLabel(context.l, status),
+      role == null ? statusColor(status) : toneColor(tripTone(role, status, stale: stale)));
 }
 
 /// Trip timeline: statuses, borders, manual changes (TZ 6.3 A-11, C-4).
@@ -31,30 +36,40 @@ class TripTimeline extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l;
+    final lang = context.lang;
+    // Checkpoint names and hours at the border come from the route (K-2); the timeline still
+    // works without it (old servers, no route yet).
+    final stops = {
+      for (final s in routeStops(ref.watch(tripRouteProvider(tripId)).value))
+        if (s['checkpoint_id'] != null) s['checkpoint_id']: s
+    };
     return AsyncBody(
       value: ref.watch(tripEventsProvider(tripId)),
-      data: (events) => events.isEmpty
-          ? Text(l.noData)
-          : Column(children: [
-              for (var i = 0; i < events.length; i++)
-                _TimelineRow(
-                  icon: events[i]['type'] == 'border'
-                      ? Icons.flag_outlined
-                      : events[i]['type'] == 'manual'
-                          ? Icons.edit_note
-                          : null,
-                  color: statusColor(events[i]['status'] as String?),
-                  current: i == 0,
-                  last: i == events.length - 1,
-                  title: events[i]['type'] == 'border'
-                      ? l.borderEvent(events[i]['country_code'] as String? ?? '')
-                      : tripStatusLabel(l, events[i]['status'] as String?),
-                  subtitle: [
-                    fmtDateTime(parseTs(events[i]['at']), context.lang),
-                    if (events[i]['note'] != null && events[i]['note'] != '') events[i]['note'],
-                  ].join(' · '),
-                ),
-            ]),
+      data: (all) {
+        // newest on top: the current step is the first row
+        final events = all.reversed.toList();
+        if (events.isEmpty) return Text(l.trkNoEvents, style: const TextStyle(color: Kvin.textSecondary));
+        return Column(children: [
+          for (var i = 0; i < events.length; i++)
+            _TimelineRow(
+              icon: events[i]['type'] == 'border'
+                  ? Icons.flag_outlined
+                  : events[i]['type'] == 'manual'
+                      ? Icons.edit_note
+                      : null,
+              color: events[i]['type'] == 'border' ? Kvin.gold : statusColor(events[i]['status'] as String?),
+              current: i == 0,
+              last: i == events.length - 1,
+              title: events[i]['type'] == 'border'
+                  ? borderLine(l, lang, events[i], stop: stops[events[i]['checkpoint_id']], withTime: false)
+                  : tripStatusLabel(l, events[i]['status'] as String?),
+              subtitle: [
+                fmtDateTime(parseTs(events[i]['at']), lang),
+                if (events[i]['note'] != null && events[i]['note'] != '') events[i]['note'],
+              ].join(' · '),
+            ),
+        ]);
+      },
     );
   }
 }
@@ -129,7 +144,7 @@ class TripCars extends ConsumerWidget {
     return AsyncBody(
       value: ref.watch(tripCarsProvider(tripId)),
       data: (cars) => cars.isEmpty
-          ? Text(l.noCarsYet)
+          ? Text(l.trkNoCarsYet, style: const TextStyle(color: Kvin.textSecondary))
           : Column(children: [
               for (final c in cars)
                 ExpansionTile(
@@ -168,7 +183,7 @@ class TripMediaList extends ConsumerWidget {
     return AsyncBody(
       value: ref.watch(tripMediaProvider(tripId)),
       data: (media) => media.isEmpty
-          ? Text(l.noData)
+          ? Text(l.trkNoMediaYet, style: const TextStyle(color: Kvin.textSecondary))
           : Wrap(spacing: 8, runSpacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
               for (final m in media)
                 if (m['kind'] == 'dispute_photo')

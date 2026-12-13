@@ -746,7 +746,7 @@ class LRu extends L {
   String get dashActiveTrips => 'Активные рейсы';
 
   @override
-  String get dashStale => 'Нет данных более 2 ч';
+  String get dashStale => 'Нет связи с машиной';
 
   @override
   String get dashOpenOrders => 'Открытые заказы';
@@ -1671,6 +1671,564 @@ class LRu extends L {
   @override
   String get cancelRefundGranted =>
       'Залог вернётся: диспетчер разрешил отказ без потерь.';
+
+  @override
+  String get stgSearching => 'Ищем машины';
+
+  @override
+  String get stgFound => 'Машины найдены';
+
+  @override
+  String get stgToLoading => 'Едет на погрузку';
+
+  @override
+  String get stgInTransit => 'В пути';
+
+  @override
+  String get stgAtBorder => 'На границе';
+
+  @override
+  String get stgUnloading => 'На выгрузке';
+
+  @override
+  String get stgDelivered => 'Доставлено';
+
+  @override
+  String get stgCancelled => 'Отменён';
+
+  @override
+  String get ctyKZ => 'Казахстан';
+
+  @override
+  String get ctyUZ => 'Узбекистан';
+
+  @override
+  String get ctyKG => 'Кыргызстан';
+
+  @override
+  String get ctyTM => 'Туркменистан';
+
+  @override
+  String get ctyIR => 'Иран';
+
+  @override
+  String get ctyCN => 'Китай';
+
+  @override
+  String get ctyRU => 'Россия';
+
+  @override
+  String get ctyTJ => 'Таджикистан';
+
+  @override
+  String get ctyAZ => 'Азербайджан';
+
+  @override
+  String get ctyGE => 'Грузия';
+
+  @override
+  String get ctyTR => 'Турция';
+
+  @override
+  String get ctyAF => 'Афганистан';
+
+  @override
+  String trkWhereNow(String ago, String city, String country) {
+    return '$country, около $city, $ago';
+  }
+
+  @override
+  String trkLastPointAgo(String ago) {
+    return 'Последняя точка: $ago';
+  }
+
+  @override
+  String trkNoSignalSince(String city, String time) {
+    return 'Нет связи с $time, последняя точка: $city';
+  }
+
+  @override
+  String trkNoSignalSinceShort(String time) {
+    return 'Нет связи с $time';
+  }
+
+  @override
+  String trkAtCheckpointSince(String name, String time) {
+    return 'На КПП $name с $time';
+  }
+
+  @override
+  String trkCrossedInto(String country) {
+    return 'Въехал в $country';
+  }
+
+  @override
+  String trkCheckpoint(String name) {
+    return 'КПП $name';
+  }
+
+  @override
+  String trkHoursAtBorder(String hours) {
+    return 'на границе $hours';
+  }
+
+  @override
+  String trkHoursShort(String n) {
+    return '$n ч';
+  }
+
+  @override
+  String trkMinShort(String n) {
+    return '$n мин';
+  }
+
+  @override
+  String get trkLoadingPoint => 'Погрузка';
+
+  @override
+  String get trkUnloadingPoint => 'Выгрузка';
+
+  @override
+  String trkPassedAt(String time) {
+    return 'Пройден $time';
+  }
+
+  @override
+  String trkWaitingSince(String time) {
+    return 'Стоит с $time';
+  }
+
+  @override
+  String get trkNext => 'Следующий';
+
+  @override
+  String trkUsually(String hours) {
+    return 'обычно $hours';
+  }
+
+  @override
+  String trkEta(String dates) {
+    return 'Прибудет примерно $dates';
+  }
+
+  @override
+  String trkNextBorder(String checkpoint, String dir) {
+    return 'Дальше: граница $dir, $checkpoint';
+  }
+
+  @override
+  String trkNextUnloading(String city) {
+    return 'Дальше: выгрузка, $city';
+  }
+
+  @override
+  String get trkRouteNotReady => 'Маршрут ещё не построен';
+
+  @override
+  String get trkNoEvents => 'Отметок пока нет';
+
+  @override
+  String get trkSearching => 'Ищем машины…';
+
+  @override
+  String get trkAtCheckpointNow => 'На КПП';
+
+  @override
+  String get navBack => 'Назад';
+
+  @override
+  String get analytics => 'Аналитика';
+
+  @override
+  String tripCrumb(String plate) {
+    return 'Рейс $plate';
+  }
+
+  @override
+  String get checkpointsDirectory => 'Справочник КПП';
+
+  @override
+  String get orderNeed => 'Нужно';
+
+  @override
+  String get orderTakenCount => 'Взяли';
+
+  @override
+  String get orderMoving => 'В пути';
+
+  @override
+  String onTrucks(String n) {
+    return 'на $n машинах';
+  }
+
+  @override
+  String get moreActions => 'Ещё';
+
+  @override
+  String get searchTripsHint => 'Номер, водитель, заказ, клиент';
+
+  @override
+  String get sortProblemsFirst => 'Сначала проблемы';
+
+  @override
+  String get byCheckpoint => 'По КПП';
+
+  @override
+  String get onMap => 'На карте';
+
+  @override
+  String get longAtBorder => 'Долго на границе';
+
+  @override
+  String hoursAtCheckpoint(String h) {
+    return '$h на КПП';
+  }
+
+  @override
+  String usuallyHours(String h) {
+    return 'обычно $h';
+  }
+
+  @override
+  String sinceTime(String time) {
+    return 'с $time';
+  }
+
+  @override
+  String get nobodyAtBorder =>
+      'Сейчас на границе никого нет. Машины появятся здесь, когда подъедут к КПП.';
+
+  @override
+  String get noTripsMatch =>
+      'Ничего не нашлось. Сбросьте фильтры или измените поиск.';
+
+  @override
+  String get clearFilters => 'Сбросить фильтры';
+
+  @override
+  String get dashAtBorder => 'На границе сейчас';
+
+  @override
+  String dashAtBorderLongest(String checkpoint, String h) {
+    return 'дольше всех $h на $checkpoint';
+  }
+
+  @override
+  String get routeAuto => 'Автоматически по странам маршрута';
+
+  @override
+  String get routeEdit => 'Изменить маршрут';
+
+  @override
+  String get routePickHint =>
+      'Отметьте КПП в порядке проезда. Ничего не отмечено — подберём автоматически.';
+
+  @override
+  String get routeResetAuto => 'Сбросить на авто';
+
+  @override
+  String get bordersTitle => 'Границы';
+
+  @override
+  String get colCheckpoint => 'КПП';
+
+  @override
+  String get colDirection => 'Откуда → куда';
+
+  @override
+  String get borderArrived => 'Прибыл';
+
+  @override
+  String get borderLeft => 'Убыл';
+
+  @override
+  String get hoursOnBorder => 'Часов на границе';
+
+  @override
+  String get exportBorders => 'Границы в Excel';
+
+  @override
+  String get noBordersYet => 'Границ пока нет';
+
+  @override
+  String weeksN(String n) {
+    return '$n нед.';
+  }
+
+  @override
+  String get weekCol => 'Неделя';
+
+  @override
+  String get crossingsCol => 'Переходов';
+
+  @override
+  String get avgHoursCol => 'Среднее, ч';
+
+  @override
+  String get maxHoursCol => 'Максимум, ч';
+
+  @override
+  String get tripsCol => 'Рейсов';
+
+  @override
+  String get avgTransitCol => 'В пути, дн.';
+
+  @override
+  String get avgBorderCol => 'На границах, ч';
+
+  @override
+  String get analyticsByRoute => 'По маршрутам';
+
+  @override
+  String get analyticsEmpty => 'Данных пока мало: нужно около месяца рейсов.';
+
+  @override
+  String get addCheckpoint => 'Добавить КПП';
+
+  @override
+  String get countryA => 'Страна A';
+
+  @override
+  String get countryB => 'Страна B';
+
+  @override
+  String get radiusKm => 'Радиус, км';
+
+  @override
+  String get checkpointActive => 'Активен';
+
+  @override
+  String get checkpointInactive => 'Выключен';
+
+  @override
+  String get noCheckpoints =>
+      'КПП ещё нет. Добавьте первый — от него зависят схема маршрута и автоотметка границ.';
+
+  @override
+  String get settingBorderAutodetect => 'Автоотметка границ по GPS';
+
+  @override
+  String get settingBorderAutodetectHint =>
+      'Машина в радиусе КПП — отмечаем прибытие, отъехала — переход границы';
+
+  @override
+  String get settingEtaEnabled => 'Примерный срок прибытия';
+
+  @override
+  String get settingEtaEnabledHint =>
+      'Вне ТЗ: включает заказчик. Видят клиент и диспетчер';
+
+  @override
+  String get settingEtaKmh => 'Средняя скорость для срока, км/ч';
+
+  @override
+  String get settingEtaBorderHours => 'Часов на границе по умолчанию';
+
+  @override
+  String get settingStaleMinutes => '«Нет связи» через, мин';
+
+  @override
+  String get trackingSettings => 'Отслеживание и границы';
+
+  @override
+  String get mediaTitle => 'Фото и видео';
+
+  @override
+  String get trkShareLink => 'Поделиться ссылкой';
+
+  @override
+  String get trkRevokeLink => 'Отозвать ссылку';
+
+  @override
+  String get trkShareTitle => 'Ссылка для отслеживания';
+
+  @override
+  String get trkShareText =>
+      'По ссылке без входа видно маршрут, машины и границы заказа. Цены, телефоны и документы не показываются.';
+
+  @override
+  String get trkLinkCopied => 'Ссылка скопирована';
+
+  @override
+  String get trkLinkRevoked => 'Ссылка отозвана, она больше не откроется';
+
+  @override
+  String get trkRevokeConfirm =>
+      'Отозвать ссылку? По ней больше нельзя будет открыть заказ.';
+
+  @override
+  String trkDeliveredOf(String n, String total) {
+    return 'Доставлено $n из $total';
+  }
+
+  @override
+  String trkMovingN(String n) {
+    return 'В пути: $n';
+  }
+
+  @override
+  String trkPublicTitle(String number) {
+    return 'Отслеживание заказа №$number';
+  }
+
+  @override
+  String get trkPublicHint =>
+      'Страница обновляется сама каждые несколько минут';
+
+  @override
+  String get errLinkInvalid =>
+      'Ссылка не найдена или отозвана. Попросите отправителя прислать новую.';
+
+  @override
+  String get errLinkExpired => 'Ссылка больше не действует: заказ завершён.';
+
+  @override
+  String get trkSelectOrder =>
+      'Выберите заказ слева, чтобы увидеть карту и машины';
+
+  @override
+  String get trkNoOrdersClient =>
+      'Заказов пока нет. Когда диспетчер оформит ваш заказ, он появится здесь.';
+
+  @override
+  String get trkNoTrucksYet =>
+      'Ищем машины — как только водитель возьмёт заказ, он появится здесь';
+
+  @override
+  String get trkNoMediaYet => 'Видео и фото накладной появятся после погрузки';
+
+  @override
+  String get trkLastBorder => 'Последняя граница';
+
+  @override
+  String trkAtCheckpointQ(String name) {
+    return 'Вы на КПП $name?';
+  }
+
+  @override
+  String get trkMarkPassed => 'Отметить прохождение';
+
+  @override
+  String get trkOtherBorder => 'Другая граница';
+
+  @override
+  String get trkRouteCheckpoints => 'КПП по маршруту';
+
+  @override
+  String trkBorderMarked(String name) {
+    return 'Граница отмечена: $name';
+  }
+
+  @override
+  String get trkBorderSheetTitle => 'Какую границу прошли?';
+
+  @override
+  String trkCondDeposit(String amount) {
+    return 'Залог $amount — переведите по реквизитам после принятия';
+  }
+
+  @override
+  String trkCondTime(String minutes) {
+    return '$minutes мин на перевод и загрузку чека';
+  }
+
+  @override
+  String get trkCondForfeit =>
+      'Откажетесь после проверки чека — залог не вернётся';
+
+  @override
+  String get trkHoldToAccept => 'Удерживайте — принять заказ';
+
+  @override
+  String get trkHoldHint => 'Удерживайте кнопку секунду';
+
+  @override
+  String get trkDisplay => 'Экран';
+
+  @override
+  String get trkBigFont => 'Крупный шрифт';
+
+  @override
+  String get trkHighContrast => 'Высокий контраст';
+
+  @override
+  String get trkBigFontHint => 'Текст и кнопки крупнее — удобно в кабине';
+
+  @override
+  String get trkHighContrastHint =>
+      'Ярче второстепенный текст — лучше видно на солнце';
+
+  @override
+  String get trkImportant => 'Важное';
+
+  @override
+  String get trkGeneral => 'Общие';
+
+  @override
+  String get trkNoNotifications =>
+      'Уведомлений пока нет. Здесь появятся новости о ваших заказах и рейсах.';
+
+  @override
+  String get trkNoTripsDriver =>
+      'Рейсов пока нет. Возьмите заказ во вкладке «Заказы».';
+
+  @override
+  String get trkNoCarsYet =>
+      'Список авто появится, когда диспетчер распределит машины';
+
+  @override
+  String get trkWhereNowTitle => 'Где сейчас';
+
+  @override
+  String get trkOpenOrder => 'Открыть заказ';
+
+  @override
+  String trkShowMore(String n) {
+    return 'Ещё $n';
+  }
+
+  @override
+  String get settingNoGpsHours => '«Нет данных» о машине через, ч';
+
+  @override
+  String get ctyIntoKZ => 'Казахстан';
+
+  @override
+  String get ctyIntoUZ => 'Узбекистан';
+
+  @override
+  String get ctyIntoKG => 'Кыргызстан';
+
+  @override
+  String get ctyIntoTM => 'Туркменистан';
+
+  @override
+  String get ctyIntoIR => 'Иран';
+
+  @override
+  String get ctyIntoCN => 'Китай';
+
+  @override
+  String get ctyIntoRU => 'Россию';
+
+  @override
+  String get ctyIntoTJ => 'Таджикистан';
+
+  @override
+  String get ctyIntoAZ => 'Азербайджан';
+
+  @override
+  String get ctyIntoGE => 'Грузию';
+
+  @override
+  String get ctyIntoTR => 'Турцию';
+
+  @override
+  String get ctyIntoAF => 'Афганистан';
+
+  @override
+  String get trkNoOrdersDriver =>
+      'Сейчас нет заказов для вашей машины. Когда появится подходящий, придёт уведомление; потяните вниз, чтобы обновить.';
 
   @override
   String get errDeletionRequested =>

@@ -104,10 +104,11 @@ async function shot(page, name) {
   await expectText(staff, /Хоргос → Тегеран/, 'orders list shows the demo order');
   await shot(staff, '02_dispatcher_orders');
   await staff.getByText(/Хоргос → Тегеран/).first().click();
-  await expectText(staff, /Импорт из Excel|Очередь/, 'order card opens');
+  await expectText(staff, /Импорт из Excel|Очередь|Машины/, 'order card opens');
   await shot(staff, '03_dispatcher_order_cars');
-  await staff.getByRole('tab', { name: /Очередь/ }).click();
-  await expectText(staff, /Иванов Сергей/, 'queue shows drivers');
+  // order_mode = first_come (the default the scenario leaves) names the tab «Машины», queue mode «Очередь»
+  await staff.getByRole('tab', { name: /Очередь|Машины/ }).click();
+  await expectText(staff, /Иванов Сергей/, 'queue / trucks tab shows drivers');
   await shot(staff, '04_dispatcher_order_queue');
   // multicargo: general cargo order with the plan by truck
   await staff.goto(`${BASE}/#/staff/orders`);
@@ -141,7 +142,9 @@ async function shot(page, name) {
   const client = await cctx.newPage();
   await login(client, 'client@avtovoz.demo');
   await expectText(client, /Мои заказы/, 'client sees "My orders"');
-  await expectText(client, /В пути 1 из 5 машин/, 'client: progress "on the way 1 of 5 trucks"');
+  // order cards (client_home.dart): cars show trucks on the way, other cargo the tonnage shipped (S2b)
+  await expectText(client, /В пути 1 из 1 машин/, 'client: car order №1031 "on the way 1 of 1 trucks"');
+  await expectText(client, /Доставлено 1 из 5/, 'client: cement order "delivered 1 of 5"');
   await expectText(client, /21[.,]5 из 100 т/, 'client: progress "21.5 of 100 t"');
   await shot(client, '08_client_orders');
   await client.getByText(/Хоргос → Тегеран/).first().click();
@@ -155,7 +158,7 @@ async function shot(page, name) {
   await client.getByRole('button', { name: /Язык|Language/ }).first().click();
   await client.getByRole('menuitem', { name: 'فارسی' }).click();
   await expectText(client, /سفارش‌های من/, 'Farsi UI renders (RTL)');
-  await expectText(client, /در راه: 1 از 5 کامیون/, 'Farsi: cargo progress translated');
+  await expectText(client, /در راه: 1 از 1 کامیون/, 'Farsi: trucks on the way translated');
   await shot(client, '11_client_orders_fa_rtl');
 
   // ------------------------------------------------------------- first login of an invited client (code from e-mail)
@@ -190,6 +193,27 @@ async function shot(page, name) {
   await expectText(fresh, /Мои заказы/, 'invited client sets a password with the e-mail code and lands in the cabinet');
   await shot(fresh, '13_first_login_done');
   void code;
+
+  // ------------------------------------------------------------- public tracking page without login (T-6)
+  const trk = await api.from('v_orders').select('id').eq('notes', 'E2E: tracking').single();
+  const token = trk.data ? (await api.rpc('create_tracking_link', { p_order: trk.data.id })).data : null;
+  if (!token) {
+    failures.push('tracking demo order from e2e/scenario.mjs not found');
+  } else {
+    const pub = await (await browser.newContext({ viewport: { width: 400, height: 860 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true })).newPage();
+    await pub.goto(`${BASE}/#/t/${token}`);
+    await enableSemantics(pub);
+    await expectText(pub, /555BBB05/, 'public tracking page shows the truck without login');
+    await expectText(pub, /Жибек|Zhibek|ژیبک/, 'public tracking page shows the passed checkpoint');
+    const leaked = await pub.evaluate(() => /Ахметов|45\s?000/.test(document.body.innerText + [...document.querySelectorAll('[aria-label]')]
+      .map((e) => e.getAttribute('aria-label')).join(' ')));
+    if (leaked) failures.push('public tracking page shows the driver name or the rate');
+    console.log(`  ${leaked ? '✗' : '✓'} public tracking page hides the driver name and the rate`);
+    await shot(pub, '14_public_tracking');
+    await pub.goto(`${BASE}/#/t/not-a-real-token-000000000`);
+    await enableSemantics(pub);
+    await shot(pub, '15_public_tracking_invalid');
+  }
 
   await browser.close();
   if (failures.length) {

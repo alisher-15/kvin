@@ -395,7 +395,7 @@
   "dashRefunds": "Залоги к возврату",
   "dashPayouts": "Выплаты к выполнению",
   "dashActiveTrips": "Активные рейсы",
-  "dashStale": "Нет данных более 2 ч",
+  "dashStale": "Нет связи с машиной",
   "dashOpenOrders": "Открытые заказы",
   "approve": "Принять",
   "reject": "Отклонить",
@@ -839,6 +839,403 @@
   "errManagerNotStaff": "Менеджером может быть только диспетчер или админ",
   "errReserveDisabled": "Резерв выключен: заказ берёт тот, кто первым примет",
   "cancelRefundGranted": "Залог вернётся: диспетчер разрешил отказ без потерь.",
+  "stgSearching": "Ищем машины",
+  "stgFound": "Машины найдены",
+  "stgToLoading": "Едет на погрузку",
+  "stgInTransit": "В пути",
+  "stgAtBorder": "На границе",
+  "stgUnloading": "На выгрузке",
+  "stgDelivered": "Доставлено",
+  "stgCancelled": "Отменён",
+  "ctyKZ": "Казахстан",
+  "ctyUZ": "Узбекистан",
+  "ctyKG": "Кыргызстан",
+  "ctyTM": "Туркменистан",
+  "ctyIR": "Иран",
+  "ctyCN": "Китай",
+  "ctyRU": "Россия",
+  "ctyTJ": "Таджикистан",
+  "ctyAZ": "Азербайджан",
+  "ctyGE": "Грузия",
+  "ctyTR": "Турция",
+  "ctyAF": "Афганистан",
+  "trkWhereNow": "{country}, около {city}, {ago}",
+  "@trkWhereNow": {
+    "placeholders": {
+      "ago": {
+        "type": "String"
+      },
+      "city": {
+        "type": "String"
+      },
+      "country": {
+        "type": "String"
+      }
+    }
+  },
+  "trkLastPointAgo": "Последняя точка: {ago}",
+  "@trkLastPointAgo": {
+    "placeholders": {
+      "ago": {
+        "type": "String"
+      }
+    }
+  },
+  "trkNoSignalSince": "Нет связи с {time}, последняя точка: {city}",
+  "@trkNoSignalSince": {
+    "placeholders": {
+      "city": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "trkNoSignalSinceShort": "Нет связи с {time}",
+  "@trkNoSignalSinceShort": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "trkAtCheckpointSince": "На КПП {name} с {time}",
+  "@trkAtCheckpointSince": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "trkCrossedInto": "Въехал в {country}",
+  "@trkCrossedInto": {
+    "placeholders": {
+      "country": {
+        "type": "String"
+      }
+    }
+  },
+  "trkCheckpoint": "КПП {name}",
+  "@trkCheckpoint": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "trkHoursAtBorder": "на границе {hours}",
+  "@trkHoursAtBorder": {
+    "placeholders": {
+      "hours": {
+        "type": "String"
+      }
+    }
+  },
+  "trkHoursShort": "{n} ч",
+  "@trkHoursShort": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "trkMinShort": "{n} мин",
+  "@trkMinShort": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "trkLoadingPoint": "Погрузка",
+  "trkUnloadingPoint": "Выгрузка",
+  "trkPassedAt": "Пройден {time}",
+  "@trkPassedAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "trkWaitingSince": "Стоит с {time}",
+  "@trkWaitingSince": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "trkNext": "Следующий",
+  "trkUsually": "обычно {hours}",
+  "@trkUsually": {
+    "placeholders": {
+      "hours": {
+        "type": "String"
+      }
+    }
+  },
+  "trkEta": "Прибудет примерно {dates}",
+  "@trkEta": {
+    "placeholders": {
+      "dates": {
+        "type": "String"
+      }
+    }
+  },
+  "trkNextBorder": "Дальше: граница {dir}, {checkpoint}",
+  "@trkNextBorder": {
+    "placeholders": {
+      "checkpoint": {
+        "type": "String"
+      },
+      "dir": {
+        "type": "String"
+      }
+    }
+  },
+  "trkNextUnloading": "Дальше: выгрузка, {city}",
+  "@trkNextUnloading": {
+    "placeholders": {
+      "city": {
+        "type": "String"
+      }
+    }
+  },
+  "trkRouteNotReady": "Маршрут ещё не построен",
+  "trkNoEvents": "Отметок пока нет",
+  "trkSearching": "Ищем машины…",
+  "trkAtCheckpointNow": "На КПП",
+  "navBack": "Назад",
+  "analytics": "Аналитика",
+  "tripCrumb": "Рейс {plate}",
+  "@tripCrumb": {
+    "placeholders": {
+      "plate": {
+        "type": "String"
+      }
+    }
+  },
+  "checkpointsDirectory": "Справочник КПП",
+  "orderNeed": "Нужно",
+  "orderTakenCount": "Взяли",
+  "orderMoving": "В пути",
+  "onTrucks": "на {n} машинах",
+  "@onTrucks": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "moreActions": "Ещё",
+  "searchTripsHint": "Номер, водитель, заказ, клиент",
+  "sortProblemsFirst": "Сначала проблемы",
+  "byCheckpoint": "По КПП",
+  "onMap": "На карте",
+  "longAtBorder": "Долго на границе",
+  "hoursAtCheckpoint": "{h} на КПП",
+  "@hoursAtCheckpoint": {
+    "placeholders": {
+      "h": {
+        "type": "String"
+      }
+    }
+  },
+  "usuallyHours": "обычно {h}",
+  "@usuallyHours": {
+    "placeholders": {
+      "h": {
+        "type": "String"
+      }
+    }
+  },
+  "sinceTime": "с {time}",
+  "@sinceTime": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "nobodyAtBorder": "Сейчас на границе никого нет. Машины появятся здесь, когда подъедут к КПП.",
+  "noTripsMatch": "Ничего не нашлось. Сбросьте фильтры или измените поиск.",
+  "clearFilters": "Сбросить фильтры",
+  "dashAtBorder": "На границе сейчас",
+  "dashAtBorderLongest": "дольше всех {h} на {checkpoint}",
+  "@dashAtBorderLongest": {
+    "placeholders": {
+      "checkpoint": {
+        "type": "String"
+      },
+      "h": {
+        "type": "String"
+      }
+    }
+  },
+  "routeAuto": "Автоматически по странам маршрута",
+  "routeEdit": "Изменить маршрут",
+  "routePickHint": "Отметьте КПП в порядке проезда. Ничего не отмечено — подберём автоматически.",
+  "routeResetAuto": "Сбросить на авто",
+  "bordersTitle": "Границы",
+  "colCheckpoint": "КПП",
+  "colDirection": "Откуда → куда",
+  "borderArrived": "Прибыл",
+  "borderLeft": "Убыл",
+  "hoursOnBorder": "Часов на границе",
+  "exportBorders": "Границы в Excel",
+  "noBordersYet": "Границ пока нет",
+  "weeksN": "{n} нед.",
+  "@weeksN": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "weekCol": "Неделя",
+  "crossingsCol": "Переходов",
+  "avgHoursCol": "Среднее, ч",
+  "maxHoursCol": "Максимум, ч",
+  "tripsCol": "Рейсов",
+  "avgTransitCol": "В пути, дн.",
+  "avgBorderCol": "На границах, ч",
+  "analyticsByRoute": "По маршрутам",
+  "analyticsEmpty": "Данных пока мало: нужно около месяца рейсов.",
+  "addCheckpoint": "Добавить КПП",
+  "countryA": "Страна A",
+  "countryB": "Страна B",
+  "radiusKm": "Радиус, км",
+  "checkpointActive": "Активен",
+  "checkpointInactive": "Выключен",
+  "noCheckpoints": "КПП ещё нет. Добавьте первый — от него зависят схема маршрута и автоотметка границ.",
+  "settingBorderAutodetect": "Автоотметка границ по GPS",
+  "settingBorderAutodetectHint": "Машина в радиусе КПП — отмечаем прибытие, отъехала — переход границы",
+  "settingEtaEnabled": "Примерный срок прибытия",
+  "settingEtaEnabledHint": "Вне ТЗ: включает заказчик. Видят клиент и диспетчер",
+  "settingEtaKmh": "Средняя скорость для срока, км/ч",
+  "settingEtaBorderHours": "Часов на границе по умолчанию",
+  "settingStaleMinutes": "«Нет связи» через, мин",
+  "trackingSettings": "Отслеживание и границы",
+  "mediaTitle": "Фото и видео",
+  "trkShareLink": "Поделиться ссылкой",
+  "trkRevokeLink": "Отозвать ссылку",
+  "trkShareTitle": "Ссылка для отслеживания",
+  "trkShareText": "По ссылке без входа видно маршрут, машины и границы заказа. Цены, телефоны и документы не показываются.",
+  "trkLinkCopied": "Ссылка скопирована",
+  "trkLinkRevoked": "Ссылка отозвана, она больше не откроется",
+  "trkRevokeConfirm": "Отозвать ссылку? По ней больше нельзя будет открыть заказ.",
+  "trkDeliveredOf": "Доставлено {n} из {total}",
+  "@trkDeliveredOf": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "trkMovingN": "В пути: {n}",
+  "@trkMovingN": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "trkPublicTitle": "Отслеживание заказа №{number}",
+  "@trkPublicTitle": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "trkPublicHint": "Страница обновляется сама каждые несколько минут",
+  "errLinkInvalid": "Ссылка не найдена или отозвана. Попросите отправителя прислать новую.",
+  "errLinkExpired": "Ссылка больше не действует: заказ завершён.",
+  "trkSelectOrder": "Выберите заказ слева, чтобы увидеть карту и машины",
+  "trkNoOrdersClient": "Заказов пока нет. Когда диспетчер оформит ваш заказ, он появится здесь.",
+  "trkNoTrucksYet": "Ищем машины — как только водитель возьмёт заказ, он появится здесь",
+  "trkNoMediaYet": "Видео и фото накладной появятся после погрузки",
+  "trkLastBorder": "Последняя граница",
+  "trkAtCheckpointQ": "Вы на КПП {name}?",
+  "@trkAtCheckpointQ": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "trkMarkPassed": "Отметить прохождение",
+  "trkOtherBorder": "Другая граница",
+  "trkRouteCheckpoints": "КПП по маршруту",
+  "trkBorderMarked": "Граница отмечена: {name}",
+  "@trkBorderMarked": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "trkBorderSheetTitle": "Какую границу прошли?",
+  "trkCondDeposit": "Залог {amount} — переведите по реквизитам после принятия",
+  "@trkCondDeposit": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "trkCondTime": "{minutes} мин на перевод и загрузку чека",
+  "@trkCondTime": {
+    "placeholders": {
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "trkCondForfeit": "Откажетесь после проверки чека — залог не вернётся",
+  "trkHoldToAccept": "Удерживайте — принять заказ",
+  "trkHoldHint": "Удерживайте кнопку секунду",
+  "trkDisplay": "Экран",
+  "trkBigFont": "Крупный шрифт",
+  "trkHighContrast": "Высокий контраст",
+  "trkBigFontHint": "Текст и кнопки крупнее — удобно в кабине",
+  "trkHighContrastHint": "Ярче второстепенный текст — лучше видно на солнце",
+  "trkImportant": "Важное",
+  "trkGeneral": "Общие",
+  "trkNoNotifications": "Уведомлений пока нет. Здесь появятся новости о ваших заказах и рейсах.",
+  "trkNoTripsDriver": "Рейсов пока нет. Возьмите заказ во вкладке «Заказы».",
+  "trkNoCarsYet": "Список авто появится, когда диспетчер распределит машины",
+  "trkWhereNowTitle": "Где сейчас",
+  "trkOpenOrder": "Открыть заказ",
+  "trkShowMore": "Ещё {n}",
+  "@trkShowMore": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "settingNoGpsHours": "«Нет данных» о машине через, ч",
+  "ctyIntoKZ": "Казахстан",
+  "ctyIntoUZ": "Узбекистан",
+  "ctyIntoKG": "Кыргызстан",
+  "ctyIntoTM": "Туркменистан",
+  "ctyIntoIR": "Иран",
+  "ctyIntoCN": "Китай",
+  "ctyIntoRU": "Россию",
+  "ctyIntoTJ": "Таджикистан",
+  "ctyIntoAZ": "Азербайджан",
+  "ctyIntoGE": "Грузию",
+  "ctyIntoTR": "Турцию",
+  "ctyIntoAF": "Афганистан",
+  "trkNoOrdersDriver": "Сейчас нет заказов для вашей машины. Когда появится подходящий, придёт уведомление; потяните вниз, чтобы обновить.",
   "errDeletionRequested": "Пользователь попросил удалить аккаунт, разблокировать нельзя",
   "invalidPhoneOrPassword": "Неверный телефон или пароль",
   "driverLoginHint": "Логин и пароль выдаёт диспетчер. Забыли пароль? Попросите диспетчера сбросить его.",

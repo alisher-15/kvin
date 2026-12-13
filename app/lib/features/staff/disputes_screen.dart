@@ -5,8 +5,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/format.dart';
 import '../../core/supa.dart';
 import '../../core/widgets.dart';
-import '../common/trip_widgets.dart';
 import 'staff_shell.dart';
+import 'staff_tones.dart';
 import '../../core/theme.dart';
 
 final disputesProvider = FutureProvider.autoDispose<List<Json>>((ref) async {
@@ -44,7 +44,7 @@ class StaffDisputesScreen extends ConsumerWidget {
                         if (t['client_comment'] != null) '«${t['client_comment']}»',
                         if (t['unloaded_at'] != null) fmtDateTime(parseTs(t['unloaded_at']), lang),
                       ].join(' · ')),
-                      trailing: TripStatusChip(t['status'] as String?),
+                      trailing: StaffTripChip(t),
                       onTap: () => context.go('/staff/trips/${t['id']}'),
                     );
                   },

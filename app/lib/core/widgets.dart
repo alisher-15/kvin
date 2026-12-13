@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -147,7 +148,7 @@ class EmptyState extends StatelessWidget {
             const SizedBox(height: 16),
             Text(text,
                 textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.bodyLarge?.copyWith(color: Kvin.textSecondary)),
+                style: Theme.of(context).textTheme.bodyLarge?.copyWith(color: secondaryText(context))),
           ]),
         ),
       );
@@ -194,7 +195,7 @@ class Fact extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Text.rich(
         TextSpan(children: [
-          TextSpan(text: '$label ', style: const TextStyle(color: Kvin.textSecondary)),
+          TextSpan(text: '$label ', style: TextStyle(color: secondaryText(context))),
           TextSpan(
             text: value,
             style: const TextStyle(color: Kvin.text, fontWeight: FontWeight.w700, fontFeatures: Kvin.tabular),
@@ -231,7 +232,7 @@ class PlateBadge extends StatelessWidget {
       );
 }
 
-/// Delivery progress of an order: delivered (green) · moving (gold) · rest.
+/// Delivery progress of an order: delivered (green) · moving (blue, G-1: someone is on it) · rest.
 class DeliveryBar extends StatelessWidget {
   const DeliveryBar({super.key, required this.closed, required this.moving, required this.total});
   final int closed;
@@ -258,7 +259,7 @@ class DeliveryBar extends StatelessWidget {
               );
           return Container(
             color: Kvin.surfaceHighest,
-            child: Row(children: [seg(dc, Kvin.success), seg(dm, Kvin.gold)]),
+            child: Row(children: [seg(dc, Kvin.success), seg(dm, Kvin.info)]),
           );
         }),
       ),
@@ -317,15 +318,19 @@ class _PressableState extends State<Pressable> {
   }
 }
 
-/// Small uppercase overline above a group ("ГРУЗ", "ХРОНОЛОГИЯ").
+/// Section title above a group, in sentence case ("Груз", "Хронология"), G-7: capitals and wide
+/// tracking read as shouting and are hard to scan in Cyrillic and impossible in Persian.
 class Overline extends StatelessWidget {
   const Overline(this.text, {super.key});
   final String text;
 
   @override
   Widget build(BuildContext context) => Text(
-        text.toUpperCase(),
-        style: Theme.of(context).textTheme.labelSmall?.copyWith(color: Kvin.textMuted, letterSpacing: 1.2),
+        text,
+        style: Theme.of(context)
+            .textTheme
+            .titleSmall
+            ?.copyWith(color: secondaryText(context), fontWeight: FontWeight.w600, letterSpacing: 0, height: 1.25),
       );
 }
 
@@ -346,7 +351,7 @@ class InfoRow extends StatelessWidget {
             width: 140,
             child: Padding(
               padding: const EdgeInsetsDirectional.only(end: 12),
-              child: Text(label, style: const TextStyle(color: Kvin.textSecondary)),
+              child: Text(label, style: TextStyle(color: secondaryText(context))),
             ),
           ),
           Expanded(
@@ -554,7 +559,7 @@ class _RowTileState extends State<RowTile> {
                     if (widget.subtitle != null) ...[
                       const SizedBox(height: 3),
                       DefaultTextStyle.merge(
-                          style: t.bodySmall?.copyWith(color: Kvin.textSecondary, fontFeatures: Kvin.tabular, height: 1.35),
+                          style: t.bodySmall?.copyWith(color: secondaryText(context), fontFeatures: Kvin.tabular, height: 1.35),
                           child: widget.subtitle!),
                     ],
                   ]),
@@ -616,11 +621,21 @@ String initials(String? name) {
 
 /// Sticky primary action at the bottom of a screen (thumb zone), one per screen.
 class BottomActionBar extends StatelessWidget {
-  const BottomActionBar({super.key, required this.label, required this.onPressed, this.busy = false, this.icon = Icons.arrow_forward_rounded, this.tonal = false});
+  const BottomActionBar(
+      {super.key,
+      required this.label,
+      required this.onPressed,
+      this.busy = false,
+      this.icon = Icons.arrow_forward_rounded,
+      this.tonal = false,
+      this.caption});
   final String label;
   final bool busy, tonal;
   final IconData icon;
   final VoidCallback? onPressed;
+
+  /// One line above the button: what comes after this step (V-2).
+  final String? caption;
 
   @override
   Widget build(BuildContext context) => DecoratedBox(
@@ -630,7 +645,22 @@ class BottomActionBar extends StatelessWidget {
         ),
         child: SafeArea(
           minimum: const EdgeInsets.fromLTRB(16, 12, 16, 12),
-          child: Pressable(
+          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            if (caption != null)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 10),
+                child: Row(children: [
+                  Icon(Icons.flag_outlined, size: 18, color: secondaryText(context)),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(caption!,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: secondaryText(context))),
+                  ),
+                ]),
+              ),
+            Pressable(
             onTap: busy ? null : onPressed,
             child: FilledButton(
               style: FilledButton.styleFrom(
@@ -651,13 +681,14 @@ class BottomActionBar extends StatelessWidget {
                         child: CircularProgressIndicator(strokeWidth: 2.5, color: Kvin.textSecondary),
                       )
                     : Row(key: ValueKey(label), mainAxisSize: MainAxisSize.min, children: [
-                        Text(label),
+                        Flexible(child: Text(label, overflow: TextOverflow.ellipsis)),
                         const SizedBox(width: 10),
                         Icon(icon, size: 22),
                       ]),
               ),
             ),
           ),
+          ]),
         ),
       );
 }
@@ -673,7 +704,7 @@ class MoneyFact extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Text(label, style: t.labelMedium?.copyWith(color: Kvin.textMuted)),
+      Text(label, style: t.labelMedium?.copyWith(color: mutedText(context))),
       const SizedBox(height: 2),
       Text(value,
           style: t.titleLarge?.copyWith(
@@ -682,4 +713,156 @@ class MoneyFact extends StatelessWidget {
           )),
     ]);
   }
+}
+
+/// Press-and-hold confirmation (V-3) instead of an "Are you sure?" dialog: the fill grows from
+/// the start edge while the finger is down (linear: the user is deciding) and snaps back fast on
+/// release (ease-out: the system responds). A short tap only shows [hint]. Screen readers get a
+/// long-press action with the same label.
+class HoldToConfirmButton extends StatefulWidget {
+  const HoldToConfirmButton({
+    super.key,
+    required this.label,
+    required this.hint,
+    required this.onConfirmed,
+    this.icon = Icons.touch_app_outlined,
+    this.duration = const Duration(milliseconds: 1000),
+  });
+  final String label, hint;
+  final IconData icon;
+  final Duration duration;
+  final Future<void> Function() onConfirmed;
+
+  @override
+  State<HoldToConfirmButton> createState() => _HoldToConfirmButtonState();
+}
+
+class _HoldToConfirmButtonState extends State<HoldToConfirmButton> with SingleTickerProviderStateMixin {
+  late final _c = AnimationController(vsync: this, duration: widget.duration, reverseDuration: Kvin.medium)
+    ..addStatusListener(_onStatus);
+  DateTime? _downAt;
+  bool _busy = false;
+  bool _showHint = false;
+  Timer? _hintTimer;
+
+  void _onStatus(AnimationStatus s) {
+    if (s == AnimationStatus.completed && !_busy) _confirm();
+  }
+
+  Future<void> _confirm() async {
+    HapticFeedback.heavyImpact();
+    setState(() => _busy = true);
+    try {
+      await widget.onConfirmed();
+    } finally {
+      if (mounted) {
+        setState(() => _busy = false);
+        _c.value = 0;
+      }
+    }
+  }
+
+  void _down() {
+    if (_busy) return;
+    _downAt = DateTime.now();
+    HapticFeedback.selectionClick();
+    _c.forward();
+  }
+
+  void _up() {
+    if (_busy || _c.isCompleted) return;
+    final short = _downAt != null && DateTime.now().difference(_downAt!) < const Duration(milliseconds: 350);
+    _c.reverse();
+    if (short) {
+      _hintTimer?.cancel();
+      setState(() => _showHint = true);
+      _hintTimer = Timer(const Duration(seconds: 2), () {
+        if (mounted) setState(() => _showHint = false);
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    _hintTimer?.cancel();
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Theme.of(context).textTheme;
+    return Semantics(
+      button: true,
+      label: widget.label,
+      hint: widget.hint,
+      onLongPress: _busy ? null : _confirm,
+      excludeSemantics: true,
+      child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        AnimatedSize(
+          duration: Kvin.fast,
+          curve: Kvin.easeOut,
+          child: _showHint
+              ? Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: Text(widget.hint,
+                      textAlign: TextAlign.center, style: t.bodyMedium?.copyWith(color: Kvin.goldLight)),
+                )
+              : const SizedBox(width: double.infinity),
+        ),
+        Listener(
+          onPointerDown: (_) => _down(),
+          onPointerUp: (_) => _up(),
+          onPointerCancel: (_) => _up(),
+          child: AnimatedBuilder(
+            animation: _c,
+            builder: (context, _) => Transform.scale(
+              scale: _c.value > 0 && !_c.isCompleted ? 0.98 : 1,
+              child: Container(
+                height: 58,
+                clipBehavior: Clip.antiAlias,
+                decoration: BoxDecoration(
+                  color: Kvin.goldDeep,
+                  borderRadius: BorderRadius.circular(Kvin.radiusL),
+                ),
+                child: Stack(fit: StackFit.expand, children: [
+                  Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: FractionallySizedBox(widthFactor: _busy ? 1 : _c.value, child: const ColoredBox(color: Kvin.gold)),
+                  ),
+                  Center(
+                    child: _busy
+                        ? const SizedBox(
+                            width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.5, color: Kvin.onGold))
+                        : Row(mainAxisSize: MainAxisSize.min, children: [
+                            Icon(widget.icon, size: 22, color: Kvin.onGold),
+                            const SizedBox(width: 10),
+                            Flexible(
+                              child: Text(widget.label,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: t.titleMedium?.copyWith(color: Kvin.onGold)),
+                            ),
+                          ]),
+                  ),
+                ]),
+              ),
+            ),
+          ),
+        ),
+      ]),
+    );
+  }
+}
+
+/// Keeps a column of cards readable on wide screens (K-6): centred, at most [maxWidth] wide.
+class MaxWidth extends StatelessWidget {
+  const MaxWidth({super.key, required this.child, this.maxWidth = 760});
+  final Widget child;
+  final double maxWidth;
+
+  @override
+  Widget build(BuildContext context) => Align(
+        alignment: Alignment.topCenter,
+        child: ConstrainedBox(constraints: BoxConstraints(maxWidth: maxWidth), child: child),
+      );
 }

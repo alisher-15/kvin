@@ -2,10 +2,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/format.dart';
 import '../../core/session.dart';
 import '../../core/supa.dart';
 import '../../core/widgets.dart';
 import '../../core/theme.dart';
+import '../common/route_widgets.dart' show fmtHours;
+import 'monitoring_screen.dart' show borderNowProvider, borderHours, borderTooLong;
 
 final dashboardProvider = FutureProvider.autoDispose<Json>((ref) async {
   // Refresh whenever a new notification arrives (receipts, disputes...).
@@ -35,7 +38,10 @@ class StaffDashboardScreen extends ConsumerWidget {
     ];
     const tone = [Kvin.danger, Kvin.warning, Kvin.goldLight];
     return RefreshIndicator(
-      onRefresh: () => ref.refresh(dashboardProvider.future),
+      onRefresh: () {
+        ref.invalidate(borderNowProvider);
+        return ref.refresh(dashboardProvider.future);
+      },
       child: AsyncBody(
         value: ref.watch(dashboardProvider),
         onRetry: () => ref.invalidate(dashboardProvider),
@@ -63,7 +69,12 @@ class StaffDashboardScreen extends ConsumerWidget {
                     ),
                 ],
               );
+          final borders = ref.watch(borderNowProvider).value ?? const <Json>[];
           return ListView(padding: const EdgeInsets.fromLTRB(24, 24, 24, 32), children: [
+            if (borders.isNotEmpty) ...[
+              _BorderTile(rows: borders, onTap: () => context.go('/staff/monitoring?view=borders')),
+              const SizedBox(height: 24),
+            ],
             if (hot.isNotEmpty) ...[
               Overline(l.dashAttention),
               const SizedBox(height: 12),
@@ -156,6 +167,63 @@ class _Tile extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: t.bodyMedium?.copyWith(color: Kvin.textSecondary)),
                   ]),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A-5: «На границе сейчас: 4 машины, дольше всех 14 ч на Сарахсе» → monitoring «По КПП».
+class _BorderTile extends StatelessWidget {
+  const _BorderTile({required this.rows, required this.onTap});
+  final List<Json> rows;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l;
+    final lang = context.lang;
+    final t = Theme.of(context).textTheme;
+    final longest = rows.reduce((a, b) => (borderHours(a) ?? 0) >= (borderHours(b) ?? 0) ? a : b);
+    final late = borderTooLong(longest);
+    final color = late ? Kvin.danger : Kvin.info;
+    return Pressable(
+      onTap: onTap,
+      child: Material(
+        color: Kvin.surface,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(Kvin.radiusL),
+          side: BorderSide(color: late ? color.withValues(alpha: 0.5) : Kvin.hairline),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.all(18),
+            child: Row(children: [
+              Container(
+                width: 44,
+                height: 44,
+                decoration: BoxDecoration(color: color.withValues(alpha: 0.14), borderRadius: BorderRadius.circular(12)),
+                child: Icon(Icons.flag_outlined, color: color),
+              ),
+              const SizedBox(width: 16),
+              Text('${rows.length}', style: t.displaySmall?.copyWith(color: Kvin.text, fontFeatures: Kvin.tabular)),
+              const SizedBox(width: 16),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(l.dashAtBorder, style: t.titleMedium),
+                  const SizedBox(height: 2),
+                  Text(
+                    l.dashAtBorderLongest(fmtHours(l, borderHours(longest), lang),
+                        locName(longest['checkpoint_name'] ?? longest['name'], lang)),
+                    style: t.bodyMedium?.copyWith(color: late ? Kvin.danger : Kvin.textSecondary),
+                  ),
+                ]),
+              ),
+              const Icon(Icons.arrow_outward, size: 18, color: Kvin.textMuted),
+            ]),
           ),
         ),
       ),

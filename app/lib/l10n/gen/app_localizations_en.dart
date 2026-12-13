@@ -749,7 +749,7 @@ class LEn extends L {
   String get dashActiveTrips => 'Active trips';
 
   @override
-  String get dashStale => 'No data for over 2 h';
+  String get dashStale => 'No signal from the truck';
 
   @override
   String get dashOpenOrders => 'Open orders';
@@ -1678,6 +1678,565 @@ class LEn extends L {
   @override
   String get cancelRefundGranted =>
       'The deposit will be refunded: the dispatcher allowed refusing without loss.';
+
+  @override
+  String get stgSearching => 'Looking for trucks';
+
+  @override
+  String get stgFound => 'Trucks found';
+
+  @override
+  String get stgToLoading => 'Heading to loading';
+
+  @override
+  String get stgInTransit => 'In transit';
+
+  @override
+  String get stgAtBorder => 'At the border';
+
+  @override
+  String get stgUnloading => 'Unloading';
+
+  @override
+  String get stgDelivered => 'Delivered';
+
+  @override
+  String get stgCancelled => 'Cancelled';
+
+  @override
+  String get ctyKZ => 'Kazakhstan';
+
+  @override
+  String get ctyUZ => 'Uzbekistan';
+
+  @override
+  String get ctyKG => 'Kyrgyzstan';
+
+  @override
+  String get ctyTM => 'Turkmenistan';
+
+  @override
+  String get ctyIR => 'Iran';
+
+  @override
+  String get ctyCN => 'China';
+
+  @override
+  String get ctyRU => 'Russia';
+
+  @override
+  String get ctyTJ => 'Tajikistan';
+
+  @override
+  String get ctyAZ => 'Azerbaijan';
+
+  @override
+  String get ctyGE => 'Georgia';
+
+  @override
+  String get ctyTR => 'Türkiye';
+
+  @override
+  String get ctyAF => 'Afghanistan';
+
+  @override
+  String trkWhereNow(String ago, String city, String country) {
+    return '$country, near $city, $ago';
+  }
+
+  @override
+  String trkLastPointAgo(String ago) {
+    return 'Last point: $ago';
+  }
+
+  @override
+  String trkNoSignalSince(String city, String time) {
+    return 'No signal since $time, last point: $city';
+  }
+
+  @override
+  String trkNoSignalSinceShort(String time) {
+    return 'No signal since $time';
+  }
+
+  @override
+  String trkAtCheckpointSince(String name, String time) {
+    return 'At $name checkpoint since $time';
+  }
+
+  @override
+  String trkCrossedInto(String country) {
+    return 'Entered $country';
+  }
+
+  @override
+  String trkCheckpoint(String name) {
+    return '$name checkpoint';
+  }
+
+  @override
+  String trkHoursAtBorder(String hours) {
+    return '$hours at the border';
+  }
+
+  @override
+  String trkHoursShort(String n) {
+    return '$n h';
+  }
+
+  @override
+  String trkMinShort(String n) {
+    return '$n min';
+  }
+
+  @override
+  String get trkLoadingPoint => 'Loading';
+
+  @override
+  String get trkUnloadingPoint => 'Unloading';
+
+  @override
+  String trkPassedAt(String time) {
+    return 'Passed $time';
+  }
+
+  @override
+  String trkWaitingSince(String time) {
+    return 'Waiting since $time';
+  }
+
+  @override
+  String get trkNext => 'Next';
+
+  @override
+  String trkUsually(String hours) {
+    return 'usually $hours';
+  }
+
+  @override
+  String trkEta(String dates) {
+    return 'Arrives around $dates';
+  }
+
+  @override
+  String trkNextBorder(String checkpoint, String dir) {
+    return 'Next: border $dir, $checkpoint';
+  }
+
+  @override
+  String trkNextUnloading(String city) {
+    return 'Next: unloading, $city';
+  }
+
+  @override
+  String get trkRouteNotReady => 'The route is not ready yet';
+
+  @override
+  String get trkNoEvents => 'No marks yet';
+
+  @override
+  String get trkSearching => 'Looking for trucks…';
+
+  @override
+  String get trkAtCheckpointNow => 'At the checkpoint';
+
+  @override
+  String get navBack => 'Back';
+
+  @override
+  String get analytics => 'Analytics';
+
+  @override
+  String tripCrumb(String plate) {
+    return 'Trip $plate';
+  }
+
+  @override
+  String get checkpointsDirectory => 'Border checkpoints';
+
+  @override
+  String get orderNeed => 'Needed';
+
+  @override
+  String get orderTakenCount => 'Taken';
+
+  @override
+  String get orderMoving => 'On the way';
+
+  @override
+  String onTrucks(String n) {
+    return 'on $n trucks';
+  }
+
+  @override
+  String get moreActions => 'More';
+
+  @override
+  String get searchTripsHint => 'Plate, driver, order, client';
+
+  @override
+  String get sortProblemsFirst => 'Problems first';
+
+  @override
+  String get byCheckpoint => 'By checkpoint';
+
+  @override
+  String get onMap => 'On the map';
+
+  @override
+  String get longAtBorder => 'Long at the border';
+
+  @override
+  String hoursAtCheckpoint(String h) {
+    return '$h at the checkpoint';
+  }
+
+  @override
+  String usuallyHours(String h) {
+    return 'usually $h';
+  }
+
+  @override
+  String sinceTime(String time) {
+    return 'since $time';
+  }
+
+  @override
+  String get nobodyAtBorder =>
+      'Nobody is at a border now. Trucks show up here when they reach a checkpoint.';
+
+  @override
+  String get noTripsMatch =>
+      'Nothing found. Clear the filters or change the search.';
+
+  @override
+  String get clearFilters => 'Clear filters';
+
+  @override
+  String get dashAtBorder => 'At the border now';
+
+  @override
+  String dashAtBorderLongest(String checkpoint, String h) {
+    return 'longest $h at $checkpoint';
+  }
+
+  @override
+  String get routeAuto => 'Automatic by route countries';
+
+  @override
+  String get routeEdit => 'Edit route';
+
+  @override
+  String get routePickHint =>
+      'Tick checkpoints in the order the trucks pass them. Nothing ticked — we pick them automatically.';
+
+  @override
+  String get routeResetAuto => 'Reset to automatic';
+
+  @override
+  String get bordersTitle => 'Borders';
+
+  @override
+  String get colCheckpoint => 'Checkpoint';
+
+  @override
+  String get colDirection => 'From → to';
+
+  @override
+  String get borderArrived => 'Arrived';
+
+  @override
+  String get borderLeft => 'Left';
+
+  @override
+  String get hoursOnBorder => 'Hours at the border';
+
+  @override
+  String get exportBorders => 'Borders to Excel';
+
+  @override
+  String get noBordersYet => 'No borders yet';
+
+  @override
+  String weeksN(String n) {
+    return '$n wk';
+  }
+
+  @override
+  String get weekCol => 'Week';
+
+  @override
+  String get crossingsCol => 'Crossings';
+
+  @override
+  String get avgHoursCol => 'Average, h';
+
+  @override
+  String get maxHoursCol => 'Maximum, h';
+
+  @override
+  String get tripsCol => 'Trips';
+
+  @override
+  String get avgTransitCol => 'In transit, days';
+
+  @override
+  String get avgBorderCol => 'At borders, h';
+
+  @override
+  String get analyticsByRoute => 'By route';
+
+  @override
+  String get analyticsEmpty =>
+      'Not enough data yet: about a month of trips is needed.';
+
+  @override
+  String get addCheckpoint => 'Add checkpoint';
+
+  @override
+  String get countryA => 'Country A';
+
+  @override
+  String get countryB => 'Country B';
+
+  @override
+  String get radiusKm => 'Radius, km';
+
+  @override
+  String get checkpointActive => 'Active';
+
+  @override
+  String get checkpointInactive => 'Off';
+
+  @override
+  String get noCheckpoints =>
+      'No checkpoints yet. Add the first one: the route scheme and automatic border marks depend on them.';
+
+  @override
+  String get settingBorderAutodetect => 'Automatic border marks by GPS';
+
+  @override
+  String get settingBorderAutodetectHint =>
+      'A truck inside a checkpoint radius is marked as arrived; when it leaves, the border is crossed';
+
+  @override
+  String get settingEtaEnabled => 'Estimated arrival';
+
+  @override
+  String get settingEtaEnabledHint =>
+      'Outside the spec: the customer decides. Seen by clients and dispatchers';
+
+  @override
+  String get settingEtaKmh => 'Average speed for the estimate, km/h';
+
+  @override
+  String get settingEtaBorderHours => 'Default hours at a border';
+
+  @override
+  String get settingStaleMinutes => '«No signal» after, min';
+
+  @override
+  String get trackingSettings => 'Tracking and borders';
+
+  @override
+  String get mediaTitle => 'Photos and videos';
+
+  @override
+  String get trkShareLink => 'Share a link';
+
+  @override
+  String get trkRevokeLink => 'Revoke the link';
+
+  @override
+  String get trkShareTitle => 'Tracking link';
+
+  @override
+  String get trkShareText =>
+      'Anyone with the link sees the order\'s route, trucks and borders without signing in. Prices, phones and documents are not shown.';
+
+  @override
+  String get trkLinkCopied => 'Link copied';
+
+  @override
+  String get trkLinkRevoked => 'Link revoked, it will no longer open';
+
+  @override
+  String get trkRevokeConfirm =>
+      'Revoke the link? It will no longer open the order.';
+
+  @override
+  String trkDeliveredOf(String n, String total) {
+    return 'Delivered $n of $total';
+  }
+
+  @override
+  String trkMovingN(String n) {
+    return 'On the way: $n';
+  }
+
+  @override
+  String trkPublicTitle(String number) {
+    return 'Tracking order #$number';
+  }
+
+  @override
+  String get trkPublicHint => 'The page refreshes by itself every few minutes';
+
+  @override
+  String get errLinkInvalid =>
+      'The link was not found or has been revoked. Ask the sender for a new one.';
+
+  @override
+  String get errLinkExpired =>
+      'The link no longer works: the order is finished.';
+
+  @override
+  String get trkSelectOrder =>
+      'Pick an order on the left to see its map and trucks';
+
+  @override
+  String get trkNoOrdersClient =>
+      'No orders yet. When the dispatcher creates your order, it will appear here.';
+
+  @override
+  String get trkNoTrucksYet =>
+      'Looking for trucks — as soon as a driver takes the order, it will appear here';
+
+  @override
+  String get trkNoMediaYet => 'Videos and waybill photos appear after loading';
+
+  @override
+  String get trkLastBorder => 'Last border';
+
+  @override
+  String trkAtCheckpointQ(String name) {
+    return 'Are you at $name checkpoint?';
+  }
+
+  @override
+  String get trkMarkPassed => 'Mark as crossed';
+
+  @override
+  String get trkOtherBorder => 'Another border';
+
+  @override
+  String get trkRouteCheckpoints => 'Checkpoints on the route';
+
+  @override
+  String trkBorderMarked(String name) {
+    return 'Border marked: $name';
+  }
+
+  @override
+  String get trkBorderSheetTitle => 'Which border did you cross?';
+
+  @override
+  String trkCondDeposit(String amount) {
+    return 'Deposit $amount — transfer it after taking the order';
+  }
+
+  @override
+  String trkCondTime(String minutes) {
+    return '$minutes min to transfer and upload the receipt';
+  }
+
+  @override
+  String get trkCondForfeit =>
+      'If you refuse after the receipt is checked, the deposit is not returned';
+
+  @override
+  String get trkHoldToAccept => 'Hold to take the order';
+
+  @override
+  String get trkHoldHint => 'Hold the button for a second';
+
+  @override
+  String get trkDisplay => 'Display';
+
+  @override
+  String get trkBigFont => 'Large text';
+
+  @override
+  String get trkHighContrast => 'High contrast';
+
+  @override
+  String get trkBigFontHint => 'Bigger text and buttons — easier in the cab';
+
+  @override
+  String get trkHighContrastHint =>
+      'Brighter secondary text — easier to read in the sun';
+
+  @override
+  String get trkImportant => 'Important';
+
+  @override
+  String get trkGeneral => 'General';
+
+  @override
+  String get trkNoNotifications =>
+      'No notifications yet. News about your orders and trips will appear here.';
+
+  @override
+  String get trkNoTripsDriver =>
+      'No trips yet. Take an order on the Orders tab.';
+
+  @override
+  String get trkNoCarsYet =>
+      'The car list appears once the dispatcher assigns the cars';
+
+  @override
+  String get trkWhereNowTitle => 'Where now';
+
+  @override
+  String get trkOpenOrder => 'Open the order';
+
+  @override
+  String trkShowMore(String n) {
+    return '$n more';
+  }
+
+  @override
+  String get settingNoGpsHours => '«No data» about a truck after, h';
+
+  @override
+  String get ctyIntoKZ => 'Kazakhstan';
+
+  @override
+  String get ctyIntoUZ => 'Uzbekistan';
+
+  @override
+  String get ctyIntoKG => 'Kyrgyzstan';
+
+  @override
+  String get ctyIntoTM => 'Turkmenistan';
+
+  @override
+  String get ctyIntoIR => 'Iran';
+
+  @override
+  String get ctyIntoCN => 'China';
+
+  @override
+  String get ctyIntoRU => 'Russia';
+
+  @override
+  String get ctyIntoTJ => 'Tajikistan';
+
+  @override
+  String get ctyIntoAZ => 'Azerbaijan';
+
+  @override
+  String get ctyIntoGE => 'Georgia';
+
+  @override
+  String get ctyIntoTR => 'Türkiye';
+
+  @override
+  String get ctyIntoAF => 'Afghanistan';
+
+  @override
+  String get trkNoOrdersDriver =>
+      'No orders for your truck right now. You will get a notification when a suitable one appears; pull down to refresh.';
 
   @override
   String get errDeletionRequested =>

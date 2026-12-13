@@ -91,7 +91,9 @@ restore() {
   [ -f "$dir/db.sql.gz" ] || { echo "No snapshot $dir"; exit 1; }
   say "Restoring database from $dir"
   npx supabase db reset >/dev/null   # schema from migrations
-  local tables; tables=$(psql_admin -c "$TABLES_SQL" | paste -sd, -)
+  # only the tables the snapshot has: reference data that a migration added later (checkpoints, cities)
+  # stays when an older snapshot is restored
+  local tables; tables=$(gunzip -c "$dir/db.sql.gz" | sed -n 's/^COPY \([^ ]*\) .*/\1/p' | sort -u | paste -sd, -)
   {
     echo "set session_replication_role = replica;"
     echo "truncate $tables cascade;"

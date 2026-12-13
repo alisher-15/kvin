@@ -326,19 +326,55 @@
   "trip_border": {
     "ru": [
       "Пересечение границы",
-      "{plate}: {country}"
+      "{plate}: {country}{checkpoint}"
     ],
     "kk": [
       "Шекарадан өтті",
-      "{plate}: {country}"
+      "{plate}: {country}{checkpoint}"
     ],
     "en": [
       "Border crossed",
-      "{plate}: {country}"
+      "{plate}: {country}{checkpoint}"
     ],
     "fa": [
       "عبور از مرز",
-      "{plate}: {country}"
+      "{plate}: {country}{checkpoint}"
+    ]
+  },
+  "trip_at_border": {
+    "ru": [
+      "Машина на границе",
+      "{plate}, заказ №{order_number}: КПП {checkpoint_name}"
+    ],
+    "kk": [
+      "Көлік шекарада",
+      "{plate}, тапсырыс №{order_number}: {checkpoint_name} өткізу пункті"
+    ],
+    "en": [
+      "Truck at the border",
+      "{plate}, order #{order_number}: {checkpoint_name} checkpoint"
+    ],
+    "fa": [
+      "خودرو در مرز",
+      "{plate}، سفارش {order_number}: گذرگاه {checkpoint_name}"
+    ]
+  },
+  "border_near": {
+    "ru": [
+      "Вы на КПП {checkpoint_name}?",
+      "Заказ №{order_number}: когда пройдёте границу, отметьте её в рейсе"
+    ],
+    "kk": [
+      "{checkpoint_name} өткізу пунктіндесіз бе?",
+      "Тапсырыс №{order_number}: шекарадан өткенде, оны рейсте белгілеңіз"
+    ],
+    "en": [
+      "At {checkpoint_name} checkpoint?",
+      "Order #{order_number}: once you are through, mark the border in the trip"
+    ],
+    "fa": [
+      "در گذرگاه {checkpoint_name} هستید؟",
+      "سفارش {order_number}: پس از عبور از مرز، آن را در سفر ثبت کنید"
     ]
   },
   "trip_arrived": {

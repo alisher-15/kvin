@@ -304,6 +304,51 @@
     "TELEGRAM_BOT_TOKEN",
     "TELEGRAM_CHAT_ID"
    ]
+  },
+  {
+   "id": "tracking",
+   "type": "component",
+   "label": "Tracking and borders",
+   "description": "Checkpoint directory (КПП), route of an order as checkpoints, border auto-marks from GPS (geofence in ingest_locations), time at the border, nearest town, client stages, border-aware ETA, border/route analytics. Settings border_autodetect, trip_eta_enabled, eta_avg_kmh, eta_road_factor, eta_border_default_hours, alert_no_gps_hours",
+   "paths": [
+    "supabase/migrations/20261214000100_tracking.sql",
+    "docs/TRACKING_DESIGN.md",
+    "app/lib/features/common/route_widgets.dart",
+    "app/lib/features/staff/checkpoints_screen.dart",
+    "app/lib/features/staff/analytics_screen.dart"
+   ],
+   "tables": [
+    "checkpoints",
+    "border_crossings",
+    "cities",
+    "tracking_links",
+    "orders.checkpoint_ids"
+   ],
+   "rpc": [
+    "trip_route",
+    "order_route",
+    "staff_set_order_route",
+    "staff_upsert_checkpoint",
+    "staff_set_checkpoint_active",
+    "staff_border_now",
+    "checkpoint_stats",
+    "staff_border_analytics",
+    "staff_route_analytics",
+    "driver_log_border",
+    "create_tracking_link",
+    "revoke_tracking_link",
+    "public_tracking"
+   ]
+  },
+  {
+   "id": "public_tracking",
+   "type": "component",
+   "label": "Public tracking page /t/:token",
+   "description": "Revocable link without login (anon): route, trucks, borders, track, ETA; no money, phones, names, documents or media",
+   "paths": [
+    "app/lib/features/public/tracking_page.dart",
+    "supabase/migrations/20261214000100_tracking.sql"
+   ]
   }
  ],
  "edges": [
@@ -496,6 +541,36 @@
    "source": "backup",
    "target": "telegram",
    "label": "alerts"
+  },
+  {
+   "source": "tracking",
+   "target": "postgres",
+   "label": "part of"
+  },
+  {
+   "source": "offline_queue",
+   "target": "tracking",
+   "label": "GPS → auto border marks"
+  },
+  {
+   "source": "tracking",
+   "target": "fn_push",
+   "label": "border_near, trip_at_border, trip_border"
+  },
+  {
+   "source": "public_tracking",
+   "target": "postgrest",
+   "label": "public_tracking (anon)"
+  },
+  {
+   "source": "public_tracking",
+   "target": "app",
+   "label": "part of"
+  },
+  {
+   "source": "tracking",
+   "target": "realtime",
+   "label": "border_crossings"
   }
  ]
 }

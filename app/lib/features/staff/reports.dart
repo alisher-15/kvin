@@ -78,7 +78,35 @@ abstract final class Reports {
     );
   }
 
-  static Future<Uint8List> trip(Json r, L l, String lang) async {
+  /// T-9: actual crossings of a `trip_route` result (stops with an arrival), in route order.
+  static List<Json> crossings(Json? route) => [
+        for (final s in (route?['stops'] as List?) ?? const [])
+          if (s is Map && (s['arrived_at'] != null || s['left_at'] != null)) s.cast<String, dynamic>(),
+      ];
+
+  static List<String> borderHeader(L l) =>
+      [l.colCheckpoint, l.colDirection, l.borderArrived, l.borderLeft, l.hoursOnBorder];
+
+  /// One row per crossing: checkpoint, «KZ → UZ», arrived, left, hours (number, for Excel sums).
+  static List<List<Object?>> borderRows(Json? route, String lang) => [
+        for (final s in crossings(route))
+          [
+            locName(s['name'], lang),
+            '${s['from_country'] ?? s['country_a'] ?? '?'} → ${s['to_country'] ?? s['country_b'] ?? '?'}',
+            fmtDateTime(parseTs(s['arrived_at']), lang),
+            s['left_at'] == null ? '—' : fmtDateTime(parseTs(s['left_at']), lang),
+            _hours(s),
+          ],
+      ];
+
+  /// Hours at the border as the server counts them (null for an old-build mark without arrival time).
+  static double? _hours(Json s) {
+    final h = asNum(s['hours']);
+    return h == null ? null : (h * 10).round() / 10;
+  }
+
+  /// [route]: `trip_route` of the trip, for the borders table (T-9); null leaves the table out.
+  static Future<Uint8List> trip(Json r, L l, String lang, {Json? route}) async {
     final theme = await _fonts();
     final trip = (r['trip'] as Map).cast<String, dynamic>();
     final order = (r['order'] as Map).cast<String, dynamic>();
@@ -164,6 +192,21 @@ abstract final class Reports {
               ],
           ],
         ),
+        if (route != null) ...[
+          _h(l.bordersTitle),
+          if (crossings(route).isEmpty)
+            pw.Text(l.noBordersYet, style: const pw.TextStyle(color: PdfColors.grey700))
+          else
+            pw.TableHelper.fromTextArray(
+              headerStyle: pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 9),
+              cellStyle: const pw.TextStyle(fontSize: 9),
+              headers: borderHeader(l),
+              data: [
+                for (final row in borderRows(route, lang))
+                  [for (final v in row) v is double ? fmtNum(v, lang) : '${v ?? '—'}'],
+              ],
+            ),
+        ],
         _h('${l.track} · ${l.countPoints('${track.length}')}'),
         _trackSketch(track),
         _h('${l.videos} · ${l.waybillPhotos}'),
